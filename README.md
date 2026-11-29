@@ -1,7 +1,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye
 
-*Build 2026.11.29-0147 · updated 29 November 2026*
+*Build 2026.11.29-0152 · updated 29 November 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory  
@@ -30,7 +30,9 @@ Computational Classnotes
 
 2.4. **Copy**, **Share** (on phones and tablets) and **Clear** act on all the results.
 
-2.5. The WOLFRAM section (mathematics in the photo, written as Wolfram Language) is switched off for now; the prompt keeps it as a comment in `index.html`.
+2.5. Taking a photo plays a tiny kawaii shutter sound (a soft click and a rising "pi-pi" chime), made in the page itself; the phone's silent switch and volume apply.
+
+2.6. The WOLFRAM section (mathematics in the photo, written as Wolfram Language) is switched off for now; the prompt keeps it as a comment in `index.html`.
 
 ## 3. Using it
 
