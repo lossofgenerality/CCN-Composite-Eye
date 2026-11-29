@@ -1,7 +1,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye
 
-*Build 2026.11.29-0220 · updated 29 November 2026*
+*Build 2026.11.29-0221 · updated 29 November 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory  
@@ -38,7 +38,7 @@ Computational Classnotes
 
 3.1. Open the app and allow the camera.
 
-3.2. Type your **CCN KEY** into the field at the top. The label beside it changes to *Connected · Wolfram 15* once the CCN Cloud answers. The key is remembered on that device only; clearing the field forgets it.
+3.2. Type your **CCN Key** into the field at the top. The label beside it changes to *Connected · CCN Cloud* once the CCN Cloud answers. The key is remembered on that device only; clearing the field forgets it.
 
 3.3. Take or choose a photo. Results are added to the end of the box, newest last.
 

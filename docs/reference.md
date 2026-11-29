@@ -1,7 +1,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · Function Reference
 
-*Build 2026.11.29-0220 · updated 29 November 2026*
+*Build 2026.11.29-0221 · updated 29 November 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -22,9 +22,9 @@ AI System Programming Laboratory
 
 1.3. Element ids all begin `stt-` (from the app's first name, *Snap to Text*). `$(id)` is `document.getElementById(id)`.
 
-1.4. **The CCN KEY** is the key the user types to reach the CCN Cloud. Its names in the code (`wolframKey()`, the stored name `ccn-wolfram-key`, the kernel's `key` field) are kept as they are, so keys already stored on devices still work.
+1.4. **The CCN Key** is the key the user types to reach the CCN Cloud. Its names in the code (`wolframKey()`, the stored name `ccn-wolfram-key`, the kernel's `key` field) are kept as they are, so keys already stored on devices still work.
 
-1.5. Line numbers refer to `index.html` at build 2026.11.29-0220.
+1.5. Line numbers refer to `index.html` at build 2026.11.29-0221.
 
 ## 2. The files
 
@@ -50,7 +50,7 @@ AI System Programming Laboratory
 | `stt-install` | button | Install; hidden when installed or not installable |
 | `stt-installhelp`, `stt-installtext`, `stt-installclose` | notice | the install steps for this device, and Close |
 | `stt-update`, `stt-reload` | notice | *A newer version … is available*, and Reload |
-| `stt-keybox`, `stt-key`, `stt-keystate` | field | the CCN KEY (password field) and its connection pill |
+| `stt-keybox`, `stt-key`, `stt-keystate` | field | the CCN Key (password field) and its connection pill |
 | `stt-vf` | div | the viewfinder; takes the camera's aspect ratio |
 | `stt-ph` | div | placeholder text (*No photo yet*, *Camera blocked*) |
 | `stt-video` | video | the live camera (`autoplay playsinline muted`) |
@@ -81,8 +81,8 @@ AI System Programming Laboratory
 
 | Name | Value | Purpose |
 |---|---|---|
-| `APP_BUILD` | `"2026.11.29-0220"` | the build, UTC `YYYY.MM.DD-HHMM`; set by `tools/stamp_build.py`; compared by `checkNewer()` |
-| `UPDATED` | `"29 November 2026, 02:20 UTC"` | the same in words, for the foot of the page |
+| `APP_BUILD` | `"2026.11.29-0221"` | the build, UTC `YYYY.MM.DD-HHMM`; set by `tools/stamp_build.py`; compared by `checkNewer()` |
+| `UPDATED` | `"29 November 2026, 02:21 UTC"` | the same in words, for the foot of the page |
 | `CFG` | `window.LAPLACIAN_LAB_CONFIG`, or `{}` when absent | the settings block |
 | `KERNEL_URL` | `CFG.WOLFRAM_URL` as a string | the CCN Cloud address |
 | `HARDWIRED_API_KEY` | `""` | an AI key for direct calls; **empty by rule**, so `readWithApi` is dormant |
@@ -111,7 +111,7 @@ AI System Programming Laboratory
 
 ## 6. Key and status helpers
 
-6.1. `wolframKey()` · **live**. Returns the trimmed CCN KEY field, or `""`.
+6.1. `wolframKey()` · **live**. Returns the trimmed CCN Key field, or `""`.
 
 6.2. `kernelOn()` · **live**. Returns `true` when both `KERNEL_URL` and a key are present. Used by `processPhoto` and `runWolfram`.
 
@@ -145,7 +145,7 @@ AI System Programming Laboratory
 |---|---|
 | network failure | *Couldn't reach the CCN Cloud. Check your connection.* |
 | reply not JSON | *The CCN Cloud sent an unreadable reply (HTTP n).* |
-| `Message` is `"bad key"`, or `Failure` mentions *forbidden* | *The CCN Cloud refused the key. Check your CCN KEY.* |
+| `Message` is `"bad key"`, or `Failure` mentions *forbidden* | *The CCN Cloud refused the key. Check your CCN Key.* |
 | any other `Success:false` or `Failure` | the kernel's `Message`, or *The CCN Cloud reported an error.* |
 
 8.2. `PROMPT` · **live**. The instruction sent with each photo: reply with exactly two headings, `TEXT:` (every piece of text, as written, keeping line breaks and reading order, or `[No text found]`) and `DESCRIPTION:` (two to five sentences; people described without guessing who they are). The third heading, `WOLFRAM:`, is kept in a comment below it with the steps to restore it (switched off by the owner on 29 November 2026, 01:10).
@@ -168,7 +168,7 @@ AI System Programming Laboratory
 
 9.2.3. **Returns:** the decoded `text_b64`, trimmed.
 
-9.2.4. **Errors:** `"no chat key stored"` becomes *The CCN Cloud has no AI key stored for CameraKernel. Run Step 1 (CloudPut) in Wolfram.*; any other `error` becomes *Kernel chat failed: …*.
+9.2.4. **Errors:** `"no chat key stored"` becomes *The CCN Cloud has no AI key stored for CameraKernel. Run Step 1 (CloudPut) in the CCN Cloud.*; any other `error` becomes *Kernel chat failed: …*.
 
 9.3. `readWithApi(file)` · **dormant**. Calls the AI provider directly from the browser with `HARDWIRED_API_KEY` (1568 px, quality 0.9). Not reached, because the key is empty: published apps keep no AI key in the page. Its errors: 401 *The API key was rejected …*; 429 *Rate limit reached …*; otherwise the provider's message.
 
@@ -214,7 +214,7 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 
 11.3.2. Otherwise shows *Checking…* and sends `PRELUDE + CHECK_CODE` in `wolfram` mode.
 
-11.3.3. On `{v, 2, 6}`: sets `kernelOk`, shows *Connected · Wolfram v*; if the reply has `chat_ready: false`, adds *· no AI key on the kernel* (class `warn`) and warns in the status line.
+11.3.3. On `{v, 2, 6}`: sets `kernelOk`, shows *Connected · CCN Cloud*; if the reply has `chat_ready: false`, adds *· no AI key on the kernel* (class `warn`) and warns in the status line.
 
 11.3.4. On any other answer: *Kernel answered oddly*, and the first 120 characters in the status line.
 
@@ -393,7 +393,7 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 | claude.ai `sample`, with the photo, uncached, streaming into the results as it arrives | inside claude.ai | claude.ai only |
 | `readWithKernel` | a key is entered | **live** |
 | `readWithApi` | a hardwired key exists | dormant |
-| none: keeps the codes; status *Codes scanned. Enter your CCN KEY above to read text too.* | no key | **live** |
+| none: keeps the codes; status *Codes scanned. Enter your CCN Key above to read text too.* | no key | **live** |
 
 17.1.7. Status: *Done. Results added below.*
 
@@ -490,9 +490,9 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 
 | File | Constant | Example |
 |---|---|---|
-| `index.html` | `APP_BUILD` | `2026.11.29-0220` |
-| `index.html` | `UPDATED` | `29 November 2026, 02:20 UTC` |
-| `sw.js` | `BUILD` | `2026.11.29-0220` |
+| `index.html` | `APP_BUILD` | `2026.11.29-0221` |
+| `index.html` | `UPDATED` | `29 November 2026, 02:21 UTC` |
+| `sw.js` | `BUILD` | `2026.11.29-0221` |
 
 22.4. **Prints** one line per file. **Exits** with an error, writing nothing to that file, if a pattern does not match exactly once.
 
@@ -504,7 +504,7 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
-| `key` | String | (required) | the CCN KEY; must match the deployed secret |
+| `key` | String | (required) | the CCN Key; must match the deployed secret |
 | `mode` | String | `"wolfram"` | `"wolfram"` or `"chat"` |
 | `code` | String | `""` | Wolfram code, as plain text |
 | `code_b64` | String | `""` | Wolfram code, UTF-8 in base64; used in preference to `code` |
