@@ -1,7 +1,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · User Manual
 
-*Build 2026.11.29-0217 · updated 29 November 2026*
+*Build 2026.11.29-0220 · updated 29 November 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -31,7 +31,7 @@ AI System Programming Laboratory
 
 2.2. **Allow the camera** when the browser asks. If the request was refused, the viewfinder says *Camera blocked*: allow the camera in the browser's address bar or site settings and reload the page. Until then, **Take photo** opens the device's own camera or picture chooser instead.
 
-2.3. **Enter your WOLFRAM_KEY.** Type the key you were given into the field at the top and press Enter (or tap elsewhere). The label beside it shows:
+2.3. **Enter your CCN KEY.** Type the key you were given into the field at the top and press Enter (or tap elsewhere). The label beside it shows:
 
 | Label | Meaning |
 |---|---|
@@ -43,7 +43,7 @@ AI System Programming Laboratory
 
 2.4. The key is remembered on that device and in that browser only. To forget it, clear the field and press Enter.
 
-2.5. Without a key, the app still reads barcodes and QR codes; the status line then says *Codes scanned. Enter your WOLFRAM_KEY above to read text too.*
+2.5. Without a key, the app still reads barcodes and QR codes; the status line then says *Codes scanned. Enter your CCN KEY above to read text too.*
 
 ## 3. Taking a photo
 
@@ -121,7 +121,7 @@ A carton of milk standing on a kitchen counter …
 
 6.1. The app checks for a newer version each time it is opened or brought back to the screen. When there is one, a notice at the top says *A newer version of CCN Composite Eye is available.*: press **Reload**.
 
-6.2. The build and the time it was made are at the foot of the page: *Build 2026.11.29-0217 · Updated 29 November 2026, 02:17 UTC*. Quote the build when reporting a problem.
+6.2. The build and the time it was made are at the foot of the page: *Build 2026.11.29-0220 · Updated 29 November 2026, 02:20 UTC*. Quote the build when reporting a problem.
 
 ## 7. Installing
 
@@ -133,8 +133,8 @@ A carton of milk standing on a kitchen counter …
 
 | Message | What to do |
 |---|---|
-| *Enter your WOLFRAM_KEY above so photos can be read.* | type your key into the field at the top (section 2.3) |
-| *The CCN Cloud refused the key. Check your WOLFRAM_KEY.* | the key is wrong or has changed; retype it |
+| *Enter your CCN KEY above so photos can be read.* | type your key into the field at the top (section 2.3) |
+| *The CCN Cloud refused the key. Check your CCN KEY.* | the key is wrong or has changed; retype it |
 | *Couldn't reach the CCN Cloud. Check your connection.* | check the Wi-Fi or mobile data; codes are still read |
 | *The CCN Cloud sent an unreadable reply (HTTP …).* | the CCN Cloud is having trouble; try again later and quote the number |
 | *The CCN Cloud has no AI key stored for CameraKernel …* | the kernel needs its AI key; tell the owner |
@@ -150,7 +150,7 @@ A carton of milk standing on a kitchen counter …
 
 9.2. Barcodes and QR codes are read on the device and are not sent anywhere for reading.
 
-9.3. The WOLFRAM_KEY is kept in that browser's own storage on that device, and sent only to the CCN Cloud.
+9.3. The CCN KEY is kept in that browser's own storage on that device, and sent only to the CCN Cloud.
 
 9.4. The app's offline store holds only the app's own files, never photos or results.
 

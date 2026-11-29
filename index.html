@@ -141,7 +141,7 @@ input[type=file]{display:none}
   <div class="notice" id="stt-update" hidden><p>A newer version of CCN Composite Eye is available.</p><button class="ghost" id="stt-reload" type="button">Reload</button></div>
 
   <div class="keybox" id="stt-keybox">
-    <label for="stt-key">WOLFRAM_KEY</label>
+    <label for="stt-key">CCN KEY</label>
     <div class="keyrow">
       <input type="password" id="stt-key" placeholder="Your CCN Cloud key" autocomplete="off" spellcheck="false">
       <span class="pill" id="stt-keystate">Not connected</span>
@@ -203,10 +203,10 @@ input[type=file]{display:none}
 <script>
 /* CCN Composite Eye · © Computational Classnotes · CC BY-NC-SA 4.0
    The CCN Cloud = CameraKernel at WOLFRAM_URL. Photos are read through its chat mode,
-   so no AI key is kept in this file. The WOLFRAM_KEY is typed into the page and kept only in this browser.
+   so no AI key is kept in this file. The CCN KEY is typed into the page and kept only in this browser.
    APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
-const APP_BUILD = "2026.11.29-0217";
-const UPDATED = "29 November 2026, 02:17 UTC";
+const APP_BUILD = "2026.11.29-0220";
+const UPDATED = "29 November 2026, 02:20 UTC";
 const CFG = window.LAPLACIAN_LAB_CONFIG || {};
 const KERNEL_URL = String(CFG.WOLFRAM_URL || "");
 const HARDWIRED_API_KEY = "";
@@ -237,7 +237,7 @@ async function kernelCall(params){
   catch(e){ throw new Error("Couldn't reach the CCN Cloud. Check your connection."); }
   const j=await r.json().catch(()=>null);
   if(!j) throw new Error("The CCN Cloud sent an unreadable reply (HTTP "+r.status+").");
-  if(j.Success===false || j.Failure || j.Message==="bad key") throw new Error(j.Message==="bad key"||/forbidden/i.test(String(j.Failure||"")) ? "The CCN Cloud refused the key. Check your WOLFRAM_KEY." : (j.Message||"The CCN Cloud reported an error."));
+  if(j.Success===false || j.Failure || j.Message==="bad key") throw new Error(j.Message==="bad key"||/forbidden/i.test(String(j.Failure||"")) ? "The CCN Cloud refused the key. Check your CCN KEY." : (j.Message||"The CCN Cloud reported an error."));
   return j;
 }
 
@@ -371,7 +371,7 @@ async function runWolfram(){
       text = j.text_b64 ? b64dec(j.text_b64) : (j.text||"");
       image = j.image||"";
     } else {
-      setStatus("Enter your WOLFRAM_KEY above to use CCN Cloud.","err");
+      setStatus("Enter your CCN KEY above to use CCN Cloud.","err");
       return;
     }
     text = tidyOutput(text) || (image ? "-Graphics- (shown below)" : "[No output]");
@@ -419,7 +419,7 @@ if(keyIn){
   if(window.claude && keyBox) keyBox.hidden = true;          // inside claude.ai the Wolfram connector is used instead
   if(!window.claude){
     if(wolframKey()) checkKernel();
-    else if(!apiKey()) setStatus("Enter your WOLFRAM_KEY above so photos can be read.","err");
+    else if(!apiKey()) setStatus("Enter your CCN KEY above so photos can be read.","err");
   }
 })();
 
@@ -623,7 +623,7 @@ async function processPhoto(file){
       out.value = head + (await readWithApi(file)) + "\n";
     } else {
       out.value = head.replace(/\s*$/,"\n");
-      setStatus("Codes scanned. Enter your WOLFRAM_KEY above to read text too.","err");
+      setStatus("Codes scanned. Enter your CCN KEY above to read text too.","err");
       return;
     }
     out.scrollTop = out.scrollHeight;
