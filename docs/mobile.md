@@ -65,7 +65,7 @@ AI System Programming Laboratory
 |---|---|
 | ![On an iPad](screenshots/ipad-light.png) | ![On a computer](screenshots/desktop-light.png) |
 
-3.6. The screenshots were taken with a simulated camera pointed at a sample label, and with a stand-in for the CCN Cloud; on a device, the reading comes from the CCN Cloud itself.
+3.6. The screenshots were taken with a simulated camera pointed at the example photo (an illustrated shop counter, `screenshots/example-scene.png`; the user manual, section 4), with stand-ins for the CCN Cloud and for an Android phone's own barcode reader. On a device, the reading comes from the CCN Cloud itself, and the codes from the device.
 
 ---
 

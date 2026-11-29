@@ -17,7 +17,7 @@ AI System Programming Laboratory
 | Heading | What it holds | Where it is worked out |
 |---|---|---|
 | **PHOTO:** | the date and time of the photo | on the device |
-| **CODES:** | every barcode and QR code found, with its kind (QR code, EAN-13, Code 128 …) | on the device |
+| **CODES:** | the barcodes and QR codes found, with their kind (QR code, EAN-13, Code 128 …); see 4.3 | on the device |
 | **TEXT:** | every piece of text in the photo, as written, in reading order | in the CCN Cloud |
 | **DESCRIPTION:** | what the photo shows, in two to five sentences | in the CCN Cloud |
 
@@ -79,35 +79,72 @@ AI System Programming Laboratory
 
 ![The results on an iPhone](screenshots/iphone-results-light.png)
 
-4.1. A result looks like this:
+4.1. **The example photo.** The screenshots in this manual and in `docs/mobile.md` use this picture: an illustrated shop counter with two people, a book, a parcel, a cup, a box of mochi, a chalkboard, a sign, a clock and a window. It holds three codes: a **QR code** on the parcel's label, an **EAN-13** (an ISBN) on the back of the book, and an **EAN-8** on the mochi box. It was drawn for CCN; no stock image was used.
+
+![The example photo: a shop counter with two people, objects, text and three codes](screenshots/example-scene.png)
+
+4.2. Its result, as the app writes it:
 
 ```
-PHOTO: 29 November 2026 at 10:41
+PHOTO: 29 November 2026 at 02:30
 
 CODES:
-QR code: https://compclassnotes.com
-EAN-13: 5012345678900
+QR code: https://lossofgenerality.github.io/CCN-Composite-Eye/
+EAN-13: 9781234567897
+EAN-8: 96385074
 
 TEXT:
-FRESH MILK
-1 LITRE
-Best before 03 DEC
+CCN CORNER SHOP
+Books · Coffee · Parcels
+
+TODAY
+Matcha latte €3.80
+Onigiri €2.50
+Mochi €1.90
+
+OPEN
+8:00–18:00
+
+CLASSNOTES ON LIGHT
+Volume 1
+ISBN 978-1-234-56789-7
+
+TO:
+Computational
+Classnotes
+PARCEL 2 OF 9
+6.00 kg
+Ship by 1 Dec 2026
+
+MOCHI
+6 pieces
 
 DESCRIPTION:
-A carton of milk standing on a kitchen counter …
+An illustrated shop counter under a dark sign reading CCN CORNER SHOP.
+Behind the counter, a shopkeeper in a blue shirt and white apron smiles
+and rests a hand on a cardboard parcel whose white label carries a QR code
+and a delivery address; a cup of coffee stands beside it. On the right, a
+customer in a green jacket and round glasses holds up a phone. A book with
+a barcode on its back cover and a pink box of mochi with its own barcode
+sit on the counter, and on the wall are a chalkboard menu, a round clock
+showing about four o'clock, and a window with an OPEN sign.
 ```
 
-4.2. When nothing is found, the app says so: *[No barcodes or QR codes found]*, *[No text found]*.
+4.3. **Several codes in one photo.** Where the browser has its own barcode reader (Chrome on Android), every code in the photo is listed, as above. Where it has none (Safari on iPhone and iPad, for example), the app's own readers list **one** code per photo; to read several, photograph each code, zooming in on it.
 
-4.3. The results box can be edited like any text: correct a word, delete a block, add a note.
+4.4. **The people** are described by what can be seen (clothes, glasses, what they are doing), never named or identified.
 
-4.4. **Copy** puts all the results on the clipboard. Where the browser does not allow that, the text is selected so that Ctrl/⌘+C copies it.
+4.5. When nothing is found, the app says so: *[No barcodes or QR codes found]*, *[No text found]*.
 
-4.5. **Share** (phones and tablets) sends the results to another app: Mail, Messages, Notes, WhatsApp and so on.
+4.6. The results box can be edited like any text: correct a word, delete a block, add a note.
 
-4.6. **Clear** empties the results. There is no undo; copy first anything you want to keep.
+4.7. **Copy** puts all the results on the clipboard. Where the browser does not allow that, the text is selected so that Ctrl/⌘+C copies it.
 
-4.7. The results are not saved by the app. Closing or reloading the page empties them.
+4.8. **Share** (phones and tablets) sends the results to another app: Mail, Messages, Notes, WhatsApp and so on.
+
+4.9. **Clear** empties the results. There is no undo; copy first anything you want to keep.
+
+4.10. The results are not saved by the app. Closing or reloading the page empties them.
 
 ## 5. Working offline
 
