@@ -1,7 +1,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · Function Reference
 
-*Build 2026.11.29-0453 · updated 29 November 2026*
+*Build 2026.11.29-1430 · updated 29 November 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -24,13 +24,13 @@ AI System Programming Laboratory
 
 1.4. **The CCN Key** is the key the user types to reach the CCN Cloud. Its names in the code (`wolframKey()`, the stored name `ccn-wolfram-key`, the kernel's `key` field) are kept as they are, so keys already stored on devices still work.
 
-1.5. Line numbers refer to `index.html` at build 2026.11.29-0453.
+1.5. Line numbers refer to `index.html` at build 2026.11.29-1430.
 
 ## 2. The files
 
 | File | Lines | Role |
 |---|---|---|
-| `index.html` | 799 | the whole app: markup, styles and script |
+| `index.html` | 826 | the whole app: markup, styles and script |
 | `sw.js` | 27 | service worker: installing and working offline |
 | `manifest.webmanifest` | — | name, icons, colours and screenshots for installing |
 | `tools/stamp_build.py` | 20 | stamps the build number before each commit |
@@ -49,7 +49,8 @@ AI System Programming Laboratory
 |---|---|---|
 | `stt-install` | button | Install; hidden when installed or not installable |
 | `stt-installhelp`, `stt-installtext`, `stt-installclose` | notice | the install steps for this device, and Close |
-| `stt-update`, `stt-reload` | notice | *A newer version … is available*, and Reload |
+| `stt-update`, `stt-reload` | notice | *A newer version … is available*, and Update now (section 21.3) |
+| `stt-reinstall` | button | Update: reinstall the app inside itself (section 21.3) |
 | `stt-keybox`, `stt-key`, `stt-keystate` | field | the CCN Key (password field) and its connection pill |
 | `stt-vf` | div | the viewfinder; takes the camera's aspect ratio |
 | `stt-ph` | div | placeholder text (*No photo yet*, *Camera blocked*) |
@@ -83,8 +84,8 @@ AI System Programming Laboratory
 
 | Name | Value | Purpose |
 |---|---|---|
-| `APP_BUILD` | `"2026.11.29-0453"` | the build, UTC `YYYY.MM.DD-HHMM`; set by `tools/stamp_build.py`; compared by `checkNewer()` |
-| `UPDATED` | `"29 November 2026, 04:53 UTC"` | the same in words, for the foot of the page |
+| `APP_BUILD` | `"2026.11.29-1430"` | the build, UTC `YYYY.MM.DD-HHMM`; set by `tools/stamp_build.py`; compared by `checkNewer()` |
+| `UPDATED` | `"29 November 2026, 14:30 UTC"` | the same in words, for the foot of the page |
 | `CFG` | `window.LAPLACIAN_LAB_CONFIG`, or `{}` when absent | the settings block |
 | `KERNEL_URL` | `CFG.WOLFRAM_URL` as a string | the CCN Cloud address |
 | `EYE_URL` | `CFG.EYE_WITNESS_URL` | the CCN Camera builder's address (section 20) |
@@ -234,7 +235,7 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 
 11.4.4. Storage errors (private windows) are ignored.
 
-## 12. Capabilities inside claude.ai (anonymous async block, lines 440–448)
+## 12. Capabilities inside claude.ai (anonymous async block, lines 441–449)
 
 12.1. **claude.ai only** for the first two steps:
 
@@ -505,9 +506,31 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 
 21.2.4. Runs at start, and whenever the page becomes visible again (`visibilitychange`).
 
-21.3. `#stt-reload` onclick · **live**. Asks the service worker registration to `update()`, then reloads the page.
+21.2.5. Also runs every 30 minutes.
 
-21.4. Service worker registration · **live**. Registers `sw.js` over https or on `localhost`; failures are ignored.
+21.3. **Update: reinstalling the app inside itself** · **live**. The CCN rule for every app (GitHub ccn-hoshino-and-colleagues, `common/app-delivery.md`, 7; owner, 29 November 2026, 14:28), from GitHub ccn-vtube's updater.
+
+21.3.1. `CACHE_PREFIX` = `"ccn-composite-eye-"`, the prefix of the service worker's cache names (section 23.2).
+
+21.3.2. `reinstalled`: `true` when the page was loaded with `?reinstall=`; the parameter is removed from the address bar at once, and after 1.5 s the status line says *Updated: build … Your CCN Key was kept.*
+
+21.3.3. `armed`: `true` for 20 s after a first press with results on screen.
+
+21.3.4. `ccnReinstall()`, in order:
+- over `file:`, refuses (*Updating needs the app's web address.*);
+- while `busy` (a photo being read), asks the user to wait;
+- with results on screen and not `armed`, warns that a reload empties them, sets `armed` and stops; a second press within 20 s goes on;
+- fetches the page past every cache (`?u=`, `no-store`); on failure says *No connection: the app was not changed.* and changes nothing;
+- lists the files the page loaded from its own folder (`performance.getEntriesByType("resource")`);
+- deletes every cache whose name begins with `CACHE_PREFIX`, and unregisters the service worker;
+- fetches each listed file with `cache: "reload"`, so the browser's own cache holds the new release too;
+- loads the page again at `?reinstall=<time>`; the page registers the service worker, which stores the new release.
+
+21.3.5. **Kept:** local storage (the CCN Key, `ccn-wolfram-key`), IndexedDB (photos waiting for CCN Camera), the installed icon. **Not kept:** the results on screen.
+
+21.3.6. `#stt-reinstall` (*Update*, at the foot beside the build) and `#stt-reload` (*Update now*, in the newer-version notice) both call `ccnReinstall()`.
+
+21.4. Service worker registration · **live**. Registers `sw.js` with `updateViaCache: "none"` over https or on `localhost`; failures are ignored.
 
 ## 22. Installing
 
@@ -568,9 +591,9 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 
 | File | Constant | Example |
 |---|---|---|
-| `index.html` | `APP_BUILD` | `2026.11.29-0453` |
-| `index.html` | `UPDATED` | `29 November 2026, 04:53 UTC` |
-| `sw.js` | `BUILD` | `2026.11.29-0453` |
+| `index.html` | `APP_BUILD` | `2026.11.29-1430` |
+| `index.html` | `UPDATED` | `29 November 2026, 14:30 UTC` |
+| `sw.js` | `BUILD` | `2026.11.29-1430` |
 
 24.4. **Prints** one line per file. **Exits** with an error, writing nothing to that file, if a pattern does not match exactly once.
 

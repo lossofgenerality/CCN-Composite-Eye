@@ -128,7 +128,8 @@ input[type=file]{display:none}
 .notice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:.9rem}
 .notice p{margin:0;flex:1 1 220px;min-width:0}
 .credit p{margin:0}
-.build{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.build{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ghost.tiny{min-height:32px;padding:4px 14px;font-size:.8rem}
 </style>
 
 </head>
@@ -146,7 +147,7 @@ input[type=file]{display:none}
   </header>
 
   <div class="notice" id="stt-installhelp" hidden><p id="stt-installtext"></p><button class="ghost" id="stt-installclose" type="button">Close</button></div>
-  <div class="notice" id="stt-update" hidden><p>A newer version of CCN Composite Eye is available.</p><button class="ghost" id="stt-reload" type="button">Reload</button></div>
+  <div class="notice" id="stt-update" hidden><p>A newer version of CCN Composite Eye is available.</p><button class="ghost" id="stt-reload" type="button">Update now</button></div>
 
   <div class="keybox" id="stt-keybox">
     <label for="stt-key">CCN Key</label>
@@ -208,7 +209,7 @@ input[type=file]{display:none}
   <footer class="credit">
     <p>By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)<br>AI System Programming Laboratory</p>
     <p>© Computational Classnotes · CC BY-NC-SA 4.0</p>
-    <p class="build" id="stt-build"></p>
+    <p class="build"><span id="stt-build"></span> <button class="ghost tiny" id="stt-reinstall" type="button" title="Reinstall the newest version of the app; your CCN Key and results are kept">Update</button></p>
   </footer>
 </div>
 
@@ -219,8 +220,8 @@ input[type=file]{display:none}
    The CCN Cloud = CameraKernel at WOLFRAM_URL. Photos are read through its chat mode,
    so no AI key is kept in this file. The CCN Key is typed into the page and kept only in this browser.
    APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
-const APP_BUILD = "2026.11.29-0453";
-const UPDATED = "29 November 2026, 04:53 UTC";
+const APP_BUILD = "2026.11.29-1430";
+const UPDATED = "29 November 2026, 14:30 UTC";
 const CFG = window.LAPLACIAN_LAB_CONFIG || {};
 const KERNEL_URL = String(CFG.WOLFRAM_URL || "");
 const HARDWIRED_API_KEY = "";
@@ -758,13 +759,39 @@ async function checkNewer(){
     if(m && m[1] !== APP_BUILD) $("stt-update").hidden = false;
   }catch(e){}
 }
-$("stt-reload").onclick = async () => {
-  try{ const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); }catch(e){}
-  location.reload();
-};
+// ---------- UPDATE: reinstall the app inside itself, on the user's click ----------
+// The CCN rule for every app (GitHub ccn-hoshino-and-colleagues, common/app-delivery.md, 7; owner, 29 November 2026, 14:28),
+// from GitHub ccn-vtube's updater. Offline nothing is changed. Online it deletes only this app's caches and service worker,
+// refreshes the files the page loaded past the browser's cache, and reloads; the CCN Key (local storage), the results being
+// read and the installed icon are not touched. It waits while a photo is being read.
+const CACHE_PREFIX = "ccn-composite-eye-";
+const reinstalled = /[?&]reinstall=/.test(location.search);
+let armed = false;
+if(reinstalled) history.replaceState(null, "", location.pathname + location.hash);
+async function ccnReinstall(){
+  if(location.protocol === "file:"){ setStatus("Updating needs the app's web address.","err"); return; }
+  if(busy){ setStatus("A photo is being read. Wait for Done, then update.","err"); return; }
+  if(out.value.trim() && !armed){   // the results are not kept by a reload: say so once, and update on the second press
+    armed = true; setTimeout(()=>{ armed = false; }, 20000);
+    setStatus("Updating reloads the app and empties the results. Copy or share them first, or press Update again to update now.","err"); return; }
+  setStatus("Updating…");
+  try{ const r = await fetch(location.pathname + "?u=" + Date.now(), {cache:"no-store"}); if(!r.ok) throw new Error(r.status); }
+  catch(e){ setStatus("No connection: the app was not changed. Try again online.","err"); return; }
+  const base = location.origin + location.pathname.replace(/[^/]*$/, "");
+  const own = [...new Set(performance.getEntriesByType("resource").map(e=>e.name).filter(u=>u.startsWith(base)))];
+  try{ for(const k of await caches.keys()) if(k.startsWith(CACHE_PREFIX)) await caches.delete(k); }catch(e){}
+  try{ const reg = await navigator.serviceWorker?.getRegistration(); if(reg) await reg.unregister(); }catch(e){}
+  await Promise.all(own.map(u=>fetch(u,{cache:"reload"}).catch(()=>{})));
+  location.replace(location.pathname + "?reinstall=" + Date.now() + location.hash);
+}
+const reinstallBtn = $("stt-reinstall");
+reinstallBtn.onclick = ccnReinstall;
+$("stt-reload").onclick = ccnReinstall;
+if(reinstalled) setTimeout(()=>setStatus("Updated: build " + APP_BUILD + ". Your CCN Key was kept.","ok"), 1500);
 checkNewer();
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") checkNewer(); });
-if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+setInterval(checkNewer, 30*60*1000);
+if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")) navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const installBtn=$("stt-install"), installHelp=$("stt-installhelp"), installText=$("stt-installtext");

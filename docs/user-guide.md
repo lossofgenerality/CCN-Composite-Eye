@@ -1,7 +1,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · User Manual
 
-*Build 2026.11.29-0453 · updated 29 November 2026*
+*Build 2026.11.29-1430 · updated 29 November 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -185,9 +185,19 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 ## 7. Updates
 
-7.1. The app checks for a newer version each time it is opened or brought back to the screen. When there is one, a notice at the top says *A newer version of CCN Composite Eye is available.*: press **Reload**.
+7.1. **Update**, at the foot of the page beside the build, reinstalls the newest version of the app inside itself, whenever you press it. You never need to uninstall the app.
 
-7.2. The build and the time it was made are at the foot of the page: *Build 2026.11.29-0453 · Updated 29 November 2026, 04:53 UTC*. Quote the build when reporting a problem.
+7.1.1. Online, it replaces the app's files with the newest release and reloads; the foot of the page then shows the new build, and the status line says *Updated: build … Your CCN Key was kept.*
+
+7.1.2. **What is kept:** your CCN Key and the installed icon. **What is not kept:** the results on screen, which a reload empties; when there are results, the first press warns you, and a second press within 20 seconds updates. Copy or share them first.
+
+7.1.3. Offline, nothing is changed: *No connection: the app was not changed. Try again online.*
+
+7.1.4. While a photo is being read, it asks you to wait for *Done*.
+
+7.2. The app also checks for a newer version each time it is opened or brought back to the screen, and every half hour. When there is one, a notice at the top says *A newer version of CCN Composite Eye is available.*: press **Update now**, which does the same as **Update**.
+
+7.3. The build and the time it was made are at the foot of the page: *Build 2026.11.29-1430 · Updated 29 November 2026, 14:30 UTC*. Quote the build when reporting a problem.
 
 ## 8. Installing
 
@@ -210,6 +220,8 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 | *Sharing was not possible on this device.* | use **Copy** instead |
 | *Sent to CCN Camera. The link is also on the clipboard …* | the builder has opened in a new tab with the photos (section 5) |
 | *Sent the readings to CCN Camera; the photos could not be kept on this device …* | the browser refused to keep the photos (a private window, for example); add them in the builder by hand |
+| *No connection: the app was not changed …* | **Update** needs a connection; the app as it was keeps working |
+| *Updating reloads the app and empties the results …* | copy or share the results, or press **Update** again within 20 seconds |
 | *Firefox cannot install web apps …* | use the page in a tab, or install it from Chrome, Edge or Safari |
 
 ## 10. Privacy

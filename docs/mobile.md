@@ -1,7 +1,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · on every device
 
-*Build 2026.11.29-0453 · updated 29 November 2026*
+*Build 2026.11.29-1430 · updated 29 November 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -39,7 +39,7 @@ AI System Programming Laboratory
 
 2.2. Installed, it opens in its own window and starts offline. Reading text needs a connection, because the reading is done in the CCN Cloud; QR codes are read even offline.
 
-2.3. When a newer version is online, the app says so at the top and offers **Reload**. Its build and the date it was updated are at the foot of the page.
+2.3. **Update**, at the foot of the page beside the build, reinstalls the newest version inside the app at any time, keeping the CCN Key and the installed icon; offline it changes nothing. When a newer version is online, the app also says so at the top and offers **Update now**. This is the rule for every CCN app (GitHub ccn-hoshino-and-colleagues, `common/app-delivery.md`, 7).
 
 ## 3. On a phone
 

@@ -1,7 +1,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye
 
-*Build 2026.11.29-0453 · updated 29 November 2026*
+*Build 2026.11.29-1430 · updated 29 November 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory  
@@ -45,7 +45,7 @@ Computational Classnotes
 
 3.3. Take or choose a photo. Results are added to the end of the box, newest last.
 
-3.4. Every page shows its build and when it was last updated, at the foot. When a newer version is online, the app says so and offers **Reload**.
+3.4. Every page shows its build and when it was last updated, at the foot, with an **Update** button that reinstalls the newest version inside the app on a click; the CCN Key is kept, and offline nothing changes. When a newer version is online, the app also says so and offers **Update now**. (The rule for every CCN app: GitHub ccn-hoshino-and-colleagues, `common/app-delivery.md`, 7.)
 
 ## 4. Settings
 
