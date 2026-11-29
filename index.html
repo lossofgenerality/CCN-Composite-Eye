@@ -7,7 +7,8 @@
 /* Hardwired CCN Cloud settings (same shape as Laplacian Lab). The key is entered on the page. */
 window.LAPLACIAN_LAB_CONFIG = window.LAPLACIAN_LAB_CONFIG || {
   MODEL: "claude-sonnet-5-5",
-  WOLFRAM_URL: "https://www.wolframcloud.com/obj/ccn2/CameraKernel"
+  WOLFRAM_URL: "https://www.wolframcloud.com/obj/ccn2/CameraKernel",
+  EYE_WITNESS_URL: "https://lossofgenerality.github.io/eye-witness-builder/"
 };
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -178,6 +179,7 @@ input[type=file]{display:none}
     <div class="row">
       <label for="stt-out">Results</label>
       <span class="tools">
+        <button class="ghost" id="stt-send" type="button" hidden title="Open the photos and their readings in the CCN Camera builder">Send to CCN Camera</button>
         <button class="ghost" id="stt-share" type="button" hidden>Share</button>
         <button class="ghost" id="stt-copy" type="button">Copy</button>
         <button class="ghost" id="stt-clear" type="button">Clear</button>
@@ -205,11 +207,12 @@ input[type=file]{display:none}
    The CCN Cloud = CameraKernel at WOLFRAM_URL. Photos are read through its chat mode,
    so no AI key is kept in this file. The CCN Key is typed into the page and kept only in this browser.
    APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
-const APP_BUILD = "2026.11.29-0221";
-const UPDATED = "29 November 2026, 02:21 UTC";
+const APP_BUILD = "2026.11.29-0237";
+const UPDATED = "29 November 2026, 02:37 UTC";
 const CFG = window.LAPLACIAN_LAB_CONFIG || {};
 const KERNEL_URL = String(CFG.WOLFRAM_URL || "");
 const HARDWIRED_API_KEY = "";
+const EYE_URL = String(CFG.EYE_WITNESS_URL || "https://lossofgenerality.github.io/eye-witness-builder/");
 
 function initSnap(){
 const $ = id => document.getElementById(id);
@@ -217,6 +220,7 @@ const snap=$("stt-snap"), cam=$("stt-cam"), shot=$("stt-shot"), ph=$("stt-ph"), 
 const video=$("stt-video"), canvas=$("stt-canvas"), wlFig=$("stt-wlfig"), wlImg=$("stt-wlimg");
 const MODEL=String(CFG.MODEL||"claude-sonnet-5-5");
 let sample=null, mcp=null, busy=false, stream=null;
+const shots=[];   // this session's photos: {when, whenText, blob, type, codes, reading}, for Send to CCN Camera
 const keyIn=$("stt-key"), keyState=$("stt-keystate"), keyBox=$("stt-keybox");
 let kernelOk=false;
 const wolframKey = () => (keyIn ? keyIn.value.trim() : "");
@@ -602,14 +606,22 @@ function codesBlock(codes){
     lines.push((FORMAT_NAMES[k.format]||k.format)+": "+k.value); }
   return "CODES:\n"+(lines.length?lines.join("\n"):"[No barcodes or QR codes found]");
 }
+function codesList(codes){   // the same codes, once each, with their display names: for sending to CCN Camera
+  const seen=new Set(), list=[];
+  for(const k of codes){ const key=k.format+"|"+k.value; if(seen.has(key)) continue; seen.add(key); list.push({format:FORMAT_NAMES[k.format]||k.format, value:k.value}); }
+  return list;
+}
 
 // ---------- One photo: codes, then text + description + Wolfram code ----------
 async function processPhoto(file){
   shot.src = URL.createObjectURL(file); shot.hidden=false; video.hidden=true; ph.hidden=true;
   busy=true; snap.disabled=true; setStatus("Scanning for barcodes and QR codes…");
   const pre = out.value.trim() ? out.value.replace(/\s*$/,"") + "\n\n────────────\n\n" : "";
-  const when = new Date().toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
-  const head = pre + "PHOTO: " + when + "\n\n" + codesBlock(await readCodes(file)) + "\n\n";
+  const now = new Date(), when = now.toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  const codes = await readCodes(file);
+  const rec = {when:now.toISOString(), whenText:when, blob:file, type:file.type||"image/jpeg", codes:codesList(codes), reading:""};
+  shots.push(rec);
+  const head = pre + "PHOTO: " + when + "\n\n" + codesBlock(codes) + "\n\n";
   out.value = head; out.scrollTop = out.scrollHeight;
   try{
     setStatus("Reading text and describing the photo…");
@@ -631,10 +643,44 @@ async function processPhoto(file){
   }catch(e){
     out.value = head + (e && e.text ? e.text : "");
     setStatus(sampleMessages[e?.code] || e?.message || "Something went wrong reading the photo. Try again.","err");
-  }finally{ busy=false; snap.disabled=false; setTimeout(showLive,2500); }
+  }finally{ rec.reading = out.value.slice(head.length).trim(); sendBtn.hidden = !shots.length; busy=false; snap.disabled=false; setTimeout(showLive,2500); }
 }
 
-$("stt-clear").onclick = () => { out.value=""; wlFig.hidden=true; setStatus(""); };
+$("stt-clear").onclick = () => { out.value=""; wlFig.hidden=true; shots.length=0; sendBtn.hidden=true; setStatus(""); };
+// ---------- Send to CCN Camera (Eye-witness): the builder, with a link (owner's decision 6.4, 29 November 2026) ----------
+// The link carries each photo's time, codes, text and description after #eye=, so it works on any device.
+// On this device the photos themselves wait in IndexedDB "ccn-handoff" under the link's id: both apps are on
+// lossofgenerality.github.io, so the builder can open them, and it removes them once taken. Nothing goes to a server.
+const sendBtn=$("stt-send");
+function handoffDB(){ return new Promise((res,rej)=>{ const r=indexedDB.open("ccn-handoff",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("items",{keyPath:"id"}); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function handoffPut(item){
+  const db=await handoffDB();
+  await new Promise((res,rej)=>{ const tx=db.transaction("items","readwrite"), st=tx.objectStore("items"), day=Date.now()-864e5;
+    st.openCursor().onsuccess=e=>{ const c=e.target.result; if(!c) return; if(c.value.created<day) c.delete(); c.continue(); };   // older than a day: gone
+    st.put(item); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); });
+}
+function b64url(str){ return b64enc(str).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function eyeLink(id){
+  const p={v:1, id, from:"CCN Composite Eye", build:APP_BUILD,
+    photos:shots.map(s=>({when:s.when, whenText:s.whenText, codes:s.codes, reading:s.reading}))};
+  return EYE_URL.replace(/#.*$/,"") + "#eye=" + b64url(JSON.stringify(p));
+}
+sendBtn.onclick = async () => {
+  if(busy || !shots.length) return;
+  const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
+  const link = eyeLink(id);
+  try{ navigator.clipboard.writeText(link).catch(()=>{}); }catch(e){}
+  const win = window.open("", "_blank");   // opened at the press itself, so no browser blocks it; it is pointed at the builder below
+  let kept = true;
+  try{ await handoffPut({id, created:Date.now(), from:"CCN Composite Eye", build:APP_BUILD,
+    photos:shots.map((s,i)=>({name:"composite-eye-"+s.when.replace(/[-:]/g,"").replace("T","-").slice(0,13)+"-"+(i+1)+(/png/.test(s.type)?".png":".jpg"), type:s.type, blob:s.blob, when:s.when}))}); }
+  catch(e){ kept = false; }
+  if(!win){ location.href = link; return; }
+  win.location.href = link;
+  setStatus(kept ? "Sent to CCN Camera. The link is also on the clipboard, to open the readings on another device."
+                 : "Sent the readings to CCN Camera; the photos could not be kept on this device, so add them there by hand.", kept?"ok":"err");
+};
 const shareBtn=$("stt-share");
 shareBtn.hidden = !navigator.share;
 shareBtn.onclick = async () => {

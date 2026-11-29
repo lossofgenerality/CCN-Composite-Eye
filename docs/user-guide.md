@@ -1,7 +1,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · User Manual
 
-*Build 2026.11.29-0221 · updated 29 November 2026*
+*Build 2026.11.29-0237 · updated 29 November 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -113,7 +113,7 @@ TO:
 Computational
 Classnotes
 PARCEL 2 OF 9
-6.00 kg
+7.00 kg
 Ship by 1 Dec 2026
 
 MOCHI
@@ -146,27 +146,45 @@ showing about four o'clock, and a window with an OPEN sign.
 
 4.10. The results are not saved by the app. Closing or reloading the page empties them.
 
-## 5. Working offline
+## 5. Sending to CCN Camera (Eye-witness)
 
-5.1. Once opened over the internet, the installed app starts without a connection.
+5.1. **Send to CCN Camera** turns the photos into a CCN Camera witness page: a page of its own on the web, with every photo, its text read in every language, search and a support assistant. The button appears in the results once a photo has been taken or chosen.
 
-5.2. Offline, **QR codes are still read**, on the device. Other barcodes are read offline only where the browser has its own barcode reader (Chrome on Android has one); elsewhere they need a connection, for the ZXing reader.
+5.2. Pressing it:
 
-5.3. **Text and descriptions need a connection**, because they are read in the CCN Cloud. Offline, the status line says *Couldn't reach the CCN Cloud. Check your connection.*; the codes are kept in the results.
+5.2.1. opens the **CCN Camera builder** in a new tab, with this session's photos already picked, and their readings (time, codes, text and description) added as a reference document;
 
-## 6. Updates
+5.2.2. puts a **link** on the clipboard. The link carries the readings themselves, so it can be sent to another device or kept: opened anywhere, it gives the builder the readings, but not the photos.
 
-6.1. The app checks for a newer version each time it is opened or brought back to the screen. When there is one, a notice at the top says *A newer version of CCN Composite Eye is available.*: press **Reload**.
+5.3. In the builder, sign in with your **customer ID and key**, press **Check connection**, then **Build witness page**, and **Publish to the web**. What can be built and published is set by your CCN Camera account.
 
-6.2. The build and the time it was made are at the foot of the page: *Build 2026.11.29-0221 · Updated 29 November 2026, 02:21 UTC*. Quote the build when reporting a problem.
+5.4. The photos pass from one app to the other **on the device itself**: nothing is uploaded until you build in the builder. A photo not taken by the builder within a day is removed.
 
-## 7. Installing
+5.5. What is sent is each photo and its reading as first written; changes typed into the results box are not sent.
 
-7.1. The **Install** button at the top installs the app where the browser allows it, or shows the steps for that device (Safari: Share, then Add to Home Screen). The full table is in `docs/mobile.md`, section 2.
+5.6. The photos go only to the builder on the same device. If the builder says it received the readings *without the photos*, it was opened from the link on another device; add the photos there by hand.
 
-7.2. Once installed, the button disappears, and the app opens in its own window.
+## 6. Working offline
 
-## 8. Messages and what to do
+6.1. Once opened over the internet, the installed app starts without a connection.
+
+6.2. Offline, **QR codes are still read**, on the device. Other barcodes are read offline only where the browser has its own barcode reader (Chrome on Android has one); elsewhere they need a connection, for the ZXing reader.
+
+6.3. **Text and descriptions need a connection**, because they are read in the CCN Cloud. Offline, the status line says *Couldn't reach the CCN Cloud. Check your connection.*; the codes are kept in the results.
+
+## 7. Updates
+
+7.1. The app checks for a newer version each time it is opened or brought back to the screen. When there is one, a notice at the top says *A newer version of CCN Composite Eye is available.*: press **Reload**.
+
+7.2. The build and the time it was made are at the foot of the page: *Build 2026.11.29-0237 · Updated 29 November 2026, 02:37 UTC*. Quote the build when reporting a problem.
+
+## 8. Installing
+
+8.1. The **Install** button at the top installs the app where the browser allows it, or shows the steps for that device (Safari: Share, then Add to Home Screen). The full table is in `docs/mobile.md`, section 2.
+
+8.2. Once installed, the button disappears, and the app opens in its own window.
+
+## 9. Messages and what to do
 
 | Message | What to do |
 |---|---|
@@ -179,29 +197,33 @@ showing about four o'clock, and a window with an OPEN sign.
 | *Couldn't open that image.* | the chosen file is not a picture the browser can open; try a JPEG or PNG |
 | *Camera blocked* (in the viewfinder) | allow the camera for this site and reload (section 2.2) |
 | *Sharing was not possible on this device.* | use **Copy** instead |
+| *Sent to CCN Camera. The link is also on the clipboard …* | the builder has opened in a new tab with the photos (section 5) |
+| *Sent the readings to CCN Camera; the photos could not be kept on this device …* | the browser refused to keep the photos (a private window, for example); add them in the builder by hand |
 | *Firefox cannot install web apps …* | use the page in a tab, or install it from Chrome, Edge or Safari |
 
-## 9. Privacy
+## 10. Privacy
 
-9.1. The photo is reduced to at most 1200 pixels on its longer side and sent to the CCN Cloud only to be read; the app keeps no copy.
+10.1. The photo is reduced to at most 1200 pixels on its longer side and sent to the CCN Cloud only to be read; the app keeps no copy.
 
-9.2. Barcodes and QR codes are read on the device and are not sent anywhere for reading.
+10.2. Barcodes and QR codes are read on the device and are not sent anywhere for reading.
 
-9.3. The CCN Key is kept in that browser's own storage on that device, and sent only to the CCN Cloud.
+10.3. The CCN Key is kept in that browser's own storage on that device, and sent only to the CCN Cloud.
 
-9.4. The app's offline store holds only the app's own files, never photos or results.
+10.4. The app's offline store holds only the app's own files, never photos or results.
 
-## 10. Questions
+10.5. **Send to CCN Camera** keeps the photos on the device, for the builder, for at most a day; the link it makes carries the readings, so share it only with those who may read them.
 
-10.1. **Why does the text sometimes differ from the photo?** The text is read by an AI model; small, blurred, angled or handwritten text can be misread. Zoom in, use the torch in poor light, tap to focus, and hold the phone square to the page.
+## 11. Questions
 
-10.2. **Why is Switch camera missing?** The device reports only one camera.
+11.1. **Why does the text sometimes differ from the photo?** The text is read by an AI model; small, blurred, angled or handwritten text can be misread. Zoom in, use the torch in poor light, tap to focus, and hold the phone square to the page.
 
-10.3. **Why is the torch missing?** The browser does not offer that camera's torch to web pages; some browsers never do.
+11.2. **Why is Switch camera missing?** The device reports only one camera.
 
-10.4. **Can it read mathematics as Wolfram Language?** That section is switched off for now; it may return in a later build.
+11.3. **Why is the torch missing?** The browser does not offer that camera's torch to web pages; some browsers never do.
 
-10.5. **Where is the technical description?** Every function in the app is described in **`docs/reference.md`**.
+11.4. **Can it read mathematics as Wolfram Language?** That section is switched off for now; it may return in a later build.
+
+11.5. **Where is the technical description?** Every function in the app is described in **`docs/reference.md`**.
 
 ---
 

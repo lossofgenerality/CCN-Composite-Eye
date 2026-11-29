@@ -1,7 +1,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye
 
-*Build 2026.11.29-0221 · updated 29 November 2026*
+*Build 2026.11.29-0237 · updated 29 November 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory  
@@ -28,11 +28,13 @@ Computational Classnotes
 
 2.3. The camera: the rear camera by default, a switch to the front camera where the device has two, the torch where the phone has one, tap to focus where the phone allows it, and zoom (the slider, − and +, pinch, or Ctrl/⌘ and scroll). A photo holds exactly what the viewfinder shows.
 
-2.4. **Copy**, **Share** (on phones and tablets) and **Clear** act on all the results.
+2.4. **Send to CCN Camera**, **Copy**, **Share** (on phones and tablets) and **Clear** act on all the results.
 
 2.5. Taking a photo plays a tiny kawaii shutter sound (a soft click and a rising "pi-pi" chime), made in the page itself; the phone's silent switch and volume apply.
 
-2.6. The WOLFRAM section (mathematics in the photo, written as Wolfram Language) is switched off for now; the prompt keeps it as a comment in `index.html`.
+2.6. **Send to CCN Camera** hands the photos and their readings to the CCN Camera builder (Eye-witness), which makes them into a witness page on the web. The photos pass on the device itself; a link carrying the readings goes on the clipboard. The user manual, section 5; the function reference, section 19.
+
+2.7. The WOLFRAM section (mathematics in the photo, written as Wolfram Language) is switched off for now; the prompt keeps it as a comment in `index.html`.
 
 ## 3. Using it
 
@@ -52,7 +54,8 @@ The CCN Cloud settings are the first block in `<head>`:
 <script>
 window.LAPLACIAN_LAB_CONFIG = window.LAPLACIAN_LAB_CONFIG || {
   MODEL: "claude-sonnet-5-5",
-  WOLFRAM_URL: "https://www.wolframcloud.com/obj/ccn2/CameraKernel"
+  WOLFRAM_URL: "https://www.wolframcloud.com/obj/ccn2/CameraKernel",
+  EYE_WITNESS_URL: "https://lossofgenerality.github.io/eye-witness-builder/"
 };
 </script>
 ```

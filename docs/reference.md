@@ -1,7 +1,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · Function Reference
 
-*Build 2026.11.29-0221 · updated 29 November 2026*
+*Build 2026.11.29-0237 · updated 29 November 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -24,13 +24,13 @@ AI System Programming Laboratory
 
 1.4. **The CCN Key** is the key the user types to reach the CCN Cloud. Its names in the code (`wolframKey()`, the stored name `ccn-wolfram-key`, the kernel's `key` field) are kept as they are, so keys already stored on devices still work.
 
-1.5. Line numbers refer to `index.html` at build 2026.11.29-0221.
+1.5. Line numbers refer to `index.html` at build 2026.11.29-0237.
 
 ## 2. The files
 
 | File | Lines | Role |
 |---|---|---|
-| `index.html` | 693 | the whole app: markup, styles and script |
+| `index.html` | 739 | the whole app: markup, styles and script |
 | `sw.js` | 27 | service worker: installing and working offline |
 | `manifest.webmanifest` | — | name, icons, colours and screenshots for installing |
 | `tools/stamp_build.py` | 20 | stamps the build number before each commit |
@@ -41,7 +41,7 @@ AI System Programming Laboratory
 
 ### 3.1. Settings block (first block in `<head>`)
 
-3.1.1. `window.LAPLACIAN_LAB_CONFIG` · **live**. The CCN Cloud settings: `MODEL` (`"claude-sonnet-5-5"`, the AI model asked to read photos) and `WOLFRAM_URL` (`https://www.wolframcloud.com/obj/ccn2/CameraKernel`). Written with `||` so that a page embedding the app may set it first.
+3.1.1. `window.LAPLACIAN_LAB_CONFIG` · **live**. The CCN Cloud settings: `MODEL` (`"claude-sonnet-5-5"`, the AI model asked to read photos) and `WOLFRAM_URL` (`https://www.wolframcloud.com/obj/ccn2/CameraKernel`) and `EYE_WITNESS_URL` (`https://lossofgenerality.github.io/eye-witness-builder/`, the CCN Camera builder, section 19). Written with `||` so that a page embedding the app may set it first.
 
 ### 3.2. Markup, in page order
 
@@ -65,6 +65,7 @@ AI System Programming Laboratory
 | `stt-cam` | file input | `capture="environment"`: the device camera, used when there is no live stream |
 | `stt-pick` | file input | the picture chooser |
 | `stt-out` | textarea | the results |
+| `stt-send` | button | Send to CCN Camera (section 19) |
 | `stt-share`, `stt-copy`, `stt-clear` | buttons | Share (hidden without Web Share), Copy, Clear |
 | `stt-wlfig`, `stt-wlimg` | figure | Wolfram graphics; **dormant** with the WOLFRAM section |
 | `stt-build` | p | *Build … · Updated …* |
@@ -81,15 +82,16 @@ AI System Programming Laboratory
 
 | Name | Value | Purpose |
 |---|---|---|
-| `APP_BUILD` | `"2026.11.29-0221"` | the build, UTC `YYYY.MM.DD-HHMM`; set by `tools/stamp_build.py`; compared by `checkNewer()` |
-| `UPDATED` | `"29 November 2026, 02:21 UTC"` | the same in words, for the foot of the page |
+| `APP_BUILD` | `"2026.11.29-0237"` | the build, UTC `YYYY.MM.DD-HHMM`; set by `tools/stamp_build.py`; compared by `checkNewer()` |
+| `UPDATED` | `"29 November 2026, 02:37 UTC"` | the same in words, for the foot of the page |
 | `CFG` | `window.LAPLACIAN_LAB_CONFIG`, or `{}` when absent | the settings block |
 | `KERNEL_URL` | `CFG.WOLFRAM_URL` as a string | the CCN Cloud address |
+| `EYE_URL` | `CFG.EYE_WITNESS_URL` | the CCN Camera builder's address (section 19) |
 | `HARDWIRED_API_KEY` | `""` | an AI key for direct calls; **empty by rule**, so `readWithApi` is dormant |
 
 ## 5. `initSnap()` · start-up
 
-5.1. **Purpose:** wires the whole app; everything in sections 6 to 17 is defined inside it, so nothing leaks into the global scope.
+5.1. **Purpose:** wires the whole app; everything in sections 6 to 21 is defined inside it, so nothing leaks into the global scope.
 
 5.2. **Called:** on `DOMContentLoaded`, or at once if the document has already loaded (lines 688–689).
 
@@ -100,6 +102,7 @@ AI System Programming Laboratory
 | `MODEL` | `CFG.MODEL` or `"claude-sonnet-5-5"` |
 | `sample`, `mcp` | claude.ai capabilities, or `null` (section 9) |
 | `busy` | `true` while a photo is being read; blocks a second photo |
+| `shots` | this session's photos and readings, for Send to CCN Camera (section 19) |
 | `stream` | the live camera `MediaStream`, or `null` |
 | `kernelOk` | `true` after a successful connection check |
 | `track`, `caps` | the video track and its capabilities |
@@ -230,7 +233,7 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 
 11.4.4. Storage errors (private windows) are ignored.
 
-## 12. Capabilities inside claude.ai (anonymous async block, lines 416–425)
+## 12. Capabilities inside claude.ai (anonymous async block, lines 420–428)
 
 12.1. **claude.ai only** for the first two steps:
 
@@ -399,11 +402,11 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 
 17.1.8. **Errors:** keeps the codes (and any partial text from `sample`); shows the matching `sampleMessages` entry, the error's message, or *Something went wrong reading the photo. Try again.*
 
-17.1.9. **Always:** clears `busy`, re-enables Take photo, and calls `showLive` after 2.5 s.
+17.1.9. **Always:** keeps the photo and its reading in `shots` and shows Send to CCN Camera (section 19); clears `busy`, re-enables Take photo, and calls `showLive` after 2.5 s.
 
 ## 18. The results buttons
 
-18.1. `#stt-clear` onclick · **live**. Empties the results, hides the Wolfram figure, clears the status.
+18.1. `#stt-clear` onclick · **live**. Empties the results and `shots`, hides Send to CCN Camera and the Wolfram figure, clears the status.
 
 18.2. `shareBtn` · **live**. Hidden where `navigator.share` is missing.
 
@@ -413,41 +416,85 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 
 18.3. `#stt-copy` onclick · **live**. `navigator.clipboard.writeText`, then *Copied.*; on refusal, selects the results and says *Press Ctrl/⌘+C to copy the selected text.*
 
-## 19. Build stamp and updates
+## 19. Send to CCN Camera (Eye-witness)
 
-19.1. Build line · **live**. Fills `stt-build` with *Build APP_BUILD · Updated UPDATED*.
+The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera builder (Eye-witness), with a link that carries their readings. CCN Camera is the name customers see; Eye-witness is the internal name.
 
-19.2. `checkNewer()` · **live**.
+19.1. `shots` · **live**. This session's photos, in order: `{when` (ISO time), `whenText` (as shown in the results), `blob`, `type`, `codes` (from `codesList`), `reading` (the TEXT and DESCRIPTION as first written)`}`. Filled by `processPhoto`; emptied by Clear.
 
-19.2.1. Only over http or https.
+19.2. `codesList(codes)` · **live**. Like `codesBlock`, but returns the codes as `[{format, value}]`, once each, with display names (*QR code*, *EAN-13* …).
 
-19.2.2. Fetches `index.html?u=<time>` with `cache: "no-store"`; the `u=` makes the service worker let it through.
+19.3. `sendBtn` (`#stt-send`, *Send to CCN Camera*) · **live**. Hidden until the first photo has been read; hidden again by Clear.
 
-19.2.3. Reads its `APP_BUILD`; if it differs from the running one, shows the *newer version* notice. Errors (offline) are ignored.
+19.4. `handoffDB()` · **live**. Opens the IndexedDB database `ccn-handoff` (version 1) with the object store `items`, keyed by `id`. Both apps are served from `lossofgenerality.github.io`, so they share it.
 
-19.2.4. Runs at start, and whenever the page becomes visible again (`visibilitychange`).
+19.5. `handoffPut(item)` · **live**. Stores `item` and, in the same transaction, deletes every item older than a day.
 
-19.3. `#stt-reload` onclick · **live**. Asks the service worker registration to `update()`, then reloads the page.
+19.6. `b64url(str)` · **live**. UTF-8 base64 (`b64enc`) in its URL-safe form: `-` for `+`, `_` for `/`, no padding.
 
-19.4. Service worker registration · **live**. Registers `sw.js` over https or on `localhost`; failures are ignored.
+19.7. `eyeLink(id)` · **live**. Returns `EYE_URL#eye=<payload>`. The payload is `b64url` of the JSON `{v:1, id, from:"CCN Composite Eye", build, photos:[{when, whenText, codes, reading}]}`: everything but the photos themselves.
 
-## 20. Installing
+19.8. `sendBtn.onclick` · **live**.
 
-20.1. `standalone` · **live**. `true` when running installed (`display-mode: standalone`, or `navigator.standalone` on iOS).
+19.8.1. Makes an `id` (`crypto.randomUUID()`), and the link with `eyeLink`.
 
-20.2. `ios` · **live**. `true` on iPhone, iPad or iPod, including iPads that report themselves as Macs (`MacIntel` with touch points).
+19.8.2. Puts the link on the clipboard and opens an empty tab, both at the press itself, so the browser does not block them.
 
-20.3. `beforeinstallprompt` handler · **live**. Keeps the event in `deferred` instead of letting the browser show its own banner, and shows Install unless already installed.
+19.8.3. Stores `{id, created, from, build, photos:[{name, type, blob, when}]}` with `handoffPut`. File names are `composite-eye-YYYYMMDD-HHMM-n.jpg` (UTC).
 
-20.4. `appinstalled` handler · **live**. Hides Install and its help; status *Installed.*
+19.8.4. Points the new tab at the link; where no tab could be opened, goes to the link in the same window.
 
-20.5. Initial Install button · **live**. Shown when not installed, not inside claude.ai, and either on iOS or over https.
+19.8.5. Status: *Sent to CCN Camera. The link is also on the clipboard …*, or, if the photos could not be stored, *Sent the readings to CCN Camera; the photos could not be kept on this device …*.
 
-20.6. `installBtn.onclick` · **live**.
+19.9. **On the builder's side** (GitHub eye-witness-builder, `index.html`, build 2026.11.29-0300):
 
-20.6.1. With `deferred`: shows the browser's own install prompt and waits for the answer.
+19.9.1. `takeHandoff()` reads `#eye=`, and removes it from the address bar so that a reload does not add the photos twice;
 
-20.6.2. Otherwise shows steps for the case:
+19.9.2. `handoffTake(id)` fetches the photos from `ccn-handoff` and deletes the item;
+
+19.9.3. `handoffText(p)` writes the readings as one text document, `CCN Composite Eye reading <time>.txt`, in the results' own layout;
+
+19.9.4. the photos and the document are added with the builder's own `addFiles`: with photos, the document is reference material; without them (the link opened on another device), the document alone becomes the page;
+
+19.9.5. after **Check connection**, the files are taken again with what the customer's account includes;
+
+19.9.6. a line in the builder's log says what arrived.
+
+## 20. Build stamp and updates
+
+20.1. Build line · **live**. Fills `stt-build` with *Build APP_BUILD · Updated UPDATED*.
+
+20.2. `checkNewer()` · **live**.
+
+20.2.1. Only over http or https.
+
+20.2.2. Fetches `index.html?u=<time>` with `cache: "no-store"`; the `u=` makes the service worker let it through.
+
+20.2.3. Reads its `APP_BUILD`; if it differs from the running one, shows the *newer version* notice. Errors (offline) are ignored.
+
+20.2.4. Runs at start, and whenever the page becomes visible again (`visibilitychange`).
+
+20.3. `#stt-reload` onclick · **live**. Asks the service worker registration to `update()`, then reloads the page.
+
+20.4. Service worker registration · **live**. Registers `sw.js` over https or on `localhost`; failures are ignored.
+
+## 21. Installing
+
+21.1. `standalone` · **live**. `true` when running installed (`display-mode: standalone`, or `navigator.standalone` on iOS).
+
+21.2. `ios` · **live**. `true` on iPhone, iPad or iPod, including iPads that report themselves as Macs (`MacIntel` with touch points).
+
+21.3. `beforeinstallprompt` handler · **live**. Keeps the event in `deferred` instead of letting the browser show its own banner, and shows Install unless already installed.
+
+21.4. `appinstalled` handler · **live**. Hides Install and its help; status *Installed.*
+
+21.5. Initial Install button · **live**. Shown when not installed, not inside claude.ai, and either on iOS or over https.
+
+21.6. `installBtn.onclick` · **live**.
+
+21.6.1. With `deferred`: shows the browser's own install prompt and waits for the answer.
+
+21.6.2. Otherwise shows steps for the case:
 
 | Case | Steps shown |
 |---|---|
@@ -456,51 +503,51 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 | https | the browser menu (Chrome or Edge: Install app; Safari on a Mac: File, Add to Dock) |
 | a file opened from disk | *Installing needs the app's https address …* |
 
-20.7. `#stt-installclose` onclick · **live**. Hides the help.
+21.7. `#stt-installclose` onclick · **live**. Hides the help.
 
-## 21. `sw.js` · the service worker
+## 22. `sw.js` · the service worker
 
-21.1. `BUILD` · the same build as `APP_BUILD`, stamped by `tools/stamp_build.py`.
+22.1. `BUILD` · the same build as `APP_BUILD`, stamped by `tools/stamp_build.py`.
 
-21.2. `CACHE` · `"ccn-composite-eye-" + BUILD`: one cache per build.
+22.2. `CACHE` · `"ccn-composite-eye-" + BUILD`: one cache per build.
 
-21.3. `SHELL` · the app's own files: `./`, `index.html`, the manifest, jsQR, the four fonts and the six icons.
+22.3. `SHELL` · the app's own files: `./`, `index.html`, the manifest, jsQR, the four fonts and the six icons.
 
-21.4. `install` handler. Stores `SHELL` in `CACHE`, then `skipWaiting()` so a new build takes over at once.
+22.4. `install` handler. Stores `SHELL` in `CACHE`, then `skipWaiting()` so a new build takes over at once.
 
-21.5. `activate` handler. Deletes every older `ccn-composite-eye-*` cache, then `clients.claim()`.
+22.5. `activate` handler. Deletes every older `ccn-composite-eye-*` cache, then `clients.claim()`.
 
-21.6. `fetch` handler. In order:
+22.6. `fetch` handler. In order:
 
-21.6.1. ignores anything not a `GET` or not from the app's own origin, so the CCN Cloud and the ZXing CDN are never cached;
+22.6.1. ignores anything not a `GET` or not from the app's own origin, so the CCN Cloud and the ZXing CDN are never cached;
 
-21.6.2. ignores requests with `u=` (the update check);
+22.6.2. ignores requests with `u=` (the update check);
 
-21.6.3. page loads: network first, falling back to the cached `index.html` offline;
+22.6.3. page loads: network first, falling back to the cached `index.html` offline;
 
-21.6.4. other files: cache first; on a miss, fetches and stores a copy of successful replies.
+22.6.4. other files: cache first; on a miss, fetches and stores a copy of successful replies.
 
-## 22. `tools/stamp_build.py`
+## 23. `tools/stamp_build.py`
 
-22.1. **Purpose:** run before each commit so that installed copies notice the new version.
+23.1. **Purpose:** run before each commit so that installed copies notice the new version.
 
-22.2. **Usage:** `python3 tools/stamp_build.py`, from anywhere (it finds the repository from its own path).
+23.2. **Usage:** `python3 tools/stamp_build.py`, from anywhere (it finds the repository from its own path).
 
-22.3. **Does:** takes the current UTC time and writes:
+23.3. **Does:** takes the current UTC time and writes:
 
 | File | Constant | Example |
 |---|---|---|
-| `index.html` | `APP_BUILD` | `2026.11.29-0221` |
-| `index.html` | `UPDATED` | `29 November 2026, 02:21 UTC` |
-| `sw.js` | `BUILD` | `2026.11.29-0221` |
+| `index.html` | `APP_BUILD` | `2026.11.29-0237` |
+| `index.html` | `UPDATED` | `29 November 2026, 02:37 UTC` |
+| `sw.js` | `BUILD` | `2026.11.29-0237` |
 
-22.4. **Prints** one line per file. **Exits** with an error, writing nothing to that file, if a pattern does not match exactly once.
+23.4. **Prints** one line per file. **Exits** with an error, writing nothing to that file, if a pattern does not match exactly once.
 
-## 23. The CCN Cloud kernel (`CameraKernel`)
+## 24. The CCN Cloud kernel (`CameraKernel`)
 
-23.1. A public `APIFunction` deployed as `CameraKernel` in the ccn2 Wolfram Cloud account, returning JSON. The AI key is kept in the private cloud object `CameraKernel/apikey`.
+24.1. A public `APIFunction` deployed as `CameraKernel` in the ccn2 Wolfram Cloud account, returning JSON. The AI key is kept in the private cloud object `CameraKernel/apikey`.
 
-23.2. **Fields:**
+24.2. **Fields:**
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
@@ -510,21 +557,21 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 | `code_b64` | String | `""` | Wolfram code, UTF-8 in base64; used in preference to `code` |
 | `payload_b64` | String | `""` | the AI request in chat mode, JSON in base64 |
 
-23.3. **Wrong key:** `Failure["Forbidden", <|"Message" -> "bad key"|>]`.
+24.3. **Wrong key:** `Failure["Forbidden", <|"Message" -> "bad key"|>]`.
 
-23.4. **`wolfram` mode:** evaluates the code with a 60 s limit; graphics are rasterised at 110 dpi as PNG. Returns `{text, text_b64, image, chat_ready}`, where `chat_ready` says whether an AI key is stored.
+24.4. **`wolfram` mode:** evaluates the code with a 60 s limit; graphics are rasterised at 110 dpi as PNG. Returns `{text, text_b64, image, chat_ready}`, where `chat_ready` says whether an AI key is stored.
 
-23.5. **`chat` mode:**
+24.5. **`chat` mode:**
 
-23.5.1. Checks the payload has `messages`; accepts the model only if it begins `claude-` (else uses the default); clips `max_tokens` to 1–4096 (default 1500).
+24.5.1. Checks the payload has `messages`; accepts the model only if it begins `claude-` (else uses the default); clips `max_tokens` to 1–4096 (default 1500).
 
-23.5.2. Forwards the request to the AI provider with a 110 s limit.
+24.5.2. Forwards the request to the AI provider with a 110 s limit.
 
-23.5.3. Returns `{text_b64, stop_reason}`.
+24.5.3. Returns `{text_b64, stop_reason}`.
 
-23.5.4. **Errors:** `{error, status}`: `"bad payload"` 400, `"no chat key stored"` 503, `"chat service unreachable"` 502, or the provider's message.
+24.5.4. **Errors:** `{error, status}`: `"bad payload"` 400, `"no chat key stored"` 503, `"chat service unreachable"` 502, or the provider's message.
 
-23.6. **Inner functions:**
+24.6. **Inner functions:**
 
 | Function | Purpose |
 |---|---|
@@ -532,7 +579,7 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 | `fromB64[b]` | base64 to string, `""` on failure |
 | `chatCall[payload, apiKey]` | the chat-mode request above |
 
-23.7. The kernel goes live only when the owner evaluates it in Wolfram. It is to be reissued as the release notebook `ff_camerakernel.nb`.
+24.7. The kernel goes live only when the owner evaluates it in Wolfram. It is to be reissued as the release notebook `ff_camerakernel.nb`.
 
 ---
 
