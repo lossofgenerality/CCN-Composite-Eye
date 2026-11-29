@@ -1,7 +1,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye
 
-*Build 2026.11.29-0158 · updated 29 November 2026*
+*Build 2026.11.29-0217 · updated 29 November 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory  
@@ -13,7 +13,7 @@ Computational Classnotes
 
 1.1. **One installable web app, for every device; no app-store builds.** The same page installs on iPhone, iPad, Android, Windows, macOS, Linux and ChromeOS, with its own icon and window, opens offline, and updates itself at its next start. The decision, and how to install on each device: **`docs/mobile.md`**, read first. It follows the rule for every CCN app (GitHub ccn-hoshino-and-colleagues, `common/app-delivery.md`).
 
-1.2. Live at **https://lossofgenerality.github.io/CCN-Composite-Eye/** once GitHub Pages is switched on for this repository.
+1.2. Live at **https://lossofgenerality.github.io/CCN-Composite-Eye/**. Using it: **`docs/user-guide.md`**; the code, function by function: **`docs/reference.md`** (each also as PDF).
 
 ## 2. What it does
 
@@ -67,7 +67,9 @@ window.LAPLACIAN_LAB_CONFIG = window.LAPLACIAN_LAB_CONFIG || {
 | `fonts/` | IBM Plex Sans and Bricolage Grotesque (SIL Open Font Licence, `OFL-*.txt`) |
 | `vendor/jsQR-1.4.0.min.js` | the QR reader used offline (Apache-2.0, `jsQR-1.4.0-LICENSE.txt`) |
 | `tools/stamp_build.py` | stamps the build number and date into `index.html` and `sw.js` before each commit |
-| `docs/mobile.md` | delivery and installing, with screenshots |
+| `docs/mobile.md` | delivery and installing, with screenshots; read first |
+| `docs/user-guide.md`, `.pdf` | the user manual |
+| `docs/reference.md`, `.pdf` | every constant, function and event handler, described |
 | `kernel/CameraKernel.wl` | the kernel as deployed; to be replaced by the release notebook `ff_camerakernel.nb` |
 
 ## 6. The kernel
