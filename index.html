@@ -205,8 +205,8 @@ input[type=file]{display:none}
    The CCN Cloud = CameraKernel at WOLFRAM_URL. Photos are read through its chat mode,
    so no AI key is kept in this file. The WOLFRAM_KEY is typed into the page and kept only in this browser.
    APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
-const APP_BUILD = "2026.11.29-0152";
-const UPDATED = "29 November 2026, 01:52 UTC";
+const APP_BUILD = "2026.11.29-0158";
+const UPDATED = "29 November 2026, 01:58 UTC";
 const CFG = window.LAPLACIAN_LAB_CONFIG || {};
 const KERNEL_URL = String(CFG.WOLFRAM_URL || "");
 const HARDWIRED_API_KEY = "";
@@ -502,7 +502,8 @@ vf.addEventListener("wheel", e=>{ if(!stream || video.hidden || !(e.ctrlKey||e.m
 function showLive(){ if(stream){ shot.hidden=true; video.hidden=false; zoomBar.hidden=false; camTools.hidden=false; } }
 startCamera();
 
-// A tiny kawaii shutter sound: a soft click, then a rising "pi-pi" chime with a sparkle (about 0.35 s).
+// A tiny kawaii shutter sound: a soft click, then a rising "pi-pi" chime (E5, A5) with a soft sparkle (E6), about 0.36 s;
+// an octave lower than the first version (owner, 29 November 2026, 01:57: "the pitch is too high").
 // Made with Web Audio in the page itself: no sound file, nothing downloaded.
 let audioCtx=null;
 function kawaiiShutter(){
@@ -514,14 +515,14 @@ function kawaiiShutter(){
     const n=audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate*0.03), audioCtx.sampleRate), d=n.getChannelData(0);
     for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
     const src=audioCtx.createBufferSource(); src.buffer=n;
-    const bp=audioCtx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=2400; bp.Q.value=0.8;
+    const bp=audioCtx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=1500; bp.Q.value=0.8;
     src.connect(bp); bp.connect(out); src.start(t);
     // the chime: two rising notes and a high sparkle
-    [[1318.5,0.04,0.09],[1760,0.12,0.11],[2637,0.22,0.12]].forEach(([f,at,len],k)=>{
+    [[659.3,0.04,0.10],[880,0.13,0.12],[1318.5,0.24,0.12]].forEach(([f,at,len],k)=>{
       const o=audioCtx.createOscillator(), g=audioCtx.createGain();
       o.type = k===2 ? "sine" : "triangle"; o.frequency.setValueAtTime(f, t+at);
       if(k<2) o.frequency.exponentialRampToValueAtTime(f*1.06, t+at+len);
-      g.gain.setValueAtTime(0.0001, t+at); g.gain.exponentialRampToValueAtTime(k===2?0.35:0.6, t+at+0.012);
+      g.gain.setValueAtTime(0.0001, t+at); g.gain.exponentialRampToValueAtTime(k===2?0.25:0.6, t+at+0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, t+at+len);
       o.connect(g); g.connect(out); o.start(t+at); o.stop(t+at+len+0.02);
     });
