@@ -86,6 +86,13 @@ input[type=file]{display:none}
 @media (prefers-reduced-motion:no-preference){.shutter{transition:transform .1s}.shutter:active{transform:scale(.97)}}
 [hidden]{display:none!important}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
+.marklist{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.shotmark{margin:0;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.shotmark canvas{display:block;width:100%;height:auto}
+.shotmark figcaption{font-size:.85rem;color:var(--muted);padding:8px 12px}
+.legend{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:14px;height:10px;border-radius:3px;border:2.5px solid}
+.sw.face{border-color:#FA8F2B}.sw.hand{border-color:#19B3A6;margin-left:6px}
 .credit{margin-top:8px;padding-top:12px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}
 .credit a{color:inherit}
 .keybox{display:flex;flex-direction:column;gap:6px}
@@ -188,6 +195,11 @@ input[type=file]{display:none}
     <textarea id="stt-out" placeholder="Codes, text and a description of each photo appear here, with the time it was taken. Each new photo is added to the end."></textarea>
   </div>
 
+  <section class="field" id="stt-marks" hidden aria-label="Faces and hands">
+    <div class="row"><label>Faces and hands</label><span class="legend"><i class="sw face"></i>faces <i class="sw hand"></i>hands</span></div>
+    <div id="stt-marklist" class="marklist"></div>
+  </section>
+
   <figure class="wlfig" id="stt-wlfig" hidden>
     <figcaption>Wolfram graphics</figcaption>
     <img id="stt-wlimg" alt="Graphics returned by Wolfram">
@@ -207,8 +219,8 @@ input[type=file]{display:none}
    The CCN Cloud = CameraKernel at WOLFRAM_URL. Photos are read through its chat mode,
    so no AI key is kept in this file. The CCN Key is typed into the page and kept only in this browser.
    APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
-const APP_BUILD = "2026.11.29-0237";
-const UPDATED = "29 November 2026, 02:37 UTC";
+const APP_BUILD = "2026.11.29-0453";
+const UPDATED = "29 November 2026, 04:53 UTC";
 const CFG = window.LAPLACIAN_LAB_CONFIG || {};
 const KERNEL_URL = String(CFG.WOLFRAM_URL || "");
 const HARDWIRED_API_KEY = "";
@@ -220,7 +232,8 @@ const snap=$("stt-snap"), cam=$("stt-cam"), shot=$("stt-shot"), ph=$("stt-ph"), 
 const video=$("stt-video"), canvas=$("stt-canvas"), wlFig=$("stt-wlfig"), wlImg=$("stt-wlimg");
 const MODEL=String(CFG.MODEL||"claude-sonnet-5-5");
 let sample=null, mcp=null, busy=false, stream=null;
-const shots=[];   // this session's photos: {when, whenText, blob, type, codes, reading}, for Send to CCN Camera
+const shots=[];   // this session's photos: {when, whenText, blob, type, codes, reading, faces, hands}, for Send to CCN Camera
+const marksBox=$("stt-marks"), markList=$("stt-marklist");
 const keyIn=$("stt-key"), keyState=$("stt-keystate"), keyBox=$("stt-keybox");
 let kernelOk=false;
 const wolframKey = () => (keyIn ? keyIn.value.trim() : "");
@@ -246,9 +259,16 @@ async function kernelCall(params){
 }
 
 // ---------- Prompt ----------
-const PROMPT = "This is a photo taken with a camera. Reply in exactly this format, with these two headings and nothing before or after:\n\n"
+const PROMPT = "This is a photo taken with a camera. Reply in exactly this format, with these four headings and nothing before or after:\n\n"
  + "TEXT:\n<every piece of text visible in the photo, transcribed exactly as written, keeping the original line breaks and reading order. If there is no readable text, write: [No text found]>\n\n"
- + "DESCRIPTION:\n<a clear description of what the photo shows: the main subject, objects, people (without guessing who they are), setting, colours and any notable details. 2 to 5 sentences.>";
+ + "DESCRIPTION:\n<a clear description of what the photo shows: the main subject, objects, people (without guessing who they are), setting, colours and any notable details. 2 to 5 sentences.>\n\n"
+ + "FACES:\n<one line for each human face visible, numbered F1, F2, …, in the form\nF1: <who, by position, role, clothing or what they are doing; never a name, and never who they are from their appearance> [x0, y0, x1, y1]\n"
+ + "where the box bounds the face tightly (hairline to chin, ear to ear), as fractions of the whole photo's width and height with 3 decimals (0 = left or top, 1 = right or bottom). If no face is visible, write: [None]>\n\n"
+ + "HANDS:\n<one line for each human hand visible, numbered H1, H2, …, in the form\nH1: <whose hand (as in FACES, e.g. \"F2's right hand\"), and what it is doing or holding> [x0, y0, x1, y1]\n"
+ + "where the box bounds the hand from wrist to fingertips, in the same fractions; two hands pressed together may share one line. If no hand is visible, write: [None]>";
+// FACES and HANDS were added on 29 November 2026, 04:39, at the owner's request ("a boundary for the faces and hands"), as in Eye-witness:
+// people are described, never identified (GitHub packing-station, Production Notes/RulesAndLaws.md), and the photo itself is never altered:
+// the boxes are drawn on a copy shown under the results.
 /* The WOLFRAM section, switched off by the owner on 29 November 2026, 01:10. To bring it back, change "two headings" to "three",
    end DESCRIPTION with "\n\n" in place of the closing quote, and append:
  + "WOLFRAM:\n<if the photo contains mathematics, equations or Wolfram Language code, write it as runnable Wolfram Language code, one input per line, no comments and no code fences. "
@@ -613,13 +633,49 @@ function codesList(codes){   // the same codes, once each, with their display na
 }
 
 // ---------- One photo: codes, then text + description + Wolfram code ----------
+// ---------- Faces and hands: the boxes from the FACES and HANDS headings, drawn on a copy of the photo ----------
+function parseMarks(reading){
+  const sect=(name)=>{ const m=reading.match(new RegExp("(?:^|\\n)"+name+":[ \\t]*\\n([\\s\\S]*?)(?=\\n[A-Z]{3,}:[ \\t]*\\n|$)")); return m?m[1]:""; };
+  const list=(txt,letter)=>{ const out=[];
+    for(const line of txt.split("\n")){
+      const m=line.match(new RegExp("^\\s*[-*•]?\\s*("+letter+"\\d+)\\s*[:.)]\\s*(.*?)\\s*\\[\\s*(-?[\\d.]+)\\s*,\\s*(-?[\\d.]+)\\s*,\\s*(-?[\\d.]+)\\s*,\\s*(-?[\\d.]+)\\s*\\]\\s*$"));
+      if(!m) continue;
+      let b=m.slice(3,7).map(Number); if(b.some(v=>v>1.5)) b=b.map(v=>v/100);          // percentages, if the model gave them
+      const [x0,x1]=[Math.min(b[0],b[2]),Math.max(b[0],b[2])], [y0,y1]=[Math.min(b[1],b[3]),Math.max(b[1],b[3])];
+      const c=v=>Math.max(0,Math.min(1,v));
+      if(x1-x0<0.003||y1-y0<0.003) continue;
+      out.push({id:m[1], what:m[2].replace(/\s*[—–-]\s*$/,""), box:[c(x0),c(y0),c(x1),c(y1)]});
+    }
+    return out; };
+  return {faces:list(sect("FACES"),"F"), hands:list(sect("HANDS"),"H")};
+}
+async function drawMarks(rec, n){
+  const {faces,hands}=rec; if(!faces.length && !hands.length) return;
+  let bmp; try{ bmp=await createImageBitmap(rec.blob); }catch(e){ return; }
+  const scale=Math.min(1,1200/Math.max(bmp.width,bmp.height)), W=Math.round(bmp.width*scale), H=Math.round(bmp.height*scale);
+  const c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d"); g.drawImage(bmp,0,0,W,H);
+  const lw=Math.max(2,Math.round(Math.max(W,H)/320)), fs=Math.max(12,Math.round(Math.max(W,H)/55));
+  g.font="700 "+fs+"px 'IBM Plex Sans', system-ui, sans-serif";
+  const one=(m,col)=>{ const [x0,y0,x1,y1]=m.box, x=x0*W, y=y0*H, w=(x1-x0)*W, h=(y1-y0)*H;
+    g.lineWidth=lw; g.strokeStyle="rgba(0,0,0,.45)"; g.strokeRect(x+lw/2,y+lw/2,w,h); g.strokeStyle=col; g.strokeRect(x,y,w,h);
+    const tw=g.measureText(m.id).width+fs*0.6, th=fs*1.35, ty=y-th>=0?y-th:y;
+    g.fillStyle=col; g.fillRect(x-lw/2,ty,tw,th); g.fillStyle="#17202B"; g.textBaseline="middle"; g.fillText(m.id,x-lw/2+fs*0.3,ty+th/2); };
+  faces.forEach(m=>one(m,"#FA8F2B")); hands.forEach(m=>one(m,"#19B3A6"));
+  const fig=document.createElement("figure"); fig.className="shotmark";
+  const nf=faces.length+" face"+(faces.length===1?"":"s"), nh=hands.length+" hand"+(hands.length===1?"":"s");
+  c.setAttribute("role","img"); c.setAttribute("aria-label","Photo "+n+" with "+nf+" and "+nh+" marked");
+  const cap=document.createElement("figcaption");
+  cap.textContent="Photo "+n+" · "+rec.whenText+" · "+nf+", "+nh+" (approximate boxes, as read)";
+  fig.append(c,cap); markList.append(fig); marksBox.hidden=false;
+}
+
 async function processPhoto(file){
   shot.src = URL.createObjectURL(file); shot.hidden=false; video.hidden=true; ph.hidden=true;
   busy=true; snap.disabled=true; setStatus("Scanning for barcodes and QR codes…");
   const pre = out.value.trim() ? out.value.replace(/\s*$/,"") + "\n\n────────────\n\n" : "";
   const now = new Date(), when = now.toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
   const codes = await readCodes(file);
-  const rec = {when:now.toISOString(), whenText:when, blob:file, type:file.type||"image/jpeg", codes:codesList(codes), reading:""};
+  const rec = {when:now.toISOString(), whenText:when, blob:file, type:file.type||"image/jpeg", codes:codesList(codes), reading:"", faces:[], hands:[]};
   shots.push(rec);
   const head = pre + "PHOTO: " + when + "\n\n" + codesBlock(codes) + "\n\n";
   out.value = head; out.scrollTop = out.scrollHeight;
@@ -643,10 +699,14 @@ async function processPhoto(file){
   }catch(e){
     out.value = head + (e && e.text ? e.text : "");
     setStatus(sampleMessages[e?.code] || e?.message || "Something went wrong reading the photo. Try again.","err");
-  }finally{ rec.reading = out.value.slice(head.length).trim(); sendBtn.hidden = !shots.length; busy=false; snap.disabled=false; setTimeout(showLive,2500); }
+  }finally{
+    rec.reading = out.value.slice(head.length).trim();
+    Object.assign(rec, parseMarks(rec.reading)); drawMarks(rec, shots.length);
+    sendBtn.hidden = !shots.length; busy=false; snap.disabled=false; setTimeout(showLive,2500);
+  }
 }
 
-$("stt-clear").onclick = () => { out.value=""; wlFig.hidden=true; shots.length=0; sendBtn.hidden=true; setStatus(""); };
+$("stt-clear").onclick = () => { out.value=""; wlFig.hidden=true; shots.length=0; sendBtn.hidden=true; markList.replaceChildren(); marksBox.hidden=true; setStatus(""); };
 // ---------- Send to CCN Camera (Eye-witness): the builder, with a link (owner's decision 6.4, 29 November 2026) ----------
 // The link carries each photo's time, codes, text and description after #eye=, so it works on any device.
 // On this device the photos themselves wait in IndexedDB "ccn-handoff" under the link's id: both apps are on
@@ -663,7 +723,7 @@ async function handoffPut(item){
 function b64url(str){ return b64enc(str).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
 function eyeLink(id){
   const p={v:1, id, from:"CCN Composite Eye", build:APP_BUILD,
-    photos:shots.map(s=>({when:s.when, whenText:s.whenText, codes:s.codes, reading:s.reading}))};
+    photos:shots.map(s=>({when:s.when, whenText:s.whenText, codes:s.codes, reading:s.reading, faces:s.faces, hands:s.hands}))};
   return EYE_URL.replace(/#.*$/,"") + "#eye=" + b64url(JSON.stringify(p));
 }
 sendBtn.onclick = async () => {

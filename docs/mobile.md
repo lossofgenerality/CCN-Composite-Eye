@@ -1,7 +1,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · on every device
 
-*Build 2026.11.29-0237 · updated 29 November 2026*
+*Build 2026.11.29-0453 · updated 29 November 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -52,6 +52,7 @@ AI System Programming Laboratory
 | | |
 |---|---|
 | ![Zoomed in, Android, dark](screenshots/android-zoom-dark.png) | ![The results on an iPhone](screenshots/iphone-results-light.png) |
+| ![Faces and hands marked, on an iPhone](screenshots/iphone-marks-light.png) | |
 
 3.3. **Take photo** or **Choose photo**, then wait for *Done*. The results show the time of the photo, the codes, the text and the description. **Share** sends them to another app; **Copy** puts them on the clipboard.
 
@@ -65,7 +66,7 @@ AI System Programming Laboratory
 |---|---|
 | ![On an iPad](screenshots/ipad-light.png) | ![On a computer](screenshots/desktop-light.png) |
 
-3.6. The screenshots were taken with a simulated camera pointed at the example photo (an illustrated shop counter, `screenshots/example-scene.png`; the user manual, section 4), with stand-ins for the CCN Cloud and for an Android phone's own barcode reader. On a device, the reading comes from the CCN Cloud itself, and the codes from the device.
+3.6. The screenshots were taken with a simulated camera pointed at the example photo (a dispatch desk with two AI-generated people, `screenshots/example-scene.png`; the user manual, section 4), with stand-ins for the CCN Cloud and for an Android phone's own barcode reader. On a device, the reading comes from the CCN Cloud itself, and the codes from the device.
 
 ---
 

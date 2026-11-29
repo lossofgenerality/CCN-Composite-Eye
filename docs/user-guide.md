@@ -1,7 +1,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · User Manual
 
-*Build 2026.11.29-0237 · updated 29 November 2026*
+*Build 2026.11.29-0453 · updated 29 November 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -12,7 +12,7 @@ AI System Programming Laboratory
 
 ## 1. What the app does
 
-1.1. CCN Composite Eye turns a photo into text. Point the camera at a page, a sign, a label, a receipt, a whiteboard or a handwritten note, take the photo, and the app adds four things to its results:
+1.1. CCN Composite Eye turns a photo into text. Point the camera at a page, a sign, a label, a receipt, a whiteboard or a handwritten note, take the photo, and the app adds six things to its results:
 
 | Heading | What it holds | Where it is worked out |
 |---|---|---|
@@ -20,10 +20,14 @@ AI System Programming Laboratory
 | **CODES:** | the barcodes and QR codes found, with their kind (QR code, EAN-13, Code 128 …); see 4.3 | on the device |
 | **TEXT:** | every piece of text in the photo, as written, in reading order | in the CCN Cloud |
 | **DESCRIPTION:** | what the photo shows, in two to five sentences | in the CCN Cloud |
+| **FACES:** | each face, numbered F1, F2 …, described by position, role or clothing, with a box | in the CCN Cloud |
+| **HANDS:** | each hand, numbered H1, H2 …, with whose it is, what it is doing or holding, and a box | in the CCN Cloud |
 
 1.2. People in a photo are described, never identified.
 
-1.3. Each new photo is added to the end of the results, below a dividing line, so a series of photos builds one record.
+1.3. The boxes are drawn on a copy of the photo under the results, **Faces and hands** (section 4.4). The photo itself is never altered.
+
+1.4. Each new photo is added to the end of the results, below a dividing line, so a series of photos builds one record.
 
 ## 2. Before the first photo
 
@@ -79,62 +83,69 @@ AI System Programming Laboratory
 
 ![The results on an iPhone](screenshots/iphone-results-light.png)
 
-4.1. **The example photo.** The screenshots in this manual and in `docs/mobile.md` use this picture: an illustrated shop counter with two people, a book, a parcel, a cup, a box of mochi, a chalkboard, a sign, a clock and a window. It holds three codes: a **QR code** on the parcel's label, an **EAN-13** (an ISBN) on the back of the book, and an **EAN-8** on the mochi box. It was drawn for CCN; no stock image was used.
+4.1. **The example photo.** The screenshots in this manual and in `docs/mobile.md` use this picture: a dispatch desk with two people, one seated with her hands to her temples and one standing with her palms together, a laptop, a printed sheet, a mug, a parcel and a wall sign. It holds three codes: a **QR code** and an **EAN-13** on the parcel's shipping label, and an **EAN-8** on the asset sticker on the laptop. The two people are AI-generated and exist nowhere; the pictures are public domain, from Wikimedia Commons, and the sign, the parcel and the labels were added for CCN (credits: `docs/screenshots/CREDITS.md`).
 
-![The example photo: a shop counter with two people, objects, text and three codes](screenshots/example-scene.png)
+![The example photo: a dispatch desk with two people, objects, text and three codes](screenshots/example-scene.png)
 
 4.2. Its result, as the app writes it:
 
 ```
-PHOTO: 29 November 2026 at 02:30
+PHOTO: 29 November 2026 at 04:52
 
 CODES:
 QR code: https://lossofgenerality.github.io/CCN-Composite-Eye/
-EAN-13: 9781234567897
+EAN-13: 5012345678900
 EAN-8: 96385074
 
 TEXT:
-CCN CORNER SHOP
-Books · Coffee · Parcels
+CCN
+DISPATCH
+BENCH 3
+Gloves on at all times
 
-TODAY
-Matcha latte €3.80
-Onigiri €2.50
-Mochi €1.90
-
-OPEN
-8:00–18:00
-
-CLASSNOTES ON LIGHT
-Volume 1
-ISBN 978-1-234-56789-7
+CCN ASSET
+9638 5074
 
 TO:
-Computational
-Classnotes
+CCN Dispatch
+Bench 3
 PARCEL 2 OF 9
-7.00 kg
-Ship by 1 Dec 2026
-
-MOCHI
-6 pieces
+6.00 kg
+5 012345 678900
+Ship by 1 Dec 2026 · Handle with care
 
 DESCRIPTION:
-An illustrated shop counter under a dark sign reading CCN CORNER SHOP.
-Behind the counter, a shopkeeper in a blue shirt and white apron smiles
-and rests a hand on a cardboard parcel whose white label carries a QR code
-and a delivery address; a cup of coffee stands beside it. On the right, a
-customer in a green jacket and round glasses holds up a phone. A book with
-a barcode on its back cover and a pink box of mochi with its own barcode
-sit on the counter, and on the wall are a chalkboard menu, a round clock
-showing about four o'clock, and a window with an OPEN sign.
+A dispatch desk with two women. In front, a woman in a beige jumper sits
+at a wooden desk with her eyes closed and both hands pressed to her
+temples, as if tired or under strain; a laptop, a printed sheet, a white
+mug and a cardboard parcel with a shipping label are on the desk. Behind
+her on the left, a woman in a red and gold sari stands smiling with her
+palms pressed together. A yellow sign on the wall reads CCN DISPATCH,
+BENCH 3, and a barcode sticker is on the back of the laptop.
+
+FACES:
+F1: the woman standing at the back on the left, in a red and gold sari, smiling [0.120, 0.210, 0.200, 0.370]
+F2: the woman seated at the desk in a beige jumper, eyes closed, frowning [0.470, 0.195, 0.615, 0.480]
+
+HANDS:
+H1: F1's hands, palms pressed together in front of her chest [0.140, 0.420, 0.190, 0.580]
+H2: F2's right hand, fingers pressed to her right temple [0.410, 0.200, 0.485, 0.450]
+H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.460]
 ```
 
 4.3. **Several codes in one photo.** Where the browser has its own barcode reader (Chrome on Android), every code in the photo is listed, as above. Where it has none (Safari on iPhone and iPad, for example), the app's own readers list **one** code per photo; to read several, photograph each code, zooming in on it.
 
-4.4. **The people** are described by what can be seen (clothes, glasses, what they are doing), never named or identified.
+4.4. **Faces and hands.** Each face and each hand is given a box: four numbers, the left, top, right and bottom edges as fractions of the photo's width and height (0 is the left or top edge, 1 the right or bottom edge). Under the results, **Faces and hands** shows a copy of each photo with the boxes drawn on it: **orange** for faces (F1, F2 …), **teal** for hands (H1, H2 …).
 
-4.5. When nothing is found, the app says so: *[No barcodes or QR codes found]*, *[No text found]*.
+![Faces and hands marked on the example photo](screenshots/iphone-marks-light.png)
+
+4.4.1. The boxes are the AI model's reading of the photo, so they are approximate: good for finding and counting faces and hands, and for seeing what the hands are doing or holding, not for measuring.
+
+4.4.2. **The people** are described by what can be seen (position, clothes, what they are doing), never named or identified, as in Eye-witness.
+
+4.4.3. The photo itself is never altered: the boxes are drawn only on the copy shown in the app. **Send to CCN Camera** sends the photo unaltered, with its FACES and HANDS lines in the reading.
+
+4.5. When nothing is found, the app says so: *[No barcodes or QR codes found]*, *[No text found]*, and *[None]* under FACES or HANDS.
 
 4.6. The results box can be edited like any text: correct a word, delete a block, add a note.
 
@@ -142,7 +153,7 @@ showing about four o'clock, and a window with an OPEN sign.
 
 4.8. **Share** (phones and tablets) sends the results to another app: Mail, Messages, Notes, WhatsApp and so on.
 
-4.9. **Clear** empties the results. There is no undo; copy first anything you want to keep.
+4.9. **Clear** empties the results and **Faces and hands**. There is no undo; copy first anything you want to keep.
 
 4.10. The results are not saved by the app. Closing or reloading the page empties them.
 
@@ -176,7 +187,7 @@ showing about four o'clock, and a window with an OPEN sign.
 
 7.1. The app checks for a newer version each time it is opened or brought back to the screen. When there is one, a notice at the top says *A newer version of CCN Composite Eye is available.*: press **Reload**.
 
-7.2. The build and the time it was made are at the foot of the page: *Build 2026.11.29-0237 · Updated 29 November 2026, 02:37 UTC*. Quote the build when reporting a problem.
+7.2. The build and the time it was made are at the foot of the page: *Build 2026.11.29-0453 · Updated 29 November 2026, 04:53 UTC*. Quote the build when reporting a problem.
 
 ## 8. Installing
 

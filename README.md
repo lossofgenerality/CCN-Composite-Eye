@@ -1,7 +1,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye
 
-*Build 2026.11.29-0237 · updated 29 November 2026*
+*Build 2026.11.29-0453 · updated 29 November 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory  
@@ -22,7 +22,8 @@ Computational Classnotes
 - **PHOTO:** the date and time it was taken;
 - **CODES:** barcodes and QR codes, read on the device itself;
 - **TEXT:** every piece of text in the photo, as written;
-- **DESCRIPTION:** what the photo shows, in two to five sentences. People are described, never identified.
+- **DESCRIPTION:** what the photo shows, in two to five sentences. People are described, never identified;
+- **FACES:** and **HANDS:** each face and hand, numbered and described, with a box; the boxes are drawn on a copy of the photo under the results (**Faces and hands**), for checking hands and faces at work. The photo itself is never altered.
 
 2.2. The text and the description are read by an AI model through **the CCN Cloud** (`CameraKernel`), so no AI key is kept in the page. The codes are read on the device: by the browser's own barcode reader where there is one, otherwise by ZXing (loaded when online) and, for QR codes, by jsQR (kept in the app, so it also works offline).
 
