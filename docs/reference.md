@@ -576,7 +576,7 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 
 ## 25. The CCN Cloud kernel (`CameraKernel`)
 
-25.1. A public `APIFunction` deployed as `CameraKernel` in the ccn2 Wolfram Cloud account, returning JSON. The AI key is kept in the private cloud object `CameraKernel/apikey`.
+25.1. A public `APIFunction` deployed as `CameraKernel` in the ccn2 Wolfram Cloud account (deployed 13 November 2026, 14:06), returning JSON. **The AI key it reads is the private object `LaplacianLab/apikey`**, not the `CameraKernel/apikey` named in `kernel/CameraKernel.wl`: the deployed kernel was read on 29 November 2026 with `kernel/ff_camerakey_fingerprint.nb`, and no `CameraKernel/apikey` object exists. That key is shared with other projects; CameraKernel is to get its own, `Camera/apikey`, in its release notebook `ff_camerakernel.nb`.
 
 25.2. **Fields:**
 
