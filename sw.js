@@ -2,14 +2,14 @@
 // © Computational Classnotes · CC BY-NC-SA 4.0
 // Only the app's own files are cached. Calls to the CCN Cloud (wolframcloud.com) and the ZXing library from its CDN
 // are never cached here: readings always come fresh from the kernel.
-const BUILD = "2026.11.29-0118";
+const BUILD = "2026.11.29-0135";
 const CACHE = "ccn-composite-eye-" + BUILD;
 const SHELL = [
   "./", "index.html", "manifest.webmanifest",
   "vendor/jsQR-1.4.0.min.js",
   "fonts/ibm-plex-sans-latin-400-normal.woff2", "fonts/ibm-plex-sans-latin-500-normal.woff2",
   "fonts/ibm-plex-sans-latin-600-normal.woff2", "fonts/bricolage-grotesque-latin-700-normal.woff2",
-  "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png",
+  "icons/icon.svg", "icons/icon-small.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png",
 ];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {

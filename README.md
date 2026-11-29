@@ -1,7 +1,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye
 
-*Build 2026.11.29-0118 · updated 29 November 2026*
+*Build 2026.11.29-0135 · updated 29 November 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory  
@@ -60,6 +60,7 @@ window.LAPLACIAN_LAB_CONFIG = window.LAPLACIAN_LAB_CONFIG || {
 | File | What it is |
 |---|---|
 | `index.html` | the app |
+| `icon-trial.html`, `icons/trial/` | a page showing the icon candidates at their real sizes, for trying on a phone |
 | `manifest.webmanifest`, `sw.js`, `icons/` | installing and working offline; the service worker keeps only the app's own files, never the CCN Cloud's answers |
 | `fonts/` | IBM Plex Sans and Bricolage Grotesque (SIL Open Font Licence, `OFL-*.txt`) |
 | `vendor/jsQR-1.4.0.min.js` | the QR reader used offline (Apache-2.0, `jsQR-1.4.0-LICENSE.txt`) |
