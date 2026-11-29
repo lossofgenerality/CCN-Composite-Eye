@@ -1,28 +1,48 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye
 
-A camera page that turns a photo into text. Point it at a page, sign, note, barcode or equation and press **Take photo**. For each photo it adds:
+*Build 2026.11.29-0118 · updated 29 November 2026*
 
-- **CODES** – barcodes and QR codes, read in the browser
-- **TEXT** – every piece of text in the photo, as written
-- **DESCRIPTION** – what the photo shows, in 2–5 sentences
-- **WOLFRAM** – any maths in the photo, written as Wolfram Language code
+By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
+AI System Programming Laboratory  
+Computational Classnotes
 
-Photos are read by Claude through **CCN Cloud** (`CameraKernel` on Wolfram Cloud), so no Claude API key is kept in the page.
+![CCN Composite Eye on an iPhone](docs/screenshots/iphone-light.png)
 
-**Authors:** Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
-AI System Programming Group
+## 1. How it reaches phones, tablets and computers
 
-## Use
+1.1. **One installable web app, for every device; no app-store builds.** The same page installs on iPhone, iPad, Android, Windows, macOS, Linux and ChromeOS, with its own icon and window, opens offline, and updates itself at its next start. The decision, and how to install on each device: **`docs/mobile.md`**, read first. It follows the rule for every CCN app (GitHub ccn-hoshino-and-colleagues, `common/app-delivery.md`).
 
-1. Open `index.html` in a browser (Chrome, Edge, Safari or Firefox) and allow the camera.
-2. Type your **WOLFRAM_KEY** into the field at the top. The label beside it should change to *Connected · Wolfram 15*.
-3. Zoom with the slider, the − / + buttons, pinch (touch screens) or Ctrl/⌘ + scroll.
-4. Press **Take photo**. Results are added to the box; **Copy** and **Clear** work on all of it.
+1.2. Live at **https://lossofgenerality.github.io/CCN-Composite-Eye/** once GitHub Pages is switched on for this repository.
 
-The key is remembered in that browser only. Clearing the field forgets it.
+## 2. What it does
 
-## Settings
+2.1. Point the camera at a page, a sign, a label or a note and press **Take photo**, or **Choose photo** to use one already on the device. For each photo it adds to the results:
+
+- **PHOTO:** the date and time it was taken;
+- **CODES:** barcodes and QR codes, read on the device itself;
+- **TEXT:** every piece of text in the photo, as written;
+- **DESCRIPTION:** what the photo shows, in two to five sentences. People are described, never identified.
+
+2.2. The text and the description are read by an AI model through **the CCN Cloud** (`CameraKernel`), so no AI key is kept in the page. The codes are read on the device: by the browser's own barcode reader where there is one, otherwise by ZXing (loaded when online) and, for QR codes, by jsQR (kept in the app, so it also works offline).
+
+2.3. The camera: the rear camera by default, a switch to the front camera where the device has two, the torch where the phone has one, tap to focus where the phone allows it, and zoom (the slider, − and +, pinch, or Ctrl/⌘ and scroll). A photo holds exactly what the viewfinder shows.
+
+2.4. **Copy**, **Share** (on phones and tablets) and **Clear** act on all the results.
+
+2.5. The WOLFRAM section (mathematics in the photo, written as Wolfram Language) is switched off for now; the prompt keeps it as a comment in `index.html`.
+
+## 3. Using it
+
+3.1. Open the app and allow the camera.
+
+3.2. Type your **WOLFRAM_KEY** into the field at the top. The label beside it changes to *Connected · Wolfram 15* once the CCN Cloud answers. The key is remembered on that device only; clearing the field forgets it.
+
+3.3. Take or choose a photo. Results are added to the end of the box, newest last.
+
+3.4. Every page shows its build and when it was last updated, at the foot. When a newer version is online, the app says so and offers **Reload**.
+
+## 4. Settings
 
 The CCN Cloud settings are the first block in `<head>`:
 
@@ -35,14 +55,21 @@ window.LAPLACIAN_LAB_CONFIG = window.LAPLACIAN_LAB_CONFIG || {
 </script>
 ```
 
-## Kernel
+## 5. Files
 
-`kernel/CameraKernel.wl` deploys the backend from a signed-in Mathematica or Wolfram Cloud notebook:
+| File | What it is |
+|---|---|
+| `index.html` | the app |
+| `manifest.webmanifest`, `sw.js`, `icons/` | installing and working offline; the service worker keeps only the app's own files, never the CCN Cloud's answers |
+| `fonts/` | IBM Plex Sans and Bricolage Grotesque (SIL Open Font Licence, `OFL-*.txt`) |
+| `vendor/jsQR-1.4.0.min.js` | the QR reader used offline (Apache-2.0, `jsQR-1.4.0-LICENSE.txt`) |
+| `tools/stamp_build.py` | stamps the build number and date into `index.html` and `sw.js` before each commit |
+| `docs/mobile.md` | delivery and installing, with screenshots |
+| `kernel/CameraKernel.wl` | the kernel as deployed; to be replaced by the release notebook `ff_camerakernel.nb` |
 
-1. `CloudPut` the Claude API key into a private Cloud object (once).
-2. Set `secret` to the WOLFRAM_KEY people will type into the page, then run the `CloudDeploy`.
+## 6. The kernel
 
-The kernel has two modes: `wolfram` evaluates code (`code_b64`, UTF-8 base64) and `chat` forwards a Claude Messages request (`payload_b64`). Requests without the right `key` are refused.
+CameraKernel runs in the CCN Cloud. It keeps the AI key in a private cloud object and refuses any request without the right `key`. It has two modes: `wolfram` evaluates code (`code_b64`, UTF-8 in base64) and `chat` forwards a request to the AI model (`payload_b64`). It goes live only when the owner evaluates it in Wolfram.
 
 ---
 

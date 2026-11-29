@@ -11,27 +11,40 @@ window.LAPLACIAN_LAB_CONFIG = window.LAPLACIAN_LAB_CONFIG || {
 };
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Snap to Text</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap">
+<title>CCN Composite Eye</title>
+<meta name="description" content="CCN Composite Eye: take a photo; it reads the codes and the text, and describes the picture, through the CCN Cloud.">
+<meta name="theme-color" content="#17202B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Composite Eye">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 /* Layout: one centred column — viewfinder on top, shutter bar, transcript box below */
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-weight:700;font-display:swap;src:url(fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2")}
 :root{
   --bg:#eef1f4; --surface:#ffffff; --fg:#17202a; --muted:#5d6977; --line:#d3d9e0;
-  --accent:#d6402b; --accent-fg:#ffffff; --frame:#1b232c; --ok:#2f7d4f;
-  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --accent:#FA8F2B; --accent-ink:#A35206; --accent-fg:#17202B; --frame:#17202B; --ok:#2f7d4f; --err:#b2342a;
+  --display:"Bricolage Grotesque",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#12171d; --surface:#1a2129; --fg:#e7ebef; --muted:#97a3b0; --line:#2c3642;
-  --accent:#ef5a43; --accent-fg:#ffffff; --frame:#05080b; --ok:#5cbf86; color-scheme:dark}}
+  --accent:#FA8F2B; --accent-ink:#FFB26B; --accent-fg:#17202B; --frame:#05080b; --ok:#5cbf86; --err:#ef7c6e; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#12171d; --surface:#1a2129; --fg:#e7ebef; --muted:#97a3b0; --line:#2c3642;
-  --accent:#ef5a43; --accent-fg:#ffffff; --frame:#05080b; --ok:#5cbf86; color-scheme:dark}
+  --accent:#FA8F2B; --accent-ink:#FFB26B; --accent-fg:#17202B; --frame:#05080b; --ok:#5cbf86; --err:#ef7c6e; color-scheme:dark}
 html,body{min-height:100%}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
 .wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
-h1{font-family:var(--display);font-weight:600;font-size:1.5rem;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-family:var(--display);font-weight:700;font-size:1.5rem;margin:0;text-wrap:balance;letter-spacing:-.01em}
 .sub{color:var(--muted);margin:2px 0 0}
 .viewfinder{position:relative;background:var(--frame);border-radius:14px;aspect-ratio:4/3;max-width:100%;overflow:hidden;
   display:flex;align-items:center;justify-content:center}
@@ -55,13 +68,13 @@ h1{font-family:var(--display);font-weight:600;font-size:1.5rem;margin:0;text-wra
 .placeholder b{display:block;font-family:var(--display);font-weight:500;font-size:1.1rem;color:#fff;margin-bottom:4px}
 .bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .shutter{appearance:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:10px;
-  background:var(--accent);color:var(--accent-fg);font:600 1rem var(--display);padding:12px 22px;border-radius:999px}
+  background:var(--accent);color:var(--accent-fg);font:700 1rem var(--display);padding:12px 22px;border-radius:999px}
 .shutter .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--accent-fg);box-shadow:inset 0 0 0 3px var(--accent)}
 .shutter:disabled{opacity:.55;cursor:progress}
-.shutter:focus-visible,.ghost:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.shutter:focus-visible,.ghost:focus-visible,textarea:focus-visible,.camtool:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .ghost{appearance:none;background:transparent;border:1px solid var(--line);color:var(--fg);font:500 .9rem var(--body);padding:9px 14px;border-radius:8px;cursor:pointer}
 .status{color:var(--muted);font-size:.9rem;min-width:0}
-.status.ok{color:var(--ok)} .status.err{color:var(--accent)}
+.status.ok{color:var(--ok)} .status.err{color:var(--err)}
 label{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:500}
 textarea{width:100%;box-sizing:border-box;height:220px;resize:vertical;overflow-y:scroll;
   background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;
@@ -80,7 +93,7 @@ input[type=file]{display:none}
 .keyrow input:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 .pill{font:500 .8rem var(--body);padding:4px 10px;border-radius:999px;background:var(--line);color:var(--muted)}
 .pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
-.pill.no{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.pill.no{background:color-mix(in srgb,var(--err) 14%,transparent);color:var(--err)}
 .pill.warn{background:color-mix(in srgb,#c58a00 18%,transparent);color:#9a6a00}
 .ghost:disabled{opacity:.5;cursor:progress}
 .ghost.wl{border-color:var(--accent);color:var(--accent)}
@@ -88,15 +101,37 @@ input[type=file]{display:none}
 .wlfig{margin:0;display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
 .wlfig figcaption{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:500}
 .wlfig img{background:#fff;border-radius:6px;max-width:100%;height:auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.top > div{min-width:0}
+.install{flex:none}
+.camtools{position:absolute;top:12px;right:12px;z-index:2;display:flex;flex-direction:column;gap:8px}
+.camtool{appearance:none;border:0;width:40px;height:40px;border-radius:50%;background:rgba(10,14,18,.62);color:#fff;cursor:pointer;
+  display:grid;place-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.camtool svg{width:20px;height:20px}
+.camtool[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.focusring{position:absolute;z-index:2;width:64px;height:64px;margin:-32px 0 0 -32px;border:2px solid #fff;border-radius:50%;pointer-events:none;opacity:0}
+@media (prefers-reduced-motion:no-preference){.focusring.on{animation:focus .7s ease-out}}
+.focusring.on{opacity:1}
+@keyframes focus{0%{transform:scale(1.4);opacity:1}70%{transform:scale(1);opacity:1}100%{opacity:0}}
+.notice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:.9rem}
+.notice p{margin:0;flex:1 1 220px;min-width:0}
+.credit p{margin:0}
+.build{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
 </style>
 
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>Snap to Text</h1>
-    <p class="sub">Take a photo of a page, sign, note or equation. It scans barcodes and QR codes, reads any text, describes what it shows and can run the maths in Wolfram.</p>
+  <header class="top">
+    <div>
+    <h1>CCN Composite Eye</h1>
+    <p class="sub">Take a photo of a page, a sign, a label or a note. It reads the barcodes and QR codes, copies the text and describes what the picture shows.</p>
+    </div>
+    <button class="ghost install" id="stt-install" type="button" hidden>Install</button>
   </header>
+
+  <div class="notice" id="stt-installhelp" hidden><p id="stt-installtext"></p><button class="ghost" id="stt-installclose" type="button">Close</button></div>
+  <div class="notice" id="stt-update" hidden><p>A newer version of CCN Composite Eye is available.</p><button class="ghost" id="stt-reload" type="button">Reload</button></div>
 
   <div class="keybox" id="stt-keybox">
     <label for="stt-key">WOLFRAM_KEY</label>
@@ -111,6 +146,11 @@ input[type=file]{display:none}
     <video id="stt-video" autoplay playsinline muted hidden></video>
     <img id="stt-shot" alt="Captured photo" hidden>
     <canvas id="stt-canvas" hidden></canvas>
+    <div class="focusring" id="stt-focus"></div>
+    <div class="camtools" id="stt-camtools" hidden>
+      <button type="button" class="camtool" id="stt-flip" aria-label="Switch camera" title="Switch camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="M9 13.5a3 3 0 0 1 5.2-2"/><path d="M15 12.5a3 3 0 0 1-5.2 2"/><path d="M14.5 9.5v2h-2"/><path d="M9.5 16.5v-2h2"/></svg></button>
+      <button type="button" class="camtool" id="stt-torch" aria-label="Torch" aria-pressed="false" title="Torch" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button>
+    </div>
     <div class="zoombar" id="stt-zoombar" hidden>
       <button type="button" class="zbtn" id="stt-zout" aria-label="Zoom out">−</button>
       <input type="range" id="stt-zoom" min="1" max="4" step="0.1" value="1" aria-label="Zoom">
@@ -121,19 +161,22 @@ input[type=file]{display:none}
 
   <div class="bar">
     <button class="shutter" id="stt-snap" type="button"><span class="dot"></span>Take photo</button>
+    <button class="ghost" id="stt-choose" type="button">Choose photo</button>
     <span class="status" id="stt-status" role="status"></span>
   </div>
   <input type="file" id="stt-cam" accept="image/*" capture="environment">
+  <input type="file" id="stt-pick" accept="image/*">
 
   <div class="field">
     <div class="row">
       <label for="stt-out">Results</label>
       <span class="tools">
+        <button class="ghost" id="stt-share" type="button" hidden>Share</button>
         <button class="ghost" id="stt-copy" type="button">Copy</button>
         <button class="ghost" id="stt-clear" type="button">Clear</button>
       </span>
     </div>
-    <textarea id="stt-out" placeholder="Codes, text, a description and Wolfram code for each photo appear here. Each new photo is added to the end."></textarea>
+    <textarea id="stt-out" placeholder="Codes, text and a description of each photo appear here, with the time it was taken. Each new photo is added to the end."></textarea>
   </div>
 
   <figure class="wlfig" id="stt-wlfig" hidden>
@@ -141,26 +184,28 @@ input[type=file]{display:none}
     <img id="stt-wlimg" alt="Graphics returned by Wolfram">
   </figure>
 
-  <footer class="credit">By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)<br>AI System Programming Group<br>© Computational Classnotes · CC BY-NC-SA 4.0</footer>
+  <footer class="credit">
+    <p>By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)<br>AI System Programming Laboratory</p>
+    <p>© Computational Classnotes · CC BY-NC-SA 4.0</p>
+    <p class="build" id="stt-build"></p>
+  </footer>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script src="vendor/jsQR-1.4.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" async></script>
 <script>
-/* CCN Cloud = LaplacianLabKernel at WOLFRAM_URL. Wolfram code runs there, and photos are
-   read through its chat mode, so no Claude API key is needed in this file.
-   The WOLFRAM_KEY is typed into the page and kept only in this browser. */
+/* CCN Composite Eye · © Computational Classnotes · CC BY-NC-SA 4.0
+   The CCN Cloud = CameraKernel at WOLFRAM_URL. Photos are read through its chat mode,
+   so no AI key is kept in this file. The WOLFRAM_KEY is typed into the page and kept only in this browser.
+   APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
+const APP_BUILD = "2026.11.29-0118";
+const UPDATED = "29 November 2026, 01:18 UTC";
 const CFG = window.LAPLACIAN_LAB_CONFIG || {};
 const KERNEL_URL = String(CFG.WOLFRAM_URL || "");
 const HARDWIRED_API_KEY = "";
 
-const STT_MARKUP = "<div class=\"wrap\">\n  <header>\n    <h1>Snap to Text</h1>\n    <p class=\"sub\">Take a photo of a page, sign, note or equation. It scans barcodes and QR codes, reads any text, describes what it shows and can run the maths in Wolfram.</p>\n  </header>\n\n  <div class=\"keybox\" id=\"stt-keybox\">\n    <label for=\"stt-key\">WOLFRAM_KEY</label>\n    <div class=\"keyrow\">\n      <input type=\"password\" id=\"stt-key\" placeholder=\"Your CCN Cloud key\" autocomplete=\"off\" spellcheck=\"false\">\n      <span class=\"pill\" id=\"stt-keystate\">Not connected</span>\n    </div>\n  </div>\n\n  <div class=\"viewfinder corners\" id=\"stt-vf\"><span></span>\n    <div class=\"placeholder\" id=\"stt-ph\"><b>No photo yet</b>Press Take photo to use your camera or choose a picture.</div>\n    <video id=\"stt-video\" autoplay playsinline muted hidden></video>\n    <img id=\"stt-shot\" alt=\"Captured photo\" hidden>\n    <canvas id=\"stt-canvas\" hidden></canvas>\n    <div class=\"zoombar\" id=\"stt-zoombar\" hidden>\n      <button type=\"button\" class=\"zbtn\" id=\"stt-zout\" aria-label=\"Zoom out\">−</button>\n      <input type=\"range\" id=\"stt-zoom\" min=\"1\" max=\"4\" step=\"0.1\" value=\"1\" aria-label=\"Zoom\">\n      <button type=\"button\" class=\"zbtn\" id=\"stt-zin\" aria-label=\"Zoom in\">+</button>\n      <span class=\"zval\" id=\"stt-zval\">1.0×</span>\n    </div>\n  </div>\n\n  <div class=\"bar\">\n    <button class=\"shutter\" id=\"stt-snap\" type=\"button\"><span class=\"dot\"></span>Take photo</button>\n    <span class=\"status\" id=\"stt-status\" role=\"status\"></span>\n  </div>\n  <input type=\"file\" id=\"stt-cam\" accept=\"image/*\" capture=\"environment\">\n\n  <div class=\"field\">\n    <div class=\"row\">\n      <label for=\"stt-out\">Results</label>\n      <span class=\"tools\">\n        <button class=\"ghost\" id=\"stt-copy\" type=\"button\">Copy</button>\n        <button class=\"ghost\" id=\"stt-clear\" type=\"button\">Clear</button>\n      </span>\n    </div>\n    <textarea id=\"stt-out\" placeholder=\"Codes, text, a description and Wolfram code for each photo appear here. Each new photo is added to the end.\"></textarea>\n  </div>\n\n  <figure class=\"wlfig\" id=\"stt-wlfig\" hidden>\n    <figcaption>Wolfram graphics</figcaption>\n    <img id=\"stt-wlimg\" alt=\"Graphics returned by Wolfram\">\n  </figure>\n\n  <footer class=\"credit\">By Dara O Shayda and Hikari Noor Hoshino (星野ヌール), AI System Programming Group · © Computational Classnotes · CC BY-NC-SA 4.0</footer>\n</div>";
 function initSnap(){
 const $ = id => document.getElementById(id);
-if(!$("stt-snap") || !$("stt-cam") || !$("stt-out")){
-  const host = document.createElement("div");
-  host.innerHTML = STT_MARKUP;
-  (document.body || document.documentElement).appendChild(host);
-}
 const snap=$("stt-snap"), cam=$("stt-cam"), shot=$("stt-shot"), ph=$("stt-ph"), out=$("stt-out"), status=$("stt-status");
 const video=$("stt-video"), canvas=$("stt-canvas"), wlFig=$("stt-wlfig"), wlImg=$("stt-wlimg");
 const MODEL=String(CFG.MODEL||"claude-sonnet-5-5");
@@ -177,26 +222,29 @@ function append(block){ out.value = (out.value.trim() ? out.value.replace(/\s*$/
 function b64enc(str){ const bytes=new TextEncoder().encode(str); let bin=""; for(let i=0;i<bytes.length;i+=0x8000) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000)); return btoa(bin); }
 function b64dec(b){ return new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))); }
 
-// ---------- LaplacianLabKernel ----------
+// ---------- The CCN Cloud (CameraKernel) ----------
 async function kernelCall(params){
   const body=new URLSearchParams({key:wolframKey(), ...params});
   let r;
   try{ r=await fetch(KERNEL_URL.trim(),{method:"POST",body}); }
-  catch(e){ throw new Error("Couldn't reach LaplacianLabKernel. Check WOLFRAM_URL and your connection."); }
+  catch(e){ throw new Error("Couldn't reach the CCN Cloud. Check your connection."); }
   const j=await r.json().catch(()=>null);
-  if(!j) throw new Error("LaplacianLabKernel sent an unreadable reply (HTTP "+r.status+").");
-  if(j.Success===false || j.Failure || j.Message==="bad key") throw new Error(j.Message==="bad key"||/forbidden/i.test(String(j.Failure||"")) ? "LaplacianLabKernel refused the secret. Check your WOLFRAM_KEY." : (j.Message||"LaplacianLabKernel reported an error."));
+  if(!j) throw new Error("The CCN Cloud sent an unreadable reply (HTTP "+r.status+").");
+  if(j.Success===false || j.Failure || j.Message==="bad key") throw new Error(j.Message==="bad key"||/forbidden/i.test(String(j.Failure||"")) ? "The CCN Cloud refused the key. Check your WOLFRAM_KEY." : (j.Message||"The CCN Cloud reported an error."));
   return j;
 }
 
 // ---------- Prompt ----------
-const PROMPT = "This is a photo taken with a camera. Reply in exactly this format, with these three headings and nothing before or after:\n\n"
+const PROMPT = "This is a photo taken with a camera. Reply in exactly this format, with these two headings and nothing before or after:\n\n"
  + "TEXT:\n<every piece of text visible in the photo, transcribed exactly as written, keeping the original line breaks and reading order. If there is no readable text, write: [No text found]>\n\n"
- + "DESCRIPTION:\n<a clear description of what the photo shows: the main subject, objects, people (without guessing who they are), setting, colours and any notable details. 2 to 5 sentences.>\n\n"
+ + "DESCRIPTION:\n<a clear description of what the photo shows: the main subject, objects, people (without guessing who they are), setting, colours and any notable details. 2 to 5 sentences.>";
+/* The WOLFRAM section, switched off by the owner on 29 November 2026, 01:10. To bring it back, change "two headings" to "three",
+   end DESCRIPTION with "\n\n" in place of the closing quote, and append:
  + "WOLFRAM:\n<if the photo contains mathematics, equations or Wolfram Language code, write it as runnable Wolfram Language code, one input per line, no comments and no code fences. "
  + "Use x, y, z as variables. For the Laplacian you may write Δ[n]@expr or Laplacian[expr, {x, y, z}]. If there is nothing to compute, write: [None]>";
+*/
 
-// ---------- Reading the photo with Claude ----------
+// ---------- Reading the photo with the AI model ----------
 function toJpegBase64(blob, maxSide, q){
   return new Promise((res,rej)=>{
     const img=new Image();
@@ -216,7 +264,7 @@ async function readWithKernel(file){
   const payload={model:MODEL,max_tokens:4096,messages:[{role:"user",content:[
     {type:"image",source:{type:"base64",media_type:"image/jpeg",data}},{type:"text",text:PROMPT}]}]};
   const j=await kernelCall({mode:"chat",payload_b64:b64enc(JSON.stringify(payload))});
-  if(j.error) throw new Error(j.error==="no chat key stored" ? "LaplacianLabKernel has no Claude key stored. Run Step 1 (CloudPut) in Wolfram." : "Kernel chat failed: "+j.error);
+  if(j.error) throw new Error(j.error==="no chat key stored" ? "The CCN Cloud has no AI key stored for CameraKernel. Run Step 1 (CloudPut) in Wolfram." : "Kernel chat failed: "+j.error);
   return b64dec(j.text_b64||"").trim();
 }
 async function readWithApi(file){
@@ -236,12 +284,12 @@ async function readWithApi(file){
   return (j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("").trim();
 }
 const sampleMessages = {
-  not_granted:"Claude wasn't allowed to read photos on this page.",
-  images_unavailable:"This view can't send photos to Claude.",
+  not_granted:"The AI model wasn't allowed to read photos on this page.",
+  images_unavailable:"This view can't send photos to the AI model.",
   image_rejected:"That photo couldn't be read. Try another shot.",
   rate_limited:"Too many requests right now. Wait a moment, then try again.",
-  refused:"Claude declined to read this photo.",
-  session_expired:"Sign in to Claude again, then retry.",
+  refused:"The AI model declined to read this photo.",
+  session_expired:"Sign in again, then retry.",
   empty_completion:"No text came back. Try a clearer photo.",
 };
 
@@ -291,7 +339,7 @@ const mcpMessages = {
   not_in_manifest:"Wolfram isn't allowed for this page. Turn it on in the page's Permissions.",
   blocked_by_policy:"Your organisation blocks the Wolfram connector here.",
   approval_required:"Running Wolfram code needs your approval. Press CCN Cloud again and allow it.",
-  selection_required:"Choose which Wolfram connector to use when Claude asks, then try again.",
+  selection_required:"Choose which Wolfram connector to use when asked, then try again.",
   server_unavailable:"Wolfram didn't answer. Try again in a moment.",
 };
 async function runWolfram(){
@@ -344,8 +392,8 @@ async function checkKernel(){
     const m = t.match(/\{\s*([\d.]+)\s*,\s*2\s*,\s*6\s*\}/);
     if(!m){ setKeyState("Kernel answered oddly","no"); setStatus("CCN Cloud replied, but the test gave: "+t.slice(0,120),"err"); return; }
     kernelOk=true;
-    setKeyState("Connected · Wolfram "+m[1].replace(/\.$/,"")+(j.chat_ready===false?" · no Claude key on kernel":""), j.chat_ready===false?"warn":"ok");
-    setStatus(j.chat_ready===false ? "CCN Cloud works, but no Claude key is stored on the kernel, so photos can't be read yet." : "CCN Cloud is connected.", j.chat_ready===false?"err":"ok");
+    setKeyState("Connected · Wolfram "+m[1].replace(/\.$/,"")+(j.chat_ready===false?" · no AI key on the kernel":""), j.chat_ready===false?"warn":"ok");
+    setStatus(j.chat_ready===false ? "CCN Cloud works, but no AI key is stored on the kernel, so photos can't be read yet." : "CCN Cloud is connected.", j.chat_ready===false?"err":"ok");
   }catch(e){ setKeyState("Not connected","no"); setStatus(e.message||"Couldn't reach CCN Cloud.","err"); }
 }
 if(keyIn){
@@ -357,11 +405,11 @@ if(keyIn){
   keyIn.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); keyIn.blur(); } });
 }
 
-// ---------- Capabilities inside Claude ----------
+// ---------- Capabilities inside claude.ai ----------
 (async()=>{
   try{ sample = await window.claude?.use("sample"); }catch(e){ sample=null; }
   try{ mcp = await window.claude?.use("mcp"); }catch(e){ mcp=null; }
-  if(window.claude && keyBox) keyBox.hidden = true;          // inside Claude the Wolfram connector is used instead
+  if(window.claude && keyBox) keyBox.hidden = true;          // inside claude.ai the Wolfram connector is used instead
   if(!window.claude){
     if(wolframKey()) checkKernel();
     else if(!apiKey()) setStatus("Enter your WOLFRAM_KEY above so photos can be read.","err");
@@ -371,13 +419,21 @@ if(keyIn){
 // ---------- Camera ----------
 const vf=$("stt-vf"), zoomBar=$("stt-zoombar"), zoomIn=$("stt-zoom"), zoomVal=$("stt-zval");
 let track=null, hwZoom=null, zoom=1;   // hwZoom = {min,max,step} when the camera can zoom optically/natively
+let facing="environment", torchOn=false, caps={};
+const camTools=$("stt-camtools"), flipBtn=$("stt-flip"), torchBtn=$("stt-torch"), focusRing=$("stt-focus");
 async function startCamera(){
   if(!navigator.mediaDevices?.getUserMedia) return;
   try{
-    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false});
+    if(stream) stream.getTracks().forEach(t=>t.stop());
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}},audio:false});
     video.srcObject=stream; video.hidden=false; ph.hidden=true; shot.hidden=true;
     track = stream.getVideoTracks()[0];
-    const caps = track.getCapabilities ? track.getCapabilities() : {};
+    caps = track.getCapabilities ? track.getCapabilities() : {};
+    hwZoom=null; torchOn=false; torchBtn.setAttribute("aria-pressed","false");
+    torchBtn.hidden = !caps.torch;
+    camTools.hidden = false;
+    // the switch is offered only where more than one camera exists
+    try{ const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput"); flipBtn.hidden = devs.length<2; }catch(e){}
     if(caps.zoom && caps.zoom.max > caps.zoom.min){
       hwZoom = {min:caps.zoom.min, max:Math.min(caps.zoom.max, 10), step:caps.zoom.step||0.1};
       zoomIn.min=hwZoom.min; zoomIn.max=hwZoom.max; zoomIn.step=hwZoom.step;
@@ -391,6 +447,24 @@ async function startCamera(){
       ph.innerHTML="<b>Camera blocked</b>Allow camera access in your browser's address bar and reload, or press Take photo to choose a picture.";
   }
 }
+flipBtn.onclick = ()=>{ if(busy) return; facing = facing==="environment" ? "user" : "environment"; startCamera(); };
+torchBtn.onclick = async ()=>{
+  if(!track) return; torchOn=!torchOn;
+  try{ await track.applyConstraints({advanced:[{torch:torchOn}]}); }catch(e){ torchOn=false; }
+  torchBtn.setAttribute("aria-pressed", String(torchOn));
+};
+// Tap to focus, where the phone allows it
+let tap=null;
+async function focusAt(e){
+  const r=vf.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+  focusRing.style.left=(x*100)+"%"; focusRing.style.top=(y*100)+"%";
+  focusRing.classList.remove("on"); void focusRing.offsetWidth; focusRing.classList.add("on");
+  if(!track) return;
+  const modes=caps.focusMode||[], adv={};
+  if(caps.pointsOfInterest!==undefined || "pointsOfInterest" in (track.getSettings?.()||{})) adv.pointsOfInterest=[{x,y}];
+  if(modes.includes("single-shot")) adv.focusMode="single-shot"; else if(modes.includes("continuous")) adv.focusMode="continuous";
+  if(Object.keys(adv).length){ try{ await track.applyConstraints({advanced:[adv]}); }catch(err){} }
+}
 // Make the viewfinder take the camera's own shape, so the live picture fills it edge to edge
 function fitViewfinder(){
   if(video.videoWidth && video.videoHeight) vf.style.aspectRatio = video.videoWidth + " / " + video.videoHeight;
@@ -402,9 +476,9 @@ async function setZoom(v){
   zoomIn.value = zoom; zoomVal.textContent = zoom.toFixed(1) + "×";
   if(hwZoom && track){
     try{ await track.applyConstraints({advanced:[{zoom}]}); }catch(e){}
-    video.style.transform = "";
+    video.style.transform = facing==="user" ? "scaleX(-1)" : "";
   } else {
-    video.style.transform = zoom > 1 ? "scale(" + zoom + ")" : "";
+    video.style.transform = (facing==="user" ? "scaleX(-1) " : "") + (zoom > 1 ? "scale(" + zoom + ")" : "");
   }
 }
 zoomIn.addEventListener("input", ()=>setZoom(zoomIn.value));
@@ -412,12 +486,13 @@ $("stt-zin").onclick = ()=>setZoom(zoom + (hwZoom ? Math.max(hwZoom.step, (hwZoo
 $("stt-zout").onclick = ()=>setZoom(zoom - (hwZoom ? Math.max(hwZoom.step, (hwZoom.max-hwZoom.min)/20) : 0.25));
 // Pinch to zoom on touch screens, Ctrl/⌘ + scroll wheel on a computer
 const pts=new Map(); let pinch0=0, zoom0=1;
-vf.addEventListener("pointerdown", e=>{ if(!stream || video.hidden) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(pts.size===2){ const [a,b]=[...pts.values()]; pinch0=Math.hypot(a.x-b.x,a.y-b.y); zoom0=zoom; } });
+vf.addEventListener("pointerdown", e=>{ if(!stream || video.hidden || e.target.closest(".camtools,.zoombar")) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); tap = pts.size===1 ? {x:e.clientX,y:e.clientY,t:Date.now()} : null; if(pts.size===2){ const [a,b]=[...pts.values()]; pinch0=Math.hypot(a.x-b.x,a.y-b.y); zoom0=zoom; } });
 vf.addEventListener("pointermove", e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(pts.size===2 && pinch0){ const [a,b]=[...pts.values()]; setZoom(zoom0 * Math.hypot(a.x-b.x,a.y-b.y)/pinch0); } });
-["pointerup","pointercancel","pointerleave"].forEach(t=>vf.addEventListener(t, e=>{ pts.delete(e.pointerId); if(pts.size<2) pinch0=0; }));
+vf.addEventListener("pointerup", e=>{ if(tap && pts.size===1 && Date.now()-tap.t<350 && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<12) focusAt(e); tap=null; });
+["pointerup","pointercancel","pointerleave"].forEach(t=>vf.addEventListener(t, e=>{ pts.delete(e.pointerId); if(pts.size<2) pinch0=0; if(t!=="pointerup") tap=null; }));
 vf.addEventListener("wheel", e=>{ if(!stream || video.hidden || !(e.ctrlKey||e.metaKey)) return; e.preventDefault(); setZoom(zoom * (e.deltaY<0 ? 1.08 : 1/1.08)); }, {passive:false});
 
-function showLive(){ if(stream){ shot.hidden=true; video.hidden=false; zoomBar.hidden=false; } }
+function showLive(){ if(stream){ shot.hidden=true; video.hidden=false; zoomBar.hidden=false; camTools.hidden=false; } }
 startCamera();
 
 // Capture exactly what the viewfinder shows (fill + digital zoom), at the camera's full resolution
@@ -430,11 +505,14 @@ snap.onclick = () => {
     const sx = (vw-sw)/2, sy = (vh-sh)/2;
     canvas.width=Math.round(sw); canvas.height=Math.round(sh);
     canvas.getContext("2d").drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-    zoomBar.hidden=true;
+    zoomBar.hidden=true; camTools.hidden=true;
     canvas.toBlob(b=>{ if(b) processPhoto(b); },"image/jpeg",0.92);
   } else cam.click();
 };
 cam.onchange = () => { const f = cam.files && cam.files[0]; cam.value=""; if(f) processPhoto(f); };
+const pick=$("stt-pick");
+$("stt-choose").onclick = () => { if(!busy) pick.click(); };
+pick.onchange = () => { const f = pick.files && pick.files[0]; pick.value=""; if(f){ zoomBar.hidden=true; camTools.hidden=true; processPhoto(f); } };
 
 // ---------- Barcode & QR code reading (runs in the browser, no API needed) ----------
 const FORMAT_NAMES={qr_code:"QR code",ean_13:"EAN-13",ean_8:"EAN-8",upc_a:"UPC-A",upc_e:"UPC-E",code_128:"Code 128",code_39:"Code 39",code_93:"Code 93",
@@ -476,7 +554,11 @@ async function readCodes(blob){
         }
       }catch(e){}
     }
-    return zxingDecode(c);
+    const z = zxingDecode(c);
+    if(z.length || !window.jsQR) return z;
+    const d = c.getContext("2d",{willReadFrequently:true}).getImageData(0,0,c.width,c.height);
+    const q = jsQR(d.data, c.width, c.height, {inversionAttempts:"attemptBoth"});
+    return q ? [{format:"qr_code", value:q.data}] : [];
   }catch(e){ return []; }
 }
 function codesBlock(codes){
@@ -491,7 +573,8 @@ async function processPhoto(file){
   shot.src = URL.createObjectURL(file); shot.hidden=false; video.hidden=true; ph.hidden=true;
   busy=true; snap.disabled=true; setStatus("Scanning for barcodes and QR codes…");
   const pre = out.value.trim() ? out.value.replace(/\s*$/,"") + "\n\n────────────\n\n" : "";
-  const head = pre + codesBlock(await readCodes(file)) + "\n\n";
+  const when = new Date().toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  const head = pre + "PHOTO: " + when + "\n\n" + codesBlock(await readCodes(file)) + "\n\n";
   out.value = head; out.scrollTop = out.scrollHeight;
   try{
     setStatus("Reading text and describing the photo…");
@@ -517,6 +600,51 @@ async function processPhoto(file){
 }
 
 $("stt-clear").onclick = () => { out.value=""; wlFig.hidden=true; setStatus(""); };
+const shareBtn=$("stt-share");
+shareBtn.hidden = !navigator.share;
+shareBtn.onclick = async () => {
+  if(!out.value.trim()){ setStatus("Nothing to share yet."); return; }
+  try{ await navigator.share({title:"CCN Composite Eye", text:out.value}); }catch(e){ if(e && e.name!=="AbortError") setStatus("Sharing was not possible on this device.","err"); }
+};
+
+// ---------- Build stamp, newer versions, installing ----------
+$("stt-build").textContent = "Build " + APP_BUILD + " · Updated " + UPDATED;
+async function checkNewer(){
+  if(!/^https?:$/.test(location.protocol)) return;
+  try{
+    const t = await (await fetch("index.html?u="+Date.now(),{cache:"no-store"})).text();
+    const m = t.match(/const APP_BUILD = "([^"]+)"/);
+    if(m && m[1] !== APP_BUILD) $("stt-update").hidden = false;
+  }catch(e){}
+}
+$("stt-reload").onclick = async () => {
+  try{ const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); }catch(e){}
+  location.reload();
+};
+checkNewer();
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") checkNewer(); });
+if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const installBtn=$("stt-install"), installHelp=$("stt-installhelp"), installText=$("stt-installtext");
+let deferred=null;
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); deferred=e; if(!standalone) installBtn.hidden=false; });
+window.addEventListener("appinstalled", ()=>{ installBtn.hidden=true; installHelp.hidden=true; setStatus("Installed.","ok"); });
+if(!standalone && !window.claude && (ios || /^https:$/.test(location.protocol))) installBtn.hidden=false;
+installBtn.onclick = async () => {
+  if(deferred){ deferred.prompt(); try{ await deferred.userChoice; }catch(e){} deferred=null; return; }
+  installText.textContent = ios
+    ? "On iPhone or iPad: open this page in Safari, tap Share, then Add to Home Screen, then Add."
+    : /firefox/i.test(navigator.userAgent)
+      ? "Firefox cannot install web apps. Open this page in Chrome, Edge or Safari to install it."
+      : /^https:$/.test(location.protocol)
+        ? "Use your browser's menu: Chrome or Edge, Install app (or Add to Home screen); Safari on a Mac, File, then Add to Dock."
+        : "Installing needs the app's https address, not a file opened from disk.";
+  installHelp.hidden=false;
+};
+$("stt-installclose").onclick = () => { installHelp.hidden=true; };
+
 $("stt-copy").onclick = async () => {
   try{ await navigator.clipboard.writeText(out.value); setStatus("Copied.","ok"); }
   catch{ out.focus(); out.select(); setStatus("Press Ctrl/⌘+C to copy the selected text."); }
