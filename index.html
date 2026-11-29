@@ -103,6 +103,10 @@ input[type=file]{display:none}
 .wlfig img{background:#fff;border-radius:6px;max-width:100%;height:auto}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .top > div{min-width:0}
+.brand{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.brand > div{min-width:0}
+.mark{flex:none;width:56px;height:56px;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+@media (max-width:420px){.mark{width:48px;height:48px;border-radius:12px}}
 .install{flex:none}
 .camtools{position:absolute;top:12px;right:12px;z-index:2;display:flex;flex-direction:column;gap:8px}
 .camtool{appearance:none;border:0;width:40px;height:40px;border-radius:50%;background:rgba(10,14,18,.62);color:#fff;cursor:pointer;
@@ -123,9 +127,12 @@ input[type=file]{display:none}
 <body>
 <div class="wrap">
   <header class="top">
+    <div class="brand">
+    <img class="mark" src="icons/icon.svg" width="56" height="56" alt="">
     <div>
     <h1>CCN Composite Eye</h1>
     <p class="sub">Take a photo of a page, a sign, a label or a note. It reads the barcodes and QR codes, copies the text and describes what the picture shows.</p>
+    </div>
     </div>
     <button class="ghost install" id="stt-install" type="button" hidden>Install</button>
   </header>
@@ -198,8 +205,8 @@ input[type=file]{display:none}
    The CCN Cloud = CameraKernel at WOLFRAM_URL. Photos are read through its chat mode,
    so no AI key is kept in this file. The WOLFRAM_KEY is typed into the page and kept only in this browser.
    APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
-const APP_BUILD = "2026.11.29-0138";
-const UPDATED = "29 November 2026, 01:38 UTC";
+const APP_BUILD = "2026.11.29-0140";
+const UPDATED = "29 November 2026, 01:40 UTC";
 const CFG = window.LAPLACIAN_LAB_CONFIG || {};
 const KERNEL_URL = String(CFG.WOLFRAM_URL || "");
 const HARDWIRED_API_KEY = "";
