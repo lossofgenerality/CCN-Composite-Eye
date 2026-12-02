@@ -1,3 +1,5 @@
+<img src="../../brand/ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
+
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # The example photo: credits
 

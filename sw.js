@@ -2,7 +2,7 @@
 // © Computational Classnotes · CC BY-NC-SA 4.0
 // Only the app's own files are cached. Calls to the CCN Cloud (wolframcloud.com) and the ZXing library from its CDN
 // are never cached here: readings always come fresh from the kernel.
-const BUILD = "2026.11.29-1430";
+const BUILD = "2026.12.02-1753";
 const CACHE = "ccn-composite-eye-" + BUILD;
 const SHELL = [
   "./", "index.html", "manifest.webmanifest",

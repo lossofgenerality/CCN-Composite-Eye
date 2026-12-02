@@ -1,7 +1,9 @@
+<img src="../brand/ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
+
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · on every device
 
-*Build 2026.11.29-1430 · updated 29 November 2026*
+*Build 2026.12.02-1753 · updated 2 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory

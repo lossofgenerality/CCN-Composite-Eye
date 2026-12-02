@@ -220,8 +220,8 @@ input[type=file]{display:none}
    The CCN Cloud = CameraKernel at WOLFRAM_URL. Photos are read through its chat mode,
    so no AI key is kept in this file. The CCN Key is typed into the page and kept only in this browser.
    APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
-const APP_BUILD = "2026.11.29-1430";
-const UPDATED = "29 November 2026, 14:30 UTC";
+const APP_BUILD = "2026.12.02-1753";
+const UPDATED = "2 December 2026, 17:53 UTC";
 const CFG = window.LAPLACIAN_LAB_CONFIG || {};
 const KERNEL_URL = String(CFG.WOLFRAM_URL || "");
 const HARDWIRED_API_KEY = "";
@@ -237,7 +237,11 @@ const shots=[];   // this session's photos: {when, whenText, blob, type, codes, 
 const marksBox=$("stt-marks"), markList=$("stt-marklist");
 const keyIn=$("stt-key"), keyState=$("stt-keystate"), keyBox=$("stt-keybox");
 let kernelOk=false;
-const wolframKey = () => (keyIn ? keyIn.value.trim() : "");
+// The CCN Key with every space and every kind of quote mark dropped, anywhere in it: when it is typed, remembered,
+// read back and before every call (GitHub ccn-hoshino-and-colleagues, common/working-practice.md, Keys and passkeys;
+// common/REPEATED-MISTAKES.md, 1). The CCN Cloud drops the same marks.
+const cleanKey = k => String(k||"").replace(/[\s"'`\u2018\u2019\u201A\u201B\u201C\u201D\u201E\u201F\u2032\u2033\u00AB\u00BB\u2039\u203A\uFF02\uFF07]/g, "");
+const wolframKey = () => (keyIn ? cleanKey(keyIn.value) : "");
 const kernelOn = () => !!(KERNEL_URL.trim() && wolframKey());
 const apiKey = () => HARDWIRED_API_KEY.trim();
 function setStatus(t, cls){ status.textContent=t; status.className="status"+(cls?" "+cls:""); }
@@ -429,8 +433,9 @@ async function checkKernel(){
   }catch(e){ setKeyState("Not connected","no"); setStatus(e.message||"Couldn't reach CCN Cloud.","err"); }
 }
 if(keyIn){
-  try{ const k=localStorage.getItem("ccn-wolfram-key"); if(k) keyIn.value=k; }catch(e){}
+  try{ const k=cleanKey(localStorage.getItem("ccn-wolfram-key")); if(k) keyIn.value=k; }catch(e){}
   keyIn.addEventListener("change", ()=>{
+    keyIn.value = cleanKey(keyIn.value);
     try{ if(wolframKey()) localStorage.setItem("ccn-wolfram-key", wolframKey()); else localStorage.removeItem("ccn-wolfram-key"); }catch(e){}
     checkKernel();
   });

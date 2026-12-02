@@ -1,7 +1,9 @@
+<img src="../brand/ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
+
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · User Manual
 
-*Build 2026.11.29-1430 · updated 29 November 2026*
+*Build 2026.12.02-1753 · updated 2 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -45,9 +47,11 @@ AI System Programming Laboratory
 | *Connected · … · no AI key on the kernel* | the key works, but the CCN Cloud has no AI key stored, so only codes can be read; tell the owner |
 | *Kernel answered oddly* | the CCN Cloud replied with something unexpected; the status line shows the first part of the reply |
 
-2.4. The key is remembered on that device and in that browser only. To forget it, clear the field and press Enter.
+2.4. Spaces and quote marks typed with the key, anywhere in it, are dropped: a key pasted with quotes around it works as it is.
 
-2.5. Without a key, the app still reads barcodes and QR codes; the status line then says *Codes scanned. Enter your CCN Key above to read text too.*
+2.5. The key is remembered on that device and in that browser only. To forget it, clear the field and press Enter.
+
+2.6. Without a key, the app still reads barcodes and QR codes; the status line then says *Codes scanned. Enter your CCN Key above to read text too.*
 
 ## 3. Taking a photo
 
@@ -197,7 +201,7 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 7.2. The app also checks for a newer version each time it is opened or brought back to the screen, and every half hour. When there is one, a notice at the top says *A newer version of CCN Composite Eye is available.*: press **Update now**, which does the same as **Update**.
 
-7.3. The build and the time it was made are at the foot of the page: *Build 2026.11.29-1430 · Updated 29 November 2026, 14:30 UTC*. Quote the build when reporting a problem.
+7.3. The build and the time it was made are at the foot of the page: *Build 2026.12.02-1753 · Updated 2 December 2026, 17:53 UTC*. Quote the build when reporting a problem.
 
 ## 8. Installing
 

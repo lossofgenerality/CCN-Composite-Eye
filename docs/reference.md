@@ -1,7 +1,9 @@
+<img src="../brand/ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
+
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · Function Reference
 
-*Build 2026.11.29-1430 · updated 29 November 2026*
+*Build 2026.12.02-1753 · updated 2 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -24,7 +26,7 @@ AI System Programming Laboratory
 
 1.4. **The CCN Key** is the key the user types to reach the CCN Cloud. Its names in the code (`wolframKey()`, the stored name `ccn-wolfram-key`, the kernel's `key` field) are kept as they are, so keys already stored on devices still work.
 
-1.5. Line numbers refer to `index.html` at build 2026.11.29-1430.
+1.5. Line numbers refer to `index.html` at build 2026.12.02-1753.
 
 ## 2. The files
 
@@ -84,8 +86,8 @@ AI System Programming Laboratory
 
 | Name | Value | Purpose |
 |---|---|---|
-| `APP_BUILD` | `"2026.11.29-1430"` | the build, UTC `YYYY.MM.DD-HHMM`; set by `tools/stamp_build.py`; compared by `checkNewer()` |
-| `UPDATED` | `"29 November 2026, 14:30 UTC"` | the same in words, for the foot of the page |
+| `APP_BUILD` | `"2026.12.02-1753"` | the build, UTC `YYYY.MM.DD-HHMM`; set by `tools/stamp_build.py`; compared by `checkNewer()` |
+| `UPDATED` | `"2 December 2026, 17:53 UTC"` | the same in words, for the foot of the page |
 | `CFG` | `window.LAPLACIAN_LAB_CONFIG`, or `{}` when absent | the settings block |
 | `KERNEL_URL` | `CFG.WOLFRAM_URL` as a string | the CCN Cloud address |
 | `EYE_URL` | `CFG.EYE_WITNESS_URL` | the CCN Camera builder's address (section 20) |
@@ -116,7 +118,7 @@ AI System Programming Laboratory
 
 ## 6. Key and status helpers
 
-6.1. `wolframKey()` · **live**. Returns the trimmed CCN Key field, or `""`.
+6.1. `cleanKey(k)` and `wolframKey()` · **live**. `cleanKey` drops every space and every kind of quote mark anywhere in a key (" ' ` ‘ ’ ‚ ‛ “ ” „ ‟ ′ ″ « » ‹ › ＂ ＇), the CCN standard (GitHub ccn-hoshino-and-colleagues, `common/working-practice.md`, Keys and passkeys; `common/REPEATED-MISTAKES.md`, 1). It is applied when the key is typed (the field shows the cleaned key), when it is remembered, when it is read back, and before every call. `wolframKey()` returns the cleaned CCN Key field, or `""`. Tested before release by typing the key into the page in thirteen forms (every quote mark, spaces inside and around): all reached the CCN Cloud as the same key.
 
 6.2. `kernelOn()` · **live**. Returns `true` when both `KERNEL_URL` and a key are present. Used by `processPhoto` and `runWolfram`.
 
@@ -591,9 +593,9 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 
 | File | Constant | Example |
 |---|---|---|
-| `index.html` | `APP_BUILD` | `2026.11.29-1430` |
-| `index.html` | `UPDATED` | `29 November 2026, 14:30 UTC` |
-| `sw.js` | `BUILD` | `2026.11.29-1430` |
+| `index.html` | `APP_BUILD` | `2026.12.02-1753` |
+| `index.html` | `UPDATED` | `2 December 2026, 17:53 UTC` |
+| `sw.js` | `BUILD` | `2026.12.02-1753` |
 
 24.4. **Prints** one line per file. **Exits** with an error, writing nothing to that file, if a pattern does not match exactly once.
 
