@@ -24,8 +24,7 @@ page = change((root / 'index.html').read_text(encoding='utf-8'), [
     ('<h1>CCN Composite Eye</h1>', '<h1>CCN Composite Eye, trial</h1>', 1),
     ('content="Composite Eye">', 'content="Eye trial">', 1),
     ('const CACHE_PREFIX = "ccn-composite-eye-";', 'const CACHE_PREFIX = "ccn-ceye-trial-";', 1),
-    ('  <div id="stt-vf"></div>', '  <div class="notice"><p><b>This is a trial of the new version.</b> The app in use is unchanged. '
-     'Barcodes and QR codes are read; the reading of text is not switched on yet.</p></div>\n\n  <div id="stt-vf"></div>', 1),
+    ('  <div id="stt-vf"></div>', '  <div class="notice"><p><b>This is a trial of the new version.</b> The app in use is unchanged.</p></div>\n\n  <div id="stt-vf"></div>', 1),
 ], 'index.html')
 worker = change((root / 'sw.js').read_text(encoding='utf-8'), [('"ccn-composite-eye-"', '"ccn-ceye-trial-"', 2)], 'sw.js')
 m = json.loads((root / 'manifest.webmanifest').read_text(encoding='utf-8'))

@@ -291,7 +291,9 @@ The Wolfram section, the connection check and the claude.ai paths stood here unt
 
 17.2. `#stt-again` onclick. Reads the same photo again, in place of its unfinished entry unless that was edited.
 
-17.3. **Tried on 23 December 2026** in Chromium with a stand-in for the website's service: readings that agree and differ, faint figures, no text, an answer cut short, a failed second reading, a refusal, a spent limit. The AI model itself has not yet been tried through this address, nor the app on a real telephone.
+17.3. **Tried on 23 December 2026** in Chromium with a stand-in for the website's service: readings that agree and differ, faint figures, no text, an answer cut short, a failed second reading, a refusal, a spent limit. The app has not yet been tried on a real telephone.
+
+17.4. **The real reading, 23 December 2026,** through the website, on made-up labels: a clean label (10 figures of 10 right), a table of 22 rows in a small print, photographed askew, twice (110 cells of 110 right each time), and a dim, blurred note with two smudges (every legible figure right, the smudged ones left open, not guessed). In one trial the second reading slipped by a row in twelve codes; all twelve were marked. A photo took 5 to 16 seconds.
 
 ## 18. The results buttons
 

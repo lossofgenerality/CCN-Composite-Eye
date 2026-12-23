@@ -143,7 +143,7 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 4.5. When nothing is found, the app says so: *[No barcodes or QR codes found]*, *[No text found]*, and *[None]* under FACES or HANDS.
 
-4.5.1. **Figures: what to check.** Every figure is read twice: once in the whole photo, and once in its upper and lower parts, sent larger. Under **Figures**, those on which the readings differ, and those read faintly, are marked in orange, with what the other reading gave. In the results the same lines end in *[CHECK …]*. The app never chooses for you: look at the label or paper itself.
+4.5.1. **Figures: what to check.** Every figure is read twice: once in the whole photo, and once in its upper and lower parts, sent larger. Under **Figures**, those on which the readings differ, and those read faintly, are marked in orange, with what the other reading gave. A line of which a part could not be read is listed too. In the results the same lines end in *[CHECK …]*. The app never chooses for you: look at the label or paper itself.
 
 4.5.2. Where both readings agree, both can still be wrong together. Check anything important.
 
