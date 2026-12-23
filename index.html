@@ -22,7 +22,7 @@ window.CCN_EYE_CONFIG = window.CCN_EYE_CONFIG || {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Composite Eye">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.23-2042">
+<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.23-2152">
 <script>try{ const t=localStorage.getItem("ccn-composite-eye-theme"); if(t==="dark" || t==="light") document.documentElement.dataset.theme=t; }catch(e){}</script>
 <style>
 /* Layout: one centred column — viewfinder on top, shutter bar, transcript box below */
@@ -66,7 +66,7 @@ textarea{width:100%;box-sizing:border-box;height:220px;resize:vertical;overflow-
 input[type=file]{display:none}
 @media (prefers-reduced-motion:no-preference){.shutter{transition:transform .1s}.shutter:active{transform:scale(.97)}}
 [hidden]{display:none!important}
-.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools{align-items:center;display:flex;gap:8px;flex-wrap:wrap}
 .marklist{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .shotmark{margin:0;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .shotmark canvas{display:block;width:100%;height:auto}
@@ -84,7 +84,7 @@ input[type=file]{display:none}
 .sw.face{border-color:#FA8F2B}.sw.hand{border-color:#19B3A6;margin-left:6px}
 .credit{margin-top:8px;padding-top:12px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}
 .credit a{color:inherit}
-.ghost:disabled{opacity:.5;cursor:progress}
+.ghost:disabled{opacity:.5;cursor:default}
 .hint{margin:0;font-size:.8rem;color:var(--muted)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .top > div{min-width:0}
@@ -97,6 +97,10 @@ input[type=file]{display:none}
 @media (max-width:600px){.top{flex-wrap:wrap}.brand{flex:1 1 0}.headbtns{order:3;flex-basis:100%}h1{font-size:1.2rem;line-height:1.25}}
 .notice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:.9rem}
 .notice p{margin:0;flex:1 1 220px;min-width:0}
+#stt-passbox label{flex:1 1 100%;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--fg)}
+#stt-passbox input{flex:1 1 200px;min-width:0;box-sizing:border-box;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font:400 1rem var(--mono)}
+#stt-passbox p{flex:1 1 100%}#stt-passbox p:empty{display:none}
+#stt-needs{align-self:center}
 .credit p{margin:0}
 </style>
 
@@ -110,7 +114,7 @@ input[type=file]{display:none}
     <h1>CCN Composite Eye</h1>
     </div>
     </div>
-    <div class="headbtns"><button class="ghost" id="stt-install" type="button" hidden>Install</button><button class="ghost" id="stt-theme" type="button">Dark</button></div>
+    <div class="headbtns"><button class="ghost" id="stt-install" type="button" hidden>Install</button><button class="ghost" id="stt-theme" type="button">Dark</button><button class="ghost" id="stt-pass" type="button" aria-expanded="false" aria-controls="stt-passbox" hidden>Pass-key</button></div>
     <button class="ghost main" id="stt-reinstall" type="button">↻ Update</button>
   </header>
 
@@ -124,6 +128,13 @@ input[type=file]{display:none}
   </div>
   <div class="notice" id="stt-installhelp" hidden><p id="stt-installtext"></p><button class="ghost" id="stt-installclose" type="button">Close</button></div>
   <div class="notice" id="stt-update" hidden><p>A newer version of CCN Composite Eye is available.</p><button class="ghost" id="stt-reload" type="button">Update now</button></div>
+  <form class="notice" id="stt-passbox" autocomplete="off" hidden>
+    <label for="stt-passkey">Paste your pass-key here, once on each device</label>
+    <input id="stt-passkey" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" data-lpignore="true" data-1p-ignore>
+    <button class="ghost main" id="stt-passopen" type="submit">Open</button>
+    <button class="ghost" id="stt-passforget" type="button" hidden>Remove from this device</button>
+    <p class="status" id="stt-passsay" role="status"></p>
+  </form>
   <label class="people"><input type="checkbox" id="stt-people">Also mark faces and hands</label>
   <input type="file" id="stt-cam" accept="image/*" capture="environment">
   <input type="file" id="stt-pick" accept="image/*">
@@ -133,6 +144,7 @@ input[type=file]{display:none}
       <label for="stt-out">Results</label>
       <span class="tools">
         <button class="ghost" id="stt-send" type="button" hidden title="Open the photos and their readings in the CCN Camera builder">Send to CCN Camera</button>
+        <span class="status" id="stt-needs" hidden>Needs a pass-key</span>
         <button class="ghost" id="stt-share" type="button" hidden>Share</button>
         <button class="ghost" id="stt-copy" type="button">Copy</button>
         <button class="ghost" id="stt-clear" type="button">Clear</button>
@@ -157,15 +169,15 @@ input[type=file]{display:none}
 </div>
 
 <script src="vendor/jsQR-1.4.0.min.js"></script>
-<script src="camera/ccn-codes.js?b=2026.12.23-2042"></script>
-<script src="camera/ccn-reader.js?b=2026.12.23-2042"></script>
-<script src="camera/ccn-camera.js?b=2026.12.23-2042"></script>
+<script src="camera/ccn-codes.js?b=2026.12.23-2152"></script>
+<script src="camera/ccn-reader.js?b=2026.12.23-2152"></script>
+<script src="camera/ccn-camera.js?b=2026.12.23-2152"></script>
 <script>
 /* CCN Composite Eye · © Computational Classnotes · CC BY-NC-SA 4.0
    Photos are read by camera/ccn-reader.js through CCN's own website, which holds the AI key; no key is kept or typed here.
    APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
-const APP_BUILD = "2026.12.23-2042";
-const UPDATED = "23 December 2026, 20:42 UTC";
+const APP_BUILD = "2026.12.23-2152";
+const UPDATED = "23 December 2026, 21:52 UTC";
 const CFG = window.CCN_EYE_CONFIG || {};
 const EYE_URL = String(CFG.EYE_WITNESS_URL || "https://lossofgenerality.github.io/eye-witness-builder/");
 
@@ -268,11 +280,11 @@ const why = e => navigator.onLine===false ? "there is no internet connection"
   : e.status===429 ? "the reading service has reached its limit for the day"
   : e instanceof TypeError ? "the reading service could not be reached" : e.message;
 let turn=0;           // counts the photos and the clearings, so that a late answer never fills a box that has moved on
-function empty(){ turn++; out.value=""; shots=[]; failed=null; again.hidden=true; sendBtn.hidden=true; checkList.replaceChildren(); checksBox.hidden=true; markList.replaceChildren(); marksBox.hidden=true; }
+function empty(){ turn++; out.value=""; shots=[]; failed=null; again.hidden=true; showSend(); checkList.replaceChildren(); checksBox.hidden=true; markList.replaceChildren(); marksBox.hidden=true; }
 let failed=null;      // the last photo whose text was not read, kept so that it can be read again without being taken again
 async function processPhoto(file, old){
   camera.show(file); empty(); const mine=turn;      // the last photo's results go before the new reading begins
-  busy=true; snap.disabled=true; setStatus("Scanning for barcodes and QR codes…");
+  busy=true; snap.disabled=true; showSend(); setStatus("Scanning for barcodes and QR codes…");
   const now = old ? new Date(old.when) : new Date(), when = now.toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
   try{
     const codes = old ? old.codes : await CCNCodes.read(file);
@@ -295,46 +307,82 @@ async function processPhoto(file, old){
       setStatus("The codes were looked for, but the text was not read: " + why(e) + ".","err");
     }
   }finally{
-    if(mine===turn){ sendBtn.hidden = !shots.length; busy=false; snap.disabled=false; setTimeout(()=>{ if(!busy) camera.live(); },2500); }
+    if(mine===turn){ busy=false; snap.disabled=false; showSend(); setTimeout(()=>{ if(!busy) camera.live(); },2500); }
   }
 }
 again.onclick = () => { if(!busy && failed) processPhoto(failed.blob, failed); };
 
 $("stt-clear").onclick = () => { empty(); busy=false; snap.disabled=false; camera.live(); setStatus(""); };      // a reading still on its way is let go
-// ---------- Send to CCN Camera (Eye-witness): the builder, with a link (owner's decision 6.4, 29 November 2026) ----------
-// The link carries each photo's time, codes, text and description after #eye=, so it works on any device.
-// On this device the photos themselves wait in IndexedDB "ccn-handoff" under the link's id: both apps are on
-// lossofgenerality.github.io, so the builder can open them, and it removes them once taken. Nothing goes to a server.
+// ---------- The pass-key for Send to CCN Camera (camera/ccn-pass-key.js; on the trial page only, for now) ----------
+// It is pasted once and never kept: the website gives this device a ticket for it. Without that file nothing of this is shown.
+const pass=window.CCNPassKey, passBtn=$("stt-pass"), passBox=$("stt-passbox"), passKey=$("stt-passkey"), passSay=$("stt-passsay"), forgetBtn=$("stt-passforget");
+let opened = !!(pass && pass.ticket());      // a ticket holds until the website says that it does not: no connection is no refusal
+function heed(j){ opened = j.ok ? (j.opens||[]).includes("ccn-camera") : !!pass.ticket(); showSend(); return j.ok && opened; }
+function passTell(t, cls){ passSay.textContent=t; passSay.className="status"+(cls?" "+cls:""); }
+function passShow(open){ passBox.hidden=!open; passBtn.setAttribute("aria-expanded", String(open)); passKey.value=""; passTell(opened ? "Send to CCN Camera is open on this device." : "", "ok"); if(open && !opened) passKey.focus(); }
+if(pass){
+  passBtn.hidden = false;
+  passBtn.onclick = () => passShow(passBox.hidden);
+  passBox.onsubmit = async e => {
+    e.preventDefault(); const text=passKey.value; passKey.value="";      // the box is emptied as soon as it is sent
+    if(!text.trim()){ passTell("Paste your pass-key first.","err"); return; }
+    $("stt-passopen").disabled = true; passTell("Asking…");
+    try{ const j=await pass.load(text); passTell(...(heed(j) ? ["Send to CCN Camera is open on this device.","ok"] : [j.ok ? "This pass-key does not open CCN Camera." : j.message,"err"])); }
+    finally{ $("stt-passopen").disabled = false; }
+  };
+  forgetBtn.onclick = async () => { forgetBtn.disabled = true; try{ const j=await pass.forget(); heed(j.ok ? {ok:false} : j); passTell(j.ok || !pass.ticket() ? "The pass-key is removed from this device." : j.message, pass.ticket() ? "err" : "ok"); } finally{ forgetBtn.disabled = false; } };
+  if(opened) pass.check().then(heed);
+  addEventListener("storage", e => { if(e.key===null || e.key==="ccn-pass-ticket"){ opened = !!pass.ticket(); showSend(); } });      // loaded or removed on CCN Camera's page
+}
+// ---------- Send to CCN Camera (Eye-witness) ----------
+// The photo waits in this browser's own store, IndexedDB "ccn-handoff": both apps are on lossofgenerality.github.io, so the
+// builder can open it, and it removes it once taken. Nothing goes to a server.
+// With a pass-key its reading waits there too, and the address carries the id alone (#eye-id=). Without that part, as before,
+// the reading travels in the link after #eye= (owner's decision 6.4, 29 November 2026).
 const sendBtn=$("stt-send");
+function showSend(){
+  sendBtn.hidden = pass ? false : !shots.length || busy;
+  sendBtn.disabled = !!pass && (!opened || !shots.length || busy);
+  $("stt-needs").hidden = !pass || opened; forgetBtn.hidden = !pass || !pass.ticket();
+}
+showSend();
 function handoffDB(){ return new Promise((res,rej)=>{ const r=indexedDB.open("ccn-handoff",1);
   r.onupgradeneeded=()=>r.result.createObjectStore("items",{keyPath:"id"}); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
 async function handoffPut(item){
   const db=await handoffDB();
-  await new Promise((res,rej)=>{ const tx=db.transaction("items","readwrite"), st=tx.objectStore("items"), day=Date.now()-864e5;
+  try{ await new Promise((res,rej)=>{ const tx=db.transaction("items","readwrite"), st=tx.objectStore("items"), day=Date.now()-864e5;
     st.openCursor().onsuccess=e=>{ const c=e.target.result; if(!c) return; if(c.value.created<day) c.delete(); c.continue(); };   // older than a day: gone
-    st.put(item); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); });
+    st.put(item); tx.oncomplete=res; tx.onerror=tx.onabort=()=>rej(tx.error); }); } finally{ db.close(); }
 }
-function b64url(str){ return b64enc(str).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
-function eyeLink(id){
-  const p={v:1, id, from:"CCN Composite Eye", build:APP_BUILD,
-    photos:shots.map(s=>({when:s.when, whenText:s.whenText, codes:s.codes, reading:s.reading, faces:s.faces, hands:s.hands}))};
-  return EYE_URL.replace(/#.*$/,"") + "#eye=" + b64url(JSON.stringify(p));
+const newId = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2);
+const readings = s => ({when:s.when, whenText:s.whenText, codes:s.codes, reading:s.reading, faces:s.faces, hands:s.hands});
+const waiting = (id, list, more) => ({id, created:Date.now(), from:"CCN Composite Eye", build:APP_BUILD,
+  photos:list.map((s,i)=>({name:"composite-eye-"+s.when.replace(/[-:]/g,"").replace("T","-").slice(0,13)+"-"+(i+1)+(/png/.test(s.type)?".png":".jpg"), type:s.type, blob:s.blob, when:s.when, ...(more?readings(s):{})}))});
+const EYE = EYE_URL.replace(/#.*$/,"");
+async function sendWithPassKey(){
+  const list=shots, id=newId(), win=window.open("", "_blank");      // opened at the press itself, so no browser blocks it
+  sendBtn.disabled=true; setStatus("Opening CCN Camera…");
+  let refused="";
+  try{ const j=await pass.check(); if(!heed(j)) refused = j.ok ? "This pass-key does not open CCN Camera." : j.message; }
+  catch(e){ refused="CCN Camera could not be opened. Try again in a moment."; }
+  if(!refused){ try{ await handoffPut(waiting(id, list, true)); }catch(e){ refused="This browser would not keep the photo, so CCN Camera was not opened. A private window is often the cause."; } }
+  showSend();
+  if(refused){ win?.close(); setStatus(refused,"err"); return; }
+  setStatus("Sent to CCN Camera.","ok");
+  (win || window).location.href = EYE+"#eye-id="+id;
 }
-sendBtn.onclick = async () => {
-  if(busy || !shots.length) return;
-  const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
-  const link = eyeLink(id);
+async function sendWithLink(){
+  const id=newId(), b64url=str=>b64enc(str).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  const link = EYE+"#eye="+b64url(JSON.stringify({v:1, id, from:"CCN Composite Eye", build:APP_BUILD, photos:shots.map(readings)}));
   try{ navigator.clipboard.writeText(link).catch(()=>{}); }catch(e){}
-  const win = window.open("", "_blank");   // opened at the press itself, so no browser blocks it; it is pointed at the builder below
-  let kept = true;
-  try{ await handoffPut({id, created:Date.now(), from:"CCN Composite Eye", build:APP_BUILD,
-    photos:shots.map((s,i)=>({name:"composite-eye-"+s.when.replace(/[-:]/g,"").replace("T","-").slice(0,13)+"-"+(i+1)+(/png/.test(s.type)?".png":".jpg"), type:s.type, blob:s.blob, when:s.when}))}); }
-  catch(e){ kept = false; }
+  const win = window.open("", "_blank");
+  let kept = true; try{ await handoffPut(waiting(id, shots)); }catch(e){ kept = false; }
   if(!win){ location.href = link; return; }
   win.location.href = link;
   setStatus(kept ? "Sent to CCN Camera. The link is also on the clipboard, to open the readings on another device."
                  : "Sent the readings to CCN Camera; the photos could not be kept on this device, so add them there by hand.", kept?"ok":"err");
-};
+}
+sendBtn.onclick = () => { if(!busy && shots.length) (pass ? sendWithPassKey : sendWithLink)(); };
 const shareBtn=$("stt-share");
 shareBtn.hidden = !navigator.share;
 shareBtn.onclick = async () => {

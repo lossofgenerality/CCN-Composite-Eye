@@ -381,6 +381,14 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 
 20.9.6. a line in the builder's log says what arrived.
 
+20.10. **With a pass-key: the trial page alone, 23 December 2026.** `tools/make_trial.py` adds `camera/ccn-pass-key.js`, copied unchanged from GitHub eye-witness-builder, and points `EYE_WITNESS_URL` at that builder's own trial page. Where that file is absent, sections 20.1 to 20.9 hold as before.
+
+20.10.1. *Pass-key*, at the top, opens one box under the camera. The pass-key is sent once and never kept; the website gives the device a ticket, held in `localStorage["ccn-pass-ticket"]`.
+
+20.10.2. Send to CCN Camera is always shown, and closed, with *Needs a pass-key*, until the ticket opens `ccn-camera`. Photographs are read without one.
+
+20.10.3. `sendWithPassKey()`: asks the website at each press; puts the photo and its reading in `ccn-handoff`; opens the builder at `#eye-id=<id>`. Nothing goes on the clipboard. If it is refused, or the photo cannot be kept, the new window is closed and the reason is said. Having no connection closes nothing.
+
 ## 21. Build stamp and updates
 
 21.1. The build and its date are the title of `stt-reinstall`, and are shown in the status line after an update. The foot of the page holds the copyright line alone (owner, 23 December 2026).
