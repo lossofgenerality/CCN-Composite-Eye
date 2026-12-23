@@ -102,7 +102,8 @@ AI System Programming Laboratory
 | `reader` | the reader of text (section 9) |
 | `failed` | the last photo whose text was not read, for Read it again |
 | `busy` | `true` while a photo is being read; blocks a second photo |
-| `shots` | this session's photos and readings, for Send to CCN Camera (section 20) |
+| `shots` | the photo on the screen and its reading, for Send to CCN Camera (section 20): a list of one or none |
+| `turn` | counts the photos and the clearings; an answer that belongs to an earlier turn is dropped |
 | `camera` | the camera part (section 13) |
 | `deferred` | the saved `beforeinstallprompt` event |
 | `standalone`, `ios` | running installed; running on iPhone or iPad |
@@ -275,7 +276,7 @@ The Wolfram section, the connection check and the claude.ai paths stood here unt
 
 17.1.2. Status: *Scanning for barcodes and QR codes…*
 
-17.1.3. Starts the block. When the results already hold something, it puts a divider line (`────────────`) between the old and the new.
+17.1.3. `empty()`, at once: empties the results, `shots`, Figures, Faces and hands, and moves `turn` on.
 
 17.1.4. Writes `PHOTO:` with the date and time (`en-GB`, for example *29 November 2026 at 10:41*), then the `CODES:` block from `CCNCodes.read`.
 
@@ -283,13 +284,13 @@ The Wolfram section, the connection check and the claude.ai paths stood here unt
 
 17.1.6. Writes `readingText` into the results, shows the figures to check, and draws the faces and hands if asked for.
 
-17.1.7. Status: *Done. Results added below.*, or *Done. Some of it needs checking: see Figures, below.*
+17.1.7. Status: *Done.*, or *Done. Some of it needs checking: see Figures, below.*
 
 17.1.8. **Errors:** keeps the codes, says why the text was not read (`why`), and shows Read it again.
 
-17.1.9. **Always:** keeps the photo and its reading in `shots`, and shows Send to CCN Camera (section 20); clears `busy`, re-enables Take photo, and calls the camera's `live()` after 2.5 s.
+17.1.9. **Always,** if `turn` has not moved on: shows Send to CCN Camera (section 20), clears `busy`, re-enables Take photo, and calls the camera's `live()` after 2.5 s. Otherwise the late answer is dropped.
 
-17.2. `#stt-again` onclick. Reads the same photo again, in place of its unfinished entry unless that was edited.
+17.2. `#stt-again` onclick. Reads the same photo again, with the time and codes it had.
 
 17.3. **Tried on 23 December 2026** in Chromium with a stand-in for the website's service: readings that agree and differ, faint figures, no text, an answer cut short, a failed second reading, a refusal, a spent limit. The app has not yet been tried on a real telephone.
 
@@ -297,7 +298,7 @@ The Wolfram section, the connection check and the claude.ai paths stood here unt
 
 ## 18. The results buttons
 
-18.1. `#stt-clear` onclick · **live**. Empties the results, `shots` and *Faces and hands*, hides Send to CCN Camera, Figures and Read it again, clears the status.
+18.1. `#stt-clear` onclick · **live**. Calls `empty()`, frees Take photo, returns to the live picture and clears the status, even while a photo is being read.
 
 18.2. `shareBtn` · **live**. Hidden where `navigator.share` is missing.
 
@@ -329,7 +330,7 @@ Added on 29 November 2026 at the owner's request: a boundary for every face and 
 
 19.3.2. Draws the photo on a new canvas, at most 1200 px on its longer side, then each box: a dark shadow line under a coloured line (**#FA8F2B** for faces, **#19B3A6** for hands), its id in a filled tag above its top-left corner (inside the box at the top edge). Line width and type size grow with the photo.
 
-19.3.3. Wraps it in a `figure.shotmark` with the caption *Photo n · <time> · 2 faces, 3 hands (approximate boxes, as read)* and an `aria-label`, adds it to `#stt-marklist`, and shows `#stt-marks`.
+19.3.3. Wraps it in a `figure.shotmark` with the caption *<time> · 2 faces, 3 hands (approximate boxes, as read)* and an `aria-label`, adds it to `#stt-marklist`, and shows `#stt-marks`.
 
 19.3.4. The original `blob` in `shots` is untouched: what is sent to CCN Camera is the photo as taken.
 
@@ -341,7 +342,7 @@ Added on 29 November 2026 at the owner's request: a boundary for every face and 
 
 The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera builder (Eye-witness), with a link that carries their readings. CCN Camera is the name customers see; Eye-witness is the internal name.
 
-20.1. `shots` · **live**. This session's photos, in order: `{when` (ISO time), `whenText` (as shown in the results), `blob`, `type`, `codes` (from `CCNCodes.read`), `reading` (the TEXT, DESCRIPTION, FACES and HANDS as first written), `faces`, `hands` (from `parseMarks`)`}`. Filled by `processPhoto`; emptied by Clear.
+20.1. `shots` · **live**. The photo on the screen, as a list of one or none (each new photo takes the place of the last): `{when` (ISO time), `whenText` (as shown in the results), `blob`, `type`, `codes` (from `CCNCodes.read`), `reading` (the TEXT, DESCRIPTION, FACES and HANDS as first written), `faces`, `hands` (from `parseMarks`)`}`. Filled by `processPhoto`; emptied by Clear.
 
 20.2. The codes come from `CCNCodes.read` once each, with display names (*QR code*, *EAN-13* …), and go to CCN Camera as they are.
 

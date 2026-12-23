@@ -14,7 +14,7 @@ AI System Programming Laboratory
 
 ## 1. What the app does
 
-1.1. CCN Composite Eye turns a photo into text. Point the camera at a page, a sign, a label, a receipt, a whiteboard or a handwritten note, take the photo, and the app adds these to its results:
+1.1. CCN Composite Eye turns a photo into text. Point the camera at a page, a sign, a label, a receipt, a whiteboard or a handwritten note, take the photo, and the app shows these as its results:
 
 | Heading | What it holds | Where it is worked out |
 |---|---|---|
@@ -29,7 +29,7 @@ AI System Programming Laboratory
 
 1.3. The boxes are drawn on a copy of the photo under the results, **Faces and hands** (section 4.4). The photo itself is never altered.
 
-1.4. Each new photo is added to the end of the results, below a dividing line, so a series of photos builds one record.
+1.4. The results are those of one photo. Taking or choosing another empties them at once, before the new photo is read: **Copy**, **Share** or **Send to CCN Camera** first what you want to keep.
 
 ## 2. Before the first photo
 
@@ -69,7 +69,7 @@ AI System Programming Laboratory
 
 3.6. **Choose photo** uses a picture already on the device instead.
 
-3.7. While the photo is read, the status line says *Scanning for barcodes and QR codes…*, then *Reading text and describing the photo…*, and the text appears as it arrives. When it says **Done. Results added below.**, the result is complete. The live camera returns after about two and a half seconds.
+3.7. While the photo is read, the status line says *Scanning for barcodes and QR codes…*, then *Reading the text twice…* When it says **Done.**, the result is complete. **Clear** lets go of a reading that is still on its way.
 
 3.8. One photo is read at a time: the **Take photo** button is greyed out until the current one is done.
 
@@ -167,7 +167,7 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 5.2. Pressing it:
 
-5.2.1. opens the **CCN Camera builder** in a new tab, with this session's photos already picked, and their readings (time, codes, text and description) added as a reference document;
+5.2.1. opens the **CCN Camera builder** in a new tab, with the photo on the screen already picked, and its reading (time, codes, text and description) added as a reference document;
 
 5.2.2. puts a **link** on the clipboard. The link carries the readings themselves, so it can be sent to another device or kept: opened anywhere, it gives the builder the readings, but not the photos.
 

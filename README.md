@@ -3,7 +3,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye
 
-*Build 2026.12.23-2031 · updated 23 December 2026*
+*Build 2026.12.23-2040 · updated 23 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory  
@@ -19,7 +19,7 @@ Computational Classnotes
 
 ## 2. What it does
 
-2.1. Point the camera at a page, a sign, a label or a note and press **Take photo**, or **Choose photo** to use one already on the device. For each photo it adds to the results:
+2.1. Point the camera at a page, a sign, a label or a note and press **Take photo**, or **Choose photo** to use one already on the device. The results show, for that photo:
 
 - **PHOTO:** the date and time it was taken;
 - **CODES:** barcodes and QR codes, read on the device itself;
@@ -33,7 +33,7 @@ Computational Classnotes
 
 2.3. The camera: the rear camera by default, a switch to the front camera where the device has two, the torch where the phone has one, tap to focus where the phone allows it, and zoom (the slider, − and +, pinch, or Ctrl/⌘ and scroll). A photo holds exactly what the viewfinder shows.
 
-2.4. **Send to CCN Camera**, **Copy**, **Share** (on phones and tablets) and **Clear** act on all the results.
+2.4. **Send to CCN Camera**, **Copy**, **Share** (on phones and tablets) and **Clear** act on the photo and the results on the screen.
 
 2.5. Taking a photo plays a tiny kawaii shutter sound (a soft click and a rising "pi-pi" chime), made in the page itself; the phone's silent switch and volume apply.
 
@@ -47,7 +47,7 @@ Computational Classnotes
 
 3.2. No key is needed. Codes are read at once; text needs a connection.
 
-3.3. Take or choose a photo. Results are added to the end of the box, newest last.
+3.3. Take or choose a photo. Its results take the place of the last photo's, which are emptied at once: copy or send first what you want to keep.
 
 3.4. Every page shows its build and when it was last updated, at the foot; the **↻ Update** button at the top, always there, reinstalls the newest version inside the app on a click; offline nothing changes. When a newer version is online, the app also says so and offers **Update now**. (The rule for every CCN app: GitHub ccn-hoshino-and-colleagues, `common/app-delivery.md`, 7.)
 
