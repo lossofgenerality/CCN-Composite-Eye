@@ -490,7 +490,7 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 
 ## 25. `tools/make_trial.py`
 
-25.1. Run after `tools/stamp_build.py`. Writes only inside `trial/`: the app with its own name, identity, offline store (`ccn-ceye-trial-`) and a notice, and `noindex` for search engines. It stops if the page has changed so that a replacement no longer fits.
+25.1. Run after `tools/stamp_build.py`. Writes only inside `trial/`: the app with its own name, identity, offline store (`ccn-ceye-trial-`), and `noindex` for search engines. It stops if the page has changed so that a replacement no longer fits.
 
 ## 26. The old CCN Cloud kernel (`CameraKernel`)
 

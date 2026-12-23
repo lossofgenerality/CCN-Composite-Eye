@@ -189,7 +189,7 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 ## 7. Updates
 
-7.1. **↻ Update**, at the top of the page and always there, in the installed app too, reinstalls the newest version of the app inside itself, whenever you press it. You never need to uninstall the app.
+7.1. **↻ Update**, at the top right of the page and always there, in the installed app too, reinstalls the newest version of the app inside itself, whenever you press it. You never need to uninstall the app.
 
 7.1.1. Online, it replaces the app's files with the newest release and reloads; the foot of the page then shows the new build, and the status line says *Updated: build …*
 
@@ -199,7 +199,7 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 7.1.4. While a photo is being read, it asks you to wait for *Done*.
 
-7.2. The app also checks for a newer version each time it is opened or brought back to the screen, and every half hour. When there is one, a notice at the top says *A newer version of CCN Composite Eye is available.*: press **Update now**, which does the same as **Update**.
+7.2. The app also checks for a newer version each time it is opened or brought back to the screen, and every half hour. When there is one, a notice below the camera says *A newer version of CCN Composite Eye is available.*: press **Update now**, which does the same as **Update**.
 
 7.3. The build and the time it was made are at the foot of the page: *Build 2026.12.02-1753 · Updated 2 December 2026, 17:53 UTC*. Quote the build when reporting a problem.
 

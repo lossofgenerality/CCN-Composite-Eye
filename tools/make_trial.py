@@ -20,15 +20,14 @@ def change(text, pairs, name):
 for f in FILES:
     (to / f).parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(root / f, to / f)
 page = change((root / 'index.html').read_text(encoding='utf-8'), [
-    ('<title>CCN Composite Eye</title>', '<title>Trial · CCN Composite Eye</title>\n<meta name="robots" content="noindex">', 1),
-    ('<h1>CCN Composite Eye</h1>', '<h1>CCN Composite Eye, trial</h1>', 1),
+    ('<title>CCN Composite Eye</title>', '<title>CCN Composite Eye (trial)</title>\n<meta name="robots" content="noindex">', 1),
+    ('<h1>CCN Composite Eye</h1>', '<h1>CCN Composite Eye (trial)</h1>', 1),
     ('content="Composite Eye">', 'content="Eye trial">', 1),
     ('const CACHE_PREFIX = "ccn-composite-eye-";', 'const CACHE_PREFIX = "ccn-ceye-trial-";', 1),
-    ('  <div id="stt-vf"></div>', '  <div class="notice"><p><b>This is a trial of the new version.</b> The app in use is unchanged.</p></div>\n\n  <div id="stt-vf"></div>', 1),
 ], 'index.html')
 worker = change((root / 'sw.js').read_text(encoding='utf-8'), [('"ccn-composite-eye-"', '"ccn-ceye-trial-"', 2)], 'sw.js')
 m = json.loads((root / 'manifest.webmanifest').read_text(encoding='utf-8'))
-m.update(name='CCN Composite Eye, trial', short_name='Eye trial'); m.pop('screenshots', None)
+m.update(name='CCN Composite Eye (trial)', short_name='Eye trial'); m.pop('screenshots', None)
 (to / 'index.html').write_text(page, encoding='utf-8')
 (to / 'sw.js').write_text(worker, encoding='utf-8')
 (to / 'manifest.webmanifest').write_text(json.dumps(m, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
