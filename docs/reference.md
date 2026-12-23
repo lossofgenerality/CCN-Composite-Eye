@@ -70,7 +70,6 @@ AI System Programming Laboratory
 | `stt-marks`, `stt-marklist` | section | *Faces and hands*: each photo with its boxes (section 19) |
 | `stt-send` | button | Send to CCN Camera (section 20) |
 | `stt-share`, `stt-copy`, `stt-clear` | buttons | Share (hidden without Web Share), Copy, Clear |
-| `stt-build` | p | *Build … · Updated …* |
 
 ### 3.3. Scripts loaded
 
@@ -85,7 +84,7 @@ AI System Programming Laboratory
 | Name | Value | Purpose |
 |---|---|---|
 | `APP_BUILD` | `"2026.12.02-1753"` | the build, UTC `YYYY.MM.DD-HHMM`; set by `tools/stamp_build.py`; compared by `checkNewer()` |
-| `UPDATED` | `"2 December 2026, 17:53 UTC"` | the same in words, for the foot of the page |
+| `UPDATED` | `"2 December 2026, 17:53 UTC"` | the same in words |
 | `CFG` | `window.CCN_EYE_CONFIG`, or `{}` when absent | the settings block |
 | `EYE_URL` | `CFG.EYE_WITNESS_URL` | the CCN Camera builder's address (section 20) |
 
@@ -384,7 +383,7 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 
 ## 21. Build stamp and updates
 
-21.1. Build line · **live**. Fills `stt-build` with *Build APP_BUILD · Updated UPDATED*.
+21.1. The build and its date are the title of `stt-reinstall`, and are shown in the status line after an update. The foot of the page holds the copyright line alone (owner, 23 December 2026).
 
 21.2. `checkNewer()` · **live**.
 
@@ -402,7 +401,7 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 
 21.3.1. `CACHE_PREFIX` = `"ccn-composite-eye-"`, the prefix of the service worker's cache names (section 23.2).
 
-21.3.2. `reinstalled`: `true` when the page was loaded with `?reinstall=`; the parameter is removed from the address bar at once, and after 1.5 s the status line says *Updated: build …*
+21.3.2. `reinstalled`: `true` when the page was loaded with `?reinstall=`; the parameter is removed from the address bar at once, and after 1.5 s the status line says *This is the newest version: build …*
 
 21.3.3. `armed`: `true` for 20 s after a first press with results on screen.
 

@@ -98,7 +98,6 @@ input[type=file]{display:none}
 .notice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:.9rem}
 .notice p{margin:0;flex:1 1 220px;min-width:0}
 .credit p{margin:0}
-.build{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 </style>
 
 </head>
@@ -112,7 +111,7 @@ input[type=file]{display:none}
     </div>
     </div>
     <div class="headbtns"><button class="ghost" id="stt-install" type="button" hidden>Install</button><button class="ghost" id="stt-theme" type="button">Dark</button></div>
-    <button class="ghost main" id="stt-reinstall" type="button" title="Fetch the newest version of the app; the results on the screen are not kept">↻ Update</button>
+    <button class="ghost main" id="stt-reinstall" type="button">↻ Update</button>
   </header>
 
   <div id="stt-vf"></div>
@@ -153,10 +152,7 @@ input[type=file]{display:none}
   </section>
 
   <footer class="credit">
-    <p>Each photo is sent to CCN's website, which passes it to an outside AI company to be read. This app and the website keep no copy. Codes are read on this device.</p>
-    <p>By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)<br>AI System Programming Laboratory</p>
     <p>© Computational Classnotes · CC BY-NC-SA 4.0</p>
-    <p class="build"><span id="stt-build"></span></p>
   </footer>
 </div>
 
@@ -353,7 +349,7 @@ themeBtn.onclick = () => { root.dataset.theme = dark() ? "light" : "dark"; try{ 
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change", themeName); themeName();
 
 // ---------- Build stamp, newer versions, installing ----------
-$("stt-build").textContent = "Build " + APP_BUILD + " · Updated " + UPDATED;
+$("stt-reinstall").title = "Fetch the newest version. This is build " + APP_BUILD + ", updated " + UPDATED + ". The results on the screen are not kept.";
 async function checkNewer(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -390,7 +386,7 @@ async function ccnReinstall(){
 const reinstallBtn = $("stt-reinstall");
 reinstallBtn.onclick = ccnReinstall;
 $("stt-reload").onclick = ccnReinstall;
-if(reinstalled) setTimeout(()=>setStatus("Updated: build " + APP_BUILD + ".","ok"), 1500);
+if(reinstalled) setTimeout(()=>setStatus("This is the newest version: build " + APP_BUILD + ", " + UPDATED + ".","ok"), 1500);
 checkNewer();
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") checkNewer(); });
 setInterval(checkNewer, 30*60*1000);

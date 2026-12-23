@@ -49,7 +49,7 @@ Computational Classnotes
 
 3.3. Take or choose a photo. Its results take the place of the last photo's, which are emptied at once: copy or send first what you want to keep.
 
-3.4. Every page shows its build and when it was last updated, at the foot; the **↻ Update** button at the top right, always there, reinstalls the newest version inside the app on a click; offline nothing changes. When a newer version is online, the app also says so and offers **Update now**. (The rule for every CCN app: GitHub ccn-hoshino-and-colleagues, `common/app-delivery.md`, 7.)
+3.4. The **↻ Update** button at the top right, always there, reinstalls the newest version inside the app on a click; offline nothing changes. When a newer version is online, the app also says so and offers **Update now**. (The rule for every CCN app: GitHub ccn-hoshino-and-colleagues, `common/app-delivery.md`, 7.)
 
 ## 4. Settings
 
