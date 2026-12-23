@@ -41,7 +41,7 @@ AI System Programming Laboratory
 
 2.2. Installed, it opens in its own window and starts offline. Reading text needs a connection, because the reading is done through CCN's website; QR codes are read even offline.
 
-2.3. **Update**, at the foot of the page beside the build, reinstalls the newest version inside the app at any time, keeping the installed icon; offline it changes nothing. When a newer version is online, the app also says so at the top and offers **Update now**. This is the rule for every CCN app (GitHub ccn-hoshino-and-colleagues, `common/app-delivery.md`, 7).
+2.3. **↻ Update**, at the top of the page and always there, reinstalls the newest version inside the app at any time, keeping the installed icon; offline it changes nothing. When a newer version is online, the app also says so at the top and offers **Update now**. This is the rule for every CCN app (GitHub ccn-hoshino-and-colleagues, `common/app-delivery.md`, 7).
 
 ## 3. On a phone
 

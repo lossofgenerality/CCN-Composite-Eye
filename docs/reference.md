@@ -415,7 +415,7 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 
 21.3.5. **Kept:** local storage (the choice of dark or light, `ccn-composite-eye-theme`; a CCN Key left by an earlier version, `ccn-wolfram-key`, is neither read nor removed), IndexedDB (photos waiting for CCN Camera), the installed icon. **Not kept:** the results on screen.
 
-21.3.6. `#stt-reinstall` (*Update*, at the foot beside the build) and `#stt-reload` (*Update now*, in the newer-version notice) both call `ccnReinstall()`.
+21.3.6. `#stt-reinstall` (*↻ Update*, at the top, always shown) and `#stt-reload` (*Update now*, in the newer-version notice) both call `ccnReinstall()`.
 
 21.4. Service worker registration · **live**. Registers `sw.js` with `updateViaCache: "none"` over https or on `localhost`; failures are ignored.
 

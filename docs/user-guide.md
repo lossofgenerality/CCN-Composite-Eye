@@ -189,7 +189,7 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 ## 7. Updates
 
-7.1. **Update**, at the foot of the page beside the build, reinstalls the newest version of the app inside itself, whenever you press it. You never need to uninstall the app.
+7.1. **↻ Update**, at the top of the page and always there, in the installed app too, reinstalls the newest version of the app inside itself, whenever you press it. You never need to uninstall the app.
 
 7.1.1. Online, it replaces the app's files with the newest release and reloads; the foot of the page then shows the new build, and the status line says *Updated: build …*
 
