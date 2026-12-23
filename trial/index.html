@@ -11,7 +11,7 @@ window.CCN_EYE_CONFIG = window.CCN_EYE_CONFIG || {
 };
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Trial · CCN Composite Eye</title>
+<title>CCN Composite Eye (trial)</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="CCN Composite Eye: take a photo; it reads the codes and the text, and describes the picture.">
 <meta name="theme-color" content="#17202B">
@@ -23,7 +23,7 @@ window.CCN_EYE_CONFIG = window.CCN_EYE_CONFIG || {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Eye trial">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.23-2007">
+<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.23-2042">
 <script>try{ const t=localStorage.getItem("ccn-composite-eye-theme"); if(t==="dark" || t==="light") document.documentElement.dataset.theme=t; }catch(e){}</script>
 <style>
 /* Layout: one centred column — viewfinder on top, shutter bar, transcript box below */
@@ -49,7 +49,6 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-
   padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
 .wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 h1{font-family:var(--display);font-weight:700;font-size:1.5rem;margin:0;text-wrap:balance;letter-spacing:-.01em}
-.sub{color:var(--muted);margin:2px 0 0}
 .bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .shutter{appearance:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:10px;
   background:var(--accent);color:var(--accent-fg);font:700 1rem var(--display);padding:12px 22px;border-radius:999px}
@@ -88,18 +87,18 @@ input[type=file]{display:none}
 .credit a{color:inherit}
 .ghost:disabled{opacity:.5;cursor:progress}
 .hint{margin:0;font-size:.8rem;color:var(--muted)}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .top > div{min-width:0}
-.brand{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.brand{display:flex;gap:12px;align-items:center;min-width:0}
 .brand > div{min-width:0}
 .mark{flex:none;width:56px;height:56px;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 @media (max-width:420px){.mark{width:48px;height:48px;border-radius:12px}}
-.headbtns{flex:none;display:flex;flex-direction:column;gap:8px}
+.headbtns{flex:none;margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.ghost.main{flex:none;background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
+@media (max-width:600px){.top{flex-wrap:wrap}.brand{flex:1 1 0}.headbtns{order:3;flex-basis:100%}h1{font-size:1.2rem;line-height:1.25}}
 .notice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:.9rem}
 .notice p{margin:0;flex:1 1 220px;min-width:0}
 .credit p{margin:0}
-.build{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.ghost.tiny{min-height:32px;padding:4px 14px;font-size:.8rem}
 </style>
 
 </head>
@@ -109,17 +108,12 @@ input[type=file]{display:none}
     <div class="brand">
     <img class="mark" src="icons/icon.svg" width="56" height="56" alt="">
     <div>
-    <h1>CCN Composite Eye, trial</h1>
-    <p class="sub">Take a photo of a page, a sign, a label or a note. It reads the barcodes and QR codes, copies the text and describes what the picture shows.</p>
+    <h1>CCN Composite Eye (trial)</h1>
     </div>
     </div>
-    <div class="headbtns"><button class="ghost" id="stt-theme" type="button">Dark</button><button class="ghost install" id="stt-install" type="button" hidden>Install</button></div>
+    <div class="headbtns"><button class="ghost" id="stt-install" type="button" hidden>Install</button><button class="ghost" id="stt-theme" type="button">Dark</button></div>
+    <button class="ghost main" id="stt-reinstall" type="button">↻ Update</button>
   </header>
-
-  <div class="notice" id="stt-installhelp" hidden><p id="stt-installtext"></p><button class="ghost" id="stt-installclose" type="button">Close</button></div>
-  <div class="notice" id="stt-update" hidden><p>A newer version of CCN Composite Eye is available.</p><button class="ghost" id="stt-reload" type="button">Update now</button></div>
-
-  <div class="notice"><p><b>This is a trial of the new version.</b> The app in use is unchanged. Barcodes and QR codes are read; the reading of text is not switched on yet.</p></div>
 
   <div id="stt-vf"></div>
 
@@ -129,6 +123,8 @@ input[type=file]{display:none}
     <span class="status" id="stt-status" role="status"></span>
     <button class="ghost" id="stt-again" type="button" hidden>Read it again</button>
   </div>
+  <div class="notice" id="stt-installhelp" hidden><p id="stt-installtext"></p><button class="ghost" id="stt-installclose" type="button">Close</button></div>
+  <div class="notice" id="stt-update" hidden><p>A newer version of CCN Composite Eye is available.</p><button class="ghost" id="stt-reload" type="button">Update now</button></div>
   <label class="people"><input type="checkbox" id="stt-people">Also mark faces and hands</label>
   <input type="file" id="stt-cam" accept="image/*" capture="environment">
   <input type="file" id="stt-pick" accept="image/*">
@@ -143,7 +139,7 @@ input[type=file]{display:none}
         <button class="ghost" id="stt-clear" type="button">Clear</button>
       </span>
     </div>
-    <textarea id="stt-out" placeholder="Codes, text and a description of each photo appear here, with the time it was taken. Each new photo is added to the end."></textarea>
+    <textarea id="stt-out" placeholder="Codes, text and a description of each photo appear here, with the time it was taken. Each new photo takes the place of the last."></textarea>
   </div>
 
   <section class="field" id="stt-checks" hidden aria-label="Figures to check">
@@ -157,23 +153,20 @@ input[type=file]{display:none}
   </section>
 
   <footer class="credit">
-    <p>Each photo is sent to CCN's website, which passes it to an outside AI company to be read. This app and the website keep no copy. Codes are read on this device.</p>
-    <p>By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)<br>AI System Programming Laboratory</p>
     <p>© Computational Classnotes · CC BY-NC-SA 4.0</p>
-    <p class="build"><span id="stt-build"></span> <button class="ghost tiny" id="stt-reinstall" type="button" title="Reinstall the newest version of the app; the results on the screen are not kept">Update</button></p>
   </footer>
 </div>
 
 <script src="vendor/jsQR-1.4.0.min.js"></script>
-<script src="camera/ccn-codes.js?b=2026.12.23-2007"></script>
-<script src="camera/ccn-reader.js?b=2026.12.23-2007"></script>
-<script src="camera/ccn-camera.js?b=2026.12.23-2007"></script>
+<script src="camera/ccn-codes.js?b=2026.12.23-2042"></script>
+<script src="camera/ccn-reader.js?b=2026.12.23-2042"></script>
+<script src="camera/ccn-camera.js?b=2026.12.23-2042"></script>
 <script>
 /* CCN Composite Eye · © Computational Classnotes · CC BY-NC-SA 4.0
    Photos are read by camera/ccn-reader.js through CCN's own website, which holds the AI key; no key is kept or typed here.
    APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
-const APP_BUILD = "2026.12.23-2007";
-const UPDATED = "23 December 2026, 20:07 UTC";
+const APP_BUILD = "2026.12.23-2042";
+const UPDATED = "23 December 2026, 20:42 UTC";
 const CFG = window.CCN_EYE_CONFIG || {};
 const EYE_URL = String(CFG.EYE_WITNESS_URL || "https://lossofgenerality.github.io/eye-witness-builder/");
 
@@ -182,7 +175,7 @@ const $ = id => document.getElementById(id);
 const snap=$("stt-snap"), cam=$("stt-cam"), out=$("stt-out"), status=$("stt-status"), again=$("stt-again"), people=$("stt-people");
 let busy=false;
 const reader = CCNReader({url:String(CFG.READER_URL||"")});
-const shots=[];   // this session's photos: {when, whenText, blob, type, codes, reading, faces, hands}, for Send to CCN Camera
+let shots=[];      // the photo on the screen, as a list of one or none, which is what CCN Camera takes: {when, whenText, blob, type, codes, reading, faces, hands}, for Send to CCN Camera
 const marksBox=$("stt-marks"), markList=$("stt-marklist"), checksBox=$("stt-checks"), checkList=$("stt-checklist");
 function setStatus(t, cls){ status.textContent=t; status.className="status"+(cls?" "+cls:""); }
 // ---------- UTF-8 safe base64, for the link to CCN Camera ----------
@@ -228,28 +221,29 @@ function readingText(r){
   return "TEXT:\n"+(text.join("\n")||"[No text found]")+"\n\nDESCRIPTION:\n"+desc.join("\n")
     +(r.people ? "\n\nFACES:\n"+boxes(r.faces)+"\n\nHANDS:\n"+boxes(r.hands) : "");
 }
+const unclear = l => l.sure!=="r" || l.text.includes("…");
 // What must be looked at on the paper itself, with each doubtful figure marked
-function showChecks(r, n){
+function showChecks(r){
   const el=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; };
   const card=el("div","checkcard"), say=t=>card.append(el("p","",t));
-  const doubtful=r.lines.filter(l=>l.doubt.length), head="Photo "+n+". ";
-  if(r.fault) say(head+"The second reading failed, so its figures have not all been read twice. Rely on none of them until it is read again.");
-  else if(r.doubts) say(head+"Every figure was read twice. "+r.doubts+" of "+r.figures+(r.doubts===1?" is":" are")+" not certain: look at the label or paper itself.");
-  else if(r.figures) say(head+"Every figure was read twice, and the two readings agree on all "+r.figures+". Both can still be wrong together, so check anything important.");
-  if(!r.whole) say(head+"There was more text than could be read. Photograph the rest separately.");
+  const doubtful=r.lines.filter(l=>l.doubt.length || unclear(l));
+  if(r.fault) say("The second reading failed, so its figures have not all been read twice. Rely on none of them until it is read again.");
+  else if(r.doubts) say("Every figure was read twice. "+r.doubts+" of "+r.figures+(r.doubts===1?" is":" are")+" not certain: look at the label or paper itself.");
+  else if(r.figures) say("Every figure was read twice, and the two readings agree"+(r.figures>1?" on all "+r.figures:"")+". Both can still be wrong together, so check anything important.");
+  if(!r.whole) say("There was more text than could be read. Photograph the rest separately.");
   if(doubtful.length || r.only.length){
     const ul=el("ul"); card.append(ul);
     for(const l of doubtful){ const li=el("li"); let at=0;
       for(const d of l.doubt){ li.append(l.text.slice(at,d.at), el("mark","",l.text.slice(d.at,d.end))); at=d.end; }
-      li.append(l.text.slice(at), el("span","why",r.fault ? "read once only" : l.doubt.map(reader.doubt).join("; "))); ul.append(li); }
+      li.append(l.text.slice(at), el("span","why",[r.fault && l.doubt.length ? "read once only" : l.doubt.map(reader.doubt).join("; "), unclear(l) && (l.sure==="i" || l.text.includes("…") ? "part of this could not be read" : "read with difficulty")].filter(Boolean).join("; "))); ul.append(li); }
     for(const t of r.only){ const li=el("li"); li.append(el("mark","",t), el("span","why","seen by the second reading only")); ul.append(li); }
   }
   if(!card.childNodes.length) return;
-  card.classList.toggle("sure", !r.fault && !r.doubts && !r.only.length && r.whole);
+  card.classList.toggle("sure", !r.fault && !doubtful.length && !r.only.length && r.whole);
   checkList.append(card); checksBox.hidden=false;
 }
 // ---------- Faces and hands: their boxes, drawn on a copy of the photo ----------
-async function drawMarks(rec, n){
+async function drawMarks(rec, mine){
   const {faces,hands}=rec; if(!faces.length && !hands.length) return;
   let bmp; try{ bmp=await createImageBitmap(rec.blob); }catch(e){ return; }
   const scale=Math.min(1,1200/Math.max(bmp.width,bmp.height)), W=Math.round(bmp.width*scale), H=Math.round(bmp.height*scale);
@@ -261,11 +255,12 @@ async function drawMarks(rec, n){
     const tw=g.measureText(m.id).width+fs*0.6, th=fs*1.35, ty=y-th>=0?y-th:y;
     g.fillStyle=col; g.fillRect(x-lw/2,ty,tw,th); g.fillStyle="#17202B"; g.textBaseline="middle"; g.fillText(m.id,x-lw/2+fs*0.3,ty+th/2); };
   faces.forEach(m=>one(m,"#FA8F2B")); hands.forEach(m=>one(m,"#19B3A6"));
+  if(mine!==turn) return;
   const fig=document.createElement("figure"); fig.className="shotmark";
   const nf=faces.length+" face"+(faces.length===1?"":"s"), nh=hands.length+" hand"+(hands.length===1?"":"s");
-  c.setAttribute("role","img"); c.setAttribute("aria-label","Photo "+n+" with "+nf+" and "+nh+" marked");
+  c.setAttribute("role","img"); c.setAttribute("aria-label","The photo with "+nf+" and "+nh+" marked");
   const cap=document.createElement("figcaption");
-  cap.textContent="Photo "+n+" · "+rec.whenText+" · "+nf+", "+nh+" (approximate boxes, as read)";
+  cap.textContent=rec.whenText+" · "+nf+", "+nh+" (approximate boxes, as read)";
   fig.append(c,cap); markList.append(fig); marksBox.hidden=false;
 }
 
@@ -273,36 +268,40 @@ const why = e => navigator.onLine===false ? "there is no internet connection"
   : /too_many/.test(e.message) ? "too many photos have come from this internet address; wait an hour and try again"
   : e.status===429 ? "the reading service has reached its limit for the day"
   : e instanceof TypeError ? "the reading service could not be reached" : e.message;
+let turn=0;           // counts the photos and the clearings, so that a late answer never fills a box that has moved on
+function empty(){ turn++; out.value=""; shots=[]; failed=null; again.hidden=true; sendBtn.hidden=true; checkList.replaceChildren(); checksBox.hidden=true; markList.replaceChildren(); marksBox.hidden=true; }
 let failed=null;      // the last photo whose text was not read, kept so that it can be read again without being taken again
 async function processPhoto(file, old){
-  camera.show(file);
-  busy=true; snap.disabled=true; again.hidden=true; failed=null; setStatus("Scanning for barcodes and QR codes…");
-  const pre = out.value.trim() ? out.value.replace(/\s*$/,"") + "\n\n────────────\n\n" : "";
+  camera.show(file); empty(); const mine=turn;      // the last photo's results go before the new reading begins
+  busy=true; snap.disabled=true; setStatus("Scanning for barcodes and QR codes…");
   const now = old ? new Date(old.when) : new Date(), when = now.toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
-  const codes = old ? old.codes : await CCNCodes.read(file);
-  const rec = old || {when:now.toISOString(), whenText:when, blob:file, type:file.type||"image/jpeg", codes, reading:"", faces:[], hands:[]};
-  if(!old) shots.push(rec);
-  const n = shots.indexOf(rec)+1, head = pre + "PHOTO: " + when + "\n\n" + codesBlock(codes) + "\n\n";
-  out.value = head; out.scrollTop = out.scrollHeight;
   try{
+    const codes = old ? old.codes : await CCNCodes.read(file);
+    if(mine!==turn) return;
+    const rec = old || {when:now.toISOString(), whenText:when, blob:file, type:file.type||"image/jpeg", codes, reading:"", faces:[], hands:[]};
+    shots = [rec];
+    const head = "PHOTO: " + when + "\n\n" + codesBlock(codes) + "\n\n", asked = people.checked;
+    out.value = head;
     setStatus("Reading the text twice…");
-    const r = await reader.read(file, {people:people.checked}); r.people = people.checked;
-    rec.reading = readingText(r); rec.faces = r.faces; rec.hands = r.hands;
-    out.value = head + rec.reading + "\n"; out.scrollTop = out.scrollHeight;
-    showChecks(r, n); drawMarks(rec, n);
-    setStatus(r.doubts || r.only.length || r.fault || !r.whole ? "Done. Some of it needs checking: see Figures, below." : "Done. Results added below.", "ok");
-  }catch(e){
-    out.value = head.replace(/\s*$/,"\n"); failed = {rec, before:pre, shown:out.value}; again.hidden = false;
-    setStatus("The codes were looked for, but the text was not read: " + why(e) + ".","err");
+    try{
+      const r = await reader.read(file, {people:asked}); r.people = asked;
+      if(mine!==turn) return;
+      rec.reading = readingText(r); rec.faces = r.faces; rec.hands = r.hands;
+      out.value = head + rec.reading + "\n"; out.scrollTop = 0;
+      showChecks(r); drawMarks(rec, mine);
+      setStatus(r.doubts || r.lines.some(unclear) || r.only.length || r.fault || !r.whole ? "Done. Some of it needs checking: see Figures, below." : "Done.", "ok");
+    }catch(e){
+      if(mine!==turn) return;
+      failed = rec; again.hidden = false;
+      setStatus("The codes were looked for, but the text was not read: " + why(e) + ".","err");
+    }
   }finally{
-    sendBtn.hidden = !shots.length; busy=false; snap.disabled=false; setTimeout(()=>{ if(!busy) camera.live(); },2500);
+    if(mine===turn){ sendBtn.hidden = !shots.length; busy=false; snap.disabled=false; setTimeout(()=>{ if(!busy) camera.live(); },2500); }
   }
 }
-again.onclick = () => { if(busy || !failed) return; const f=failed;
-  if(out.value===f.shown) out.value = f.before.replace(/\s*─*\s*$/,"");      // its first, unfinished entry is replaced, unless it was edited
-  processPhoto(f.rec.blob, f.rec); };
+again.onclick = () => { if(!busy && failed) processPhoto(failed.blob, failed); };
 
-$("stt-clear").onclick = () => { out.value=""; shots.length=0; failed=null; again.hidden=true; checkList.replaceChildren(); checksBox.hidden=true; sendBtn.hidden=true; markList.replaceChildren(); marksBox.hidden=true; setStatus(""); };
+$("stt-clear").onclick = () => { empty(); busy=false; snap.disabled=false; camera.live(); setStatus(""); };      // a reading still on its way is let go
 // ---------- Send to CCN Camera (Eye-witness): the builder, with a link (owner's decision 6.4, 29 November 2026) ----------
 // The link carries each photo's time, codes, text and description after #eye=, so it works on any device.
 // On this device the photos themselves wait in IndexedDB "ccn-handoff" under the link's id: both apps are on
@@ -351,7 +350,7 @@ themeBtn.onclick = () => { root.dataset.theme = dark() ? "light" : "dark"; try{ 
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change", themeName); themeName();
 
 // ---------- Build stamp, newer versions, installing ----------
-$("stt-build").textContent = "Build " + APP_BUILD + " · Updated " + UPDATED;
+$("stt-reinstall").title = "Fetch the newest version. This is build " + APP_BUILD + ", updated " + UPDATED + ". The results on the screen are not kept.";
 async function checkNewer(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -388,7 +387,7 @@ async function ccnReinstall(){
 const reinstallBtn = $("stt-reinstall");
 reinstallBtn.onclick = ccnReinstall;
 $("stt-reload").onclick = ccnReinstall;
-if(reinstalled) setTimeout(()=>setStatus("Updated: build " + APP_BUILD + ".","ok"), 1500);
+if(reinstalled) setTimeout(()=>setStatus("This is the newest version: build " + APP_BUILD + ", " + UPDATED + ".","ok"), 1500);
 checkNewer();
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") checkNewer(); });
 setInterval(checkNewer, 30*60*1000);

@@ -1,5 +1,5 @@
 {
-  "name": "CCN Composite Eye, trial",
+  "name": "CCN Composite Eye (trial)",
   "short_name": "Eye trial",
   "description": "Take a photo; CCN Composite Eye reads its barcodes, QR codes and text, and describes the picture. By Computational Classnotes.",
   "id": "./",
