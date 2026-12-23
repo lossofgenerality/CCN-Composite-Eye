@@ -14,16 +14,16 @@ AI System Programming Laboratory
 
 ## 1. What the app does
 
-1.1. CCN Composite Eye turns a photo into text. Point the camera at a page, a sign, a label, a receipt, a whiteboard or a handwritten note, take the photo, and the app adds six things to its results:
+1.1. CCN Composite Eye turns a photo into text. Point the camera at a page, a sign, a label, a receipt, a whiteboard or a handwritten note, take the photo, and the app adds these to its results:
 
 | Heading | What it holds | Where it is worked out |
 |---|---|---|
 | **PHOTO:** | the date and time of the photo | on the device |
 | **CODES:** | the barcodes and QR codes found, with their kind (QR code, EAN-13, Code 128 …); see 4.3 | on the device |
-| **TEXT:** | every piece of text in the photo, as written, in reading order | in the CCN Cloud |
-| **DESCRIPTION:** | what the photo shows, in two to five sentences | in the CCN Cloud |
-| **FACES:** | each face, numbered F1, F2 …, described by position, role or clothing, with a box | in the CCN Cloud |
-| **HANDS:** | each hand, numbered H1, H2 …, with whose it is, what it is doing or holding, and a box | in the CCN Cloud |
+| **TEXT:** | every piece of text in the photo, as written, in reading order | through CCN's website |
+| **DESCRIPTION:** | what the photo shows, in two to five sentences | through CCN's website |
+| **FACES:** (when asked) | each face, numbered F1, F2 …, described by position, role or clothing, with a box | through CCN's website |
+| **HANDS:** (when asked) | each hand, numbered H1, H2 …, with whose it is, what it is doing or holding, and a box | through CCN's website |
 
 1.2. People in a photo are described, never identified.
 
@@ -37,21 +37,11 @@ AI System Programming Laboratory
 
 2.2. **Allow the camera** when the browser asks. If the request was refused, the viewfinder says *Camera blocked*: allow the camera in the browser's address bar or site settings and reload the page. Until then, **Take photo** opens the device's own camera or picture chooser instead.
 
-2.3. **Enter your CCN Key.** Type the key you were given into the field at the top and press Enter (or tap elsewhere). The label beside it shows:
+2.3. **No key is needed.** Earlier versions asked for a CCN Key; this one does not.
 
-| Label | Meaning |
-|---|---|
-| *Not connected* | no key entered, or the CCN Cloud could not be reached |
-| *Checking…* | the app is testing the key |
-| *Connected · CCN Cloud* | the key works; photos will be read |
-| *Connected · … · no AI key on the kernel* | the key works, but the CCN Cloud has no AI key stored, so only codes can be read; tell the owner |
-| *Kernel answered oddly* | the CCN Cloud replied with something unexpected; the status line shows the first part of the reply |
+2.4. **Dark** or **Light**, at the top, changes the colours and is remembered on that device.
 
-2.4. Spaces and quote marks typed with the key, anywhere in it, are dropped: a key pasted with quotes around it works as it is.
-
-2.5. The key is remembered on that device and in that browser only. To forget it, clear the field and press Enter.
-
-2.6. Without a key, the app still reads barcodes and QR codes; the status line then says *Codes scanned. Enter your CCN Key above to read text too.*
+2.5. **Also mark faces and hands**, under the buttons, is off at the start. Tick it before taking a photo to have faces and hands listed and boxed (section 4.4).
 
 ## 3. Taking a photo
 
@@ -91,7 +81,7 @@ AI System Programming Laboratory
 
 ![The example photo: a dispatch desk with two people, objects, text and three codes](screenshots/example-scene.png)
 
-4.2. Its result, as the app writes it:
+4.2. Its result, with *Also mark faces and hands* ticked, as an earlier version wrote it; the headings are the same:
 
 ```
 PHOTO: 29 November 2026 at 04:52
@@ -149,7 +139,17 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 4.4.3. The photo itself is never altered: the boxes are drawn only on the copy shown in the app. **Send to CCN Camera** sends the photo unaltered, with its FACES and HANDS lines in the reading.
 
+4.4.4. They appear only when **Also mark faces and hands** was ticked before the photo was taken.
+
 4.5. When nothing is found, the app says so: *[No barcodes or QR codes found]*, *[No text found]*, and *[None]* under FACES or HANDS.
+
+4.5.1. **Figures: what to check.** Every figure is read twice: once in the whole photo, and once in its upper and lower parts, sent larger. Under **Figures**, those on which the readings differ, and those read faintly, are marked in orange, with what the other reading gave. In the results the same lines end in *[CHECK …]*. The app never chooses for you: look at the label or paper itself.
+
+4.5.2. Where both readings agree, both can still be wrong together. Check anything important.
+
+4.5.3. *[partly legible]* and *[illegible]* follow a line that could not be read clearly; … stands for the part not read.
+
+4.5.4. If the text could not be read at all, **Read it again** tries the same photo once more, without taking it again.
 
 4.6. The results box can be edited like any text: correct a word, delete a block, add a note.
 
@@ -157,7 +157,7 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 4.8. **Share** (phones and tablets) sends the results to another app: Mail, Messages, Notes, WhatsApp and so on.
 
-4.9. **Clear** empties the results and **Faces and hands**. There is no undo; copy first anything you want to keep.
+4.9. **Clear** empties the results, **Figures** and **Faces and hands**. There is no undo; copy first anything you want to keep.
 
 4.10. The results are not saved by the app. Closing or reloading the page empties them.
 
@@ -185,15 +185,15 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 6.2. Offline, **barcodes and QR codes are still read**, on the device.
 
-6.3. **Text and descriptions need a connection**, because they are read in the CCN Cloud. Offline, the status line says *Couldn't reach the CCN Cloud. Check your connection.*; the codes are kept in the results.
+6.3. **Text and descriptions need a connection**, because they are read through CCN's website. Offline, the status line says *The codes were looked for, but the text was not read: there is no internet connection.*; the codes are kept, and **Read it again** reads the text once you are connected.
 
 ## 7. Updates
 
 7.1. **Update**, at the foot of the page beside the build, reinstalls the newest version of the app inside itself, whenever you press it. You never need to uninstall the app.
 
-7.1.1. Online, it replaces the app's files with the newest release and reloads; the foot of the page then shows the new build, and the status line says *Updated: build … Your CCN Key was kept.*
+7.1.1. Online, it replaces the app's files with the newest release and reloads; the foot of the page then shows the new build, and the status line says *Updated: build …*
 
-7.1.2. **What is kept:** your CCN Key and the installed icon. **What is not kept:** the results on screen, which a reload empties; when there are results, the first press warns you, and a second press within 20 seconds updates. Copy or share them first.
+7.1.2. **What is kept:** the choice of dark or light, and the installed icon. **What is not kept:** the results on screen, which a reload empties; when there are results, the first press warns you, and a second press within 20 seconds updates. Copy or share them first.
 
 7.1.3. Offline, nothing is changed: *No connection: the app was not changed. Try again online.*
 
@@ -213,13 +213,13 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 | Message | What to do |
 |---|---|
-| *Enter your CCN Key above so photos can be read.* | type your key into the field at the top (section 2.3) |
-| *The CCN Cloud refused the key. Check your CCN Key.* | the key is wrong or has changed; retype it |
-| *Couldn't reach the CCN Cloud. Check your connection.* | check the Wi-Fi or mobile data; codes are still read |
-| *The CCN Cloud sent an unreadable reply (HTTP …).* | the CCN Cloud is having trouble; try again later and quote the number |
-| *The CCN Cloud has no AI key stored for CameraKernel …* | the kernel needs its AI key; tell the owner |
-| *Kernel chat failed: …* | the AI model refused or failed; try again, or a clearer photo |
-| *Couldn't open that image.* | the chosen file is not a picture the browser can open; try a JPEG or PNG |
+| *… there is no internet connection.* | check the Wi-Fi or mobile data, then press **Read it again** |
+| *… the reading service could not be reached.* | try again in a few minutes; if it persists, tell the owner |
+| *… too many photos have come from this internet address …* | wait an hour, then press **Read it again** |
+| *… the reading service has reached its limit for the day.* | codes are still read; text can be read again tomorrow |
+| *… the AI model declined to read this photo.* | try another photo |
+| *… this file does not open as a photo in this browser.* | try a JPEG or PNG |
+| *Done. Some of it needs checking: see Figures, below.* | compare the marked figures with the label or paper (section 4.5.1) |
 | *Camera blocked* (in the viewfinder) | allow the camera for this site and reload (section 2.2) |
 | *Sharing was not possible on this device.* | use **Copy** instead |
 | *Sent to CCN Camera. The link is also on the clipboard …* | the builder has opened in a new tab with the photos (section 5) |
@@ -230,11 +230,11 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 ## 10. Privacy
 
-10.1. The photo is reduced to at most 1200 pixels on its longer side and sent to the CCN Cloud only to be read; the app keeps no copy.
+10.1. Each photo is sent to CCN's website, which passes it to an outside AI company to be read. It is reduced to at most 2576 pixels on its longer side, and its two parts are sent as well. The app and the website keep no copy.
 
 10.2. Barcodes and QR codes are read on the device and are not sent anywhere for reading.
 
-10.3. The CCN Key is kept in that browser's own storage on that device, and sent only to the CCN Cloud.
+10.3. The app asks for no key and no name.
 
 10.4. The app's offline store holds only the app's own files, never photos or results.
 
@@ -248,7 +248,7 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 11.3. **Why is the torch missing?** The browser does not offer that camera's torch to web pages; some browsers never do.
 
-11.4. **Can it read mathematics as Wolfram Language?** That section is switched off for now; it may return in a later build.
+11.4. **Can it read mathematics as Wolfram Language?** Not in this version.
 
 11.5. **Where is the technical description?** Every function in the app is described in **`docs/reference.md`**.
 

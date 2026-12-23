@@ -4,16 +4,15 @@
 <head>
 <meta charset="utf-8">
 <script>
-/* Hardwired CCN Cloud settings (same shape as Laplacian Lab). The key is entered on the page. */
-window.LAPLACIAN_LAB_CONFIG = window.LAPLACIAN_LAB_CONFIG || {
-  MODEL: "claude-sonnet-5-5",
-  WOLFRAM_URL: "https://www.wolframcloud.com/obj/ccn2/CameraKernel",
+/* The page's settings. No key is kept or asked for: the website holds it (scripts/ff_keys.py, application composite-eye). */
+window.CCN_EYE_CONFIG = window.CCN_EYE_CONFIG || {
+  READER_URL: "https://freeform.compdatanotes.com/api/ai/composite-eye/messages",
   EYE_WITNESS_URL: "https://lossofgenerality.github.io/eye-witness-builder/"
 };
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CCN Composite Eye</title>
-<meta name="description" content="CCN Composite Eye: take a photo; it reads the codes and the text, and describes the picture, through the CCN Cloud.">
+<meta name="description" content="CCN Composite Eye: take a photo; it reads the codes and the text, and describes the picture.">
 <meta name="theme-color" content="#17202B">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-small.svg" type="image/svg+xml">
@@ -23,7 +22,8 @@ window.LAPLACIAN_LAB_CONFIG = window.LAPLACIAN_LAB_CONFIG || {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Composite Eye">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.23-1956">
+<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.23-2007">
+<script>try{ const t=localStorage.getItem("ccn-composite-eye-theme"); if(t==="dark" || t==="light") document.documentElement.dataset.theme=t; }catch(e){}</script>
 <style>
 /* Layout: one centred column — viewfinder on top, shutter bar, transcript box below */
 @font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
@@ -72,32 +72,28 @@ input[type=file]{display:none}
 .shotmark{margin:0;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .shotmark canvas{display:block;width:100%;height:auto}
 .shotmark figcaption{font-size:.85rem;color:var(--muted);padding:8px 12px}
+.people{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:400;cursor:pointer}
+.people input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.checkcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;font-size:.9rem;overflow-wrap:anywhere}
+.checkcard.sure{border-left-color:var(--ok)}
+.checkcard p{margin:0}.checkcard p+p,.checkcard ul{margin:8px 0 0}
+.checkcard ul{padding-left:20px}.checkcard li+li{margin-top:8px}
+.checkcard mark{background:var(--accent);color:var(--accent-fg);border-radius:4px;padding:0 4px;font-weight:600}
+.checkcard .why{display:block;color:var(--muted);font-size:.85rem}
 .legend{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px}
 .sw{display:inline-block;width:14px;height:10px;border-radius:3px;border:2.5px solid}
 .sw.face{border-color:#FA8F2B}.sw.hand{border-color:#19B3A6;margin-left:6px}
 .credit{margin-top:8px;padding-top:12px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}
 .credit a{color:inherit}
-.keybox{display:flex;flex-direction:column;gap:6px}
-.keyrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.keyrow input{flex:1 1 220px;min-width:0;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font:400 .9rem var(--mono)}
-.keyrow input:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
-.pill{font:500 .8rem var(--body);padding:4px 10px;border-radius:999px;background:var(--line);color:var(--muted)}
-.pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
-.pill.no{background:color-mix(in srgb,var(--err) 14%,transparent);color:var(--err)}
-.pill.warn{background:color-mix(in srgb,#c58a00 18%,transparent);color:#9a6a00}
 .ghost:disabled{opacity:.5;cursor:progress}
-.ghost.wl{border-color:var(--accent);color:var(--accent)}
 .hint{margin:0;font-size:.8rem;color:var(--muted)}
-.wlfig{margin:0;display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
-.wlfig figcaption{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:500}
-.wlfig img{background:#fff;border-radius:6px;max-width:100%;height:auto}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .top > div{min-width:0}
 .brand{display:flex;gap:12px;align-items:flex-start;min-width:0}
 .brand > div{min-width:0}
 .mark{flex:none;width:56px;height:56px;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 @media (max-width:420px){.mark{width:48px;height:48px;border-radius:12px}}
-.install{flex:none}
+.headbtns{flex:none;display:flex;flex-direction:column;gap:8px}
 .notice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:.9rem}
 .notice p{margin:0;flex:1 1 220px;min-width:0}
 .credit p{margin:0}
@@ -116,19 +112,11 @@ input[type=file]{display:none}
     <p class="sub">Take a photo of a page, a sign, a label or a note. It reads the barcodes and QR codes, copies the text and describes what the picture shows.</p>
     </div>
     </div>
-    <button class="ghost install" id="stt-install" type="button" hidden>Install</button>
+    <div class="headbtns"><button class="ghost" id="stt-theme" type="button">Dark</button><button class="ghost install" id="stt-install" type="button" hidden>Install</button></div>
   </header>
 
   <div class="notice" id="stt-installhelp" hidden><p id="stt-installtext"></p><button class="ghost" id="stt-installclose" type="button">Close</button></div>
   <div class="notice" id="stt-update" hidden><p>A newer version of CCN Composite Eye is available.</p><button class="ghost" id="stt-reload" type="button">Update now</button></div>
-
-  <div class="keybox" id="stt-keybox">
-    <label for="stt-key">CCN Key</label>
-    <div class="keyrow">
-      <input type="password" id="stt-key" placeholder="Your CCN Cloud key" autocomplete="off" spellcheck="false">
-      <span class="pill" id="stt-keystate">Not connected</span>
-    </div>
-  </div>
 
   <div id="stt-vf"></div>
 
@@ -136,7 +124,9 @@ input[type=file]{display:none}
     <button class="shutter" id="stt-snap" type="button"><span class="dot"></span>Take photo</button>
     <button class="ghost" id="stt-choose" type="button">Choose photo</button>
     <span class="status" id="stt-status" role="status"></span>
+    <button class="ghost" id="stt-again" type="button" hidden>Read it again</button>
   </div>
+  <label class="people"><input type="checkbox" id="stt-people">Also mark faces and hands</label>
   <input type="file" id="stt-cam" accept="image/*" capture="environment">
   <input type="file" id="stt-pick" accept="image/*">
 
@@ -153,270 +143,54 @@ input[type=file]{display:none}
     <textarea id="stt-out" placeholder="Codes, text and a description of each photo appear here, with the time it was taken. Each new photo is added to the end."></textarea>
   </div>
 
+  <section class="field" id="stt-checks" hidden aria-label="Figures to check">
+    <label>Figures</label>
+    <div id="stt-checklist" class="marklist"></div>
+  </section>
+
   <section class="field" id="stt-marks" hidden aria-label="Faces and hands">
     <div class="row"><label>Faces and hands</label><span class="legend"><i class="sw face"></i>faces <i class="sw hand"></i>hands</span></div>
     <div id="stt-marklist" class="marklist"></div>
   </section>
 
-  <figure class="wlfig" id="stt-wlfig" hidden>
-    <figcaption>Wolfram graphics</figcaption>
-    <img id="stt-wlimg" alt="Graphics returned by Wolfram">
-  </figure>
-
   <footer class="credit">
+    <p>Each photo is sent to CCN's website, which passes it to an outside AI company to be read. This app and the website keep no copy. Codes are read on this device.</p>
     <p>By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)<br>AI System Programming Laboratory</p>
     <p>© Computational Classnotes · CC BY-NC-SA 4.0</p>
-    <p class="build"><span id="stt-build"></span> <button class="ghost tiny" id="stt-reinstall" type="button" title="Reinstall the newest version of the app; your CCN Key and results are kept">Update</button></p>
+    <p class="build"><span id="stt-build"></span> <button class="ghost tiny" id="stt-reinstall" type="button" title="Reinstall the newest version of the app; the results on the screen are not kept">Update</button></p>
   </footer>
 </div>
 
 <script src="vendor/jsQR-1.4.0.min.js"></script>
-<script src="camera/ccn-codes.js?b=2026.12.23-1956"></script>
-<script src="camera/ccn-camera.js?b=2026.12.23-1956"></script>
+<script src="camera/ccn-codes.js?b=2026.12.23-2007"></script>
+<script src="camera/ccn-reader.js?b=2026.12.23-2007"></script>
+<script src="camera/ccn-camera.js?b=2026.12.23-2007"></script>
 <script>
 /* CCN Composite Eye · © Computational Classnotes · CC BY-NC-SA 4.0
-   The CCN Cloud = CameraKernel at WOLFRAM_URL. Photos are read through its chat mode,
-   so no AI key is kept in this file. The CCN Key is typed into the page and kept only in this browser.
+   Photos are read by camera/ccn-reader.js through CCN's own website, which holds the AI key; no key is kept or typed here.
    APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
-const APP_BUILD = "2026.12.23-1956";
-const UPDATED = "23 December 2026, 19:56 UTC";
-const CFG = window.LAPLACIAN_LAB_CONFIG || {};
-const KERNEL_URL = String(CFG.WOLFRAM_URL || "");
-const HARDWIRED_API_KEY = "";
+const APP_BUILD = "2026.12.23-2007";
+const UPDATED = "23 December 2026, 20:07 UTC";
+const CFG = window.CCN_EYE_CONFIG || {};
 const EYE_URL = String(CFG.EYE_WITNESS_URL || "https://lossofgenerality.github.io/eye-witness-builder/");
 
 function initSnap(){
 const $ = id => document.getElementById(id);
-const snap=$("stt-snap"), cam=$("stt-cam"), out=$("stt-out"), status=$("stt-status");
-const wlFig=$("stt-wlfig"), wlImg=$("stt-wlimg");
-const MODEL=String(CFG.MODEL||"claude-sonnet-5-5");
-let sample=null, mcp=null, busy=false;
+const snap=$("stt-snap"), cam=$("stt-cam"), out=$("stt-out"), status=$("stt-status"), again=$("stt-again"), people=$("stt-people");
+let busy=false;
+const reader = CCNReader({url:String(CFG.READER_URL||"")});
 const shots=[];   // this session's photos: {when, whenText, blob, type, codes, reading, faces, hands}, for Send to CCN Camera
-const marksBox=$("stt-marks"), markList=$("stt-marklist");
-const keyIn=$("stt-key"), keyState=$("stt-keystate"), keyBox=$("stt-keybox");
-let kernelOk=false;
-// The CCN Key with every space and every kind of quote mark dropped, anywhere in it: when it is typed, remembered,
-// read back and before every call (GitHub ccn-hoshino-and-colleagues, common/working-practice.md, Keys and passkeys;
-// common/REPEATED-MISTAKES.md, 1). The CCN Cloud drops the same marks.
-const cleanKey = k => String(k||"").replace(/[\s"'`\u2018\u2019\u201A\u201B\u201C\u201D\u201E\u201F\u2032\u2033\u00AB\u00BB\u2039\u203A\uFF02\uFF07]/g, "");
-const wolframKey = () => (keyIn ? cleanKey(keyIn.value) : "");
-const kernelOn = () => !!(KERNEL_URL.trim() && wolframKey());
-const apiKey = () => HARDWIRED_API_KEY.trim();
+const marksBox=$("stt-marks"), markList=$("stt-marklist"), checksBox=$("stt-checks"), checkList=$("stt-checklist");
 function setStatus(t, cls){ status.textContent=t; status.className="status"+(cls?" "+cls:""); }
-function append(block){ out.value = (out.value.trim() ? out.value.replace(/\s*$/,"") + "\n\n" : "") + block.replace(/\s*$/,"") + "\n"; out.scrollTop = out.scrollHeight; }
-
-// ---------- UTF-8 safe base64 (the kernel needs this for Δ, ∇, θ ...) ----------
+// ---------- UTF-8 safe base64, for the link to CCN Camera ----------
 function b64enc(str){ const bytes=new TextEncoder().encode(str); let bin=""; for(let i=0;i<bytes.length;i+=0x8000) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000)); return btoa(bin); }
-function b64dec(b){ return new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))); }
-
-// ---------- The CCN Cloud (CameraKernel) ----------
-async function kernelCall(params){
-  const body=new URLSearchParams({key:wolframKey(), ...params});
-  let r;
-  try{ r=await fetch(KERNEL_URL.trim(),{method:"POST",body}); }
-  catch(e){ throw new Error("Couldn't reach the CCN Cloud. Check your connection."); }
-  const j=await r.json().catch(()=>null);
-  if(!j) throw new Error("The CCN Cloud sent an unreadable reply (HTTP "+r.status+").");
-  if(j.Success===false || j.Failure || j.Message==="bad key") throw new Error(j.Message==="bad key"||/forbidden/i.test(String(j.Failure||"")) ? "The CCN Cloud refused the key. Check your CCN Key." : (j.Message||"The CCN Cloud reported an error."));
-  return j;
-}
-
-// ---------- Prompt ----------
-const PROMPT = "This is a photo taken with a camera. Reply in exactly this format, with these four headings and nothing before or after:\n\n"
- + "TEXT:\n<every piece of text visible in the photo, transcribed exactly as written, keeping the original line breaks and reading order. If there is no readable text, write: [No text found]>\n\n"
- + "DESCRIPTION:\n<a clear description of what the photo shows: the main subject, objects, people (without guessing who they are), setting, colours and any notable details. 2 to 5 sentences.>\n\n"
- + "FACES:\n<one line for each human face visible, numbered F1, F2, …, in the form\nF1: <who, by position, role, clothing or what they are doing; never a name, and never who they are from their appearance> [x0, y0, x1, y1]\n"
- + "where the box bounds the face tightly (hairline to chin, ear to ear), as fractions of the whole photo's width and height with 3 decimals (0 = left or top, 1 = right or bottom). If no face is visible, write: [None]>\n\n"
- + "HANDS:\n<one line for each human hand visible, numbered H1, H2, …, in the form\nH1: <whose hand (as in FACES, e.g. \"F2's right hand\"), and what it is doing or holding> [x0, y0, x1, y1]\n"
- + "where the box bounds the hand from wrist to fingertips, in the same fractions; two hands pressed together may share one line. If no hand is visible, write: [None]>";
-// FACES and HANDS were added on 29 November 2026, 04:39, at the owner's request ("a boundary for the faces and hands"), as in Eye-witness:
-// people are described, never identified (GitHub packing-station, Production Notes/RulesAndLaws.md), and the photo itself is never altered:
-// the boxes are drawn on a copy shown under the results.
-/* The WOLFRAM section, switched off by the owner on 29 November 2026, 01:10. To bring it back, change "two headings" to "three",
-   end DESCRIPTION with "\n\n" in place of the closing quote, and append:
- + "WOLFRAM:\n<if the photo contains mathematics, equations or Wolfram Language code, write it as runnable Wolfram Language code, one input per line, no comments and no code fences. "
- + "Use x, y, z as variables. For the Laplacian you may write Δ[n]@expr or Laplacian[expr, {x, y, z}]. If there is nothing to compute, write: [None]>";
-*/
-
-// ---------- Reading the photo with the AI model ----------
-function toJpegBase64(blob, maxSide, q){
-  return new Promise((res,rej)=>{
-    const img=new Image();
-    img.onload=()=>{
-      const scale=Math.min(1,maxSide/Math.max(img.width,img.height));
-      const c=document.createElement("canvas"); c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
-      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-      URL.revokeObjectURL(img.src);
-      res(c.toDataURL("image/jpeg",q).split(",")[1]);
-    };
-    img.onerror=()=>rej(new Error("Couldn't open that image."));
-    img.src=URL.createObjectURL(blob);
-  });
-}
-async function readWithKernel(file){
-  const data=await toJpegBase64(file,1200,0.85);
-  const payload={model:MODEL,max_tokens:4096,messages:[{role:"user",content:[
-    {type:"image",source:{type:"base64",media_type:"image/jpeg",data}},{type:"text",text:PROMPT}]}]};
-  const j=await kernelCall({mode:"chat",payload_b64:b64enc(JSON.stringify(payload))});
-  if(j.error) throw new Error(j.error==="no chat key stored" ? "The CCN Cloud has no AI key stored for CameraKernel. Run Step 1 (CloudPut) in the CCN Cloud." : "Kernel chat failed: "+j.error);
-  return b64dec(j.text_b64||"").trim();
-}
-async function readWithApi(file){
-  const data=await toJpegBase64(file,1568,0.9);
-  const r=await fetch("https://api.anthropic.com/v1/messages",{
-    method:"POST",
-    headers:{"content-type":"application/json","x-api-key":apiKey(),"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-    body:JSON.stringify({model:MODEL,max_tokens:4096,messages:[{role:"user",content:[
-      {type:"image",source:{type:"base64",media_type:"image/jpeg",data}},{type:"text",text:PROMPT}]}]})
-  });
-  const j=await r.json().catch(()=>null);
-  if(!r.ok){
-    if(r.status===401) throw new Error("The API key was rejected. Check it and try again.");
-    if(r.status===429) throw new Error("Rate limit reached. Wait a moment, then try again.");
-    throw new Error(j?.error?.message||("HTTP "+r.status));
-  }
-  return (j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("").trim();
-}
-const sampleMessages = {
-  not_granted:"The AI model wasn't allowed to read photos on this page.",
-  images_unavailable:"This view can't send photos to the AI model.",
-  image_rejected:"That photo couldn't be read. Try another shot.",
-  rate_limited:"Too many requests right now. Wait a moment, then try again.",
-  refused:"The AI model declined to read this photo.",
-  session_expired:"Sign in again, then retry.",
-  empty_completion:"No text came back. Try a clearer photo.",
-};
-
-// ---------- Wolfram: Δ notation prelude (from Laplacian Lab) ----------
-const PRELUDE = String.raw`\[ScriptA]\[ScriptR]\[ScriptG]\[ScriptS] = {x, y, z};
-\[ScriptD] := Length[\[ScriptA]\[ScriptR]\[ScriptG]\[ScriptS]];
-\[ScriptCapitalC]enter := Symbol[ToString[#] <> "0"] & /@ \[ScriptA]\[ScriptR]\[ScriptG]\[ScriptS];
-\[ScriptCapitalH]elp := {"\[ScriptD]" -> \[ScriptD], "\[ScriptA]\[ScriptR]\[ScriptG]\[ScriptS]" -> \[ScriptA]\[ScriptR]\[ScriptG]\[ScriptS], "\[ScriptCapitalC]enter" -> \[ScriptCapitalC]enter, "\[CapitalDelta]" -> "\[CapitalDelta][n][expr]", "\|01d71f" -> "\|01d71f\[CircleTimes]expr"};
-lapToExpr[g_Symbol] := If[OwnValues[g] === {} && DownValues[g] === {}, g @@ \[ScriptA]\[ScriptR]\[ScriptG]\[ScriptS], g];
-lapToExpr[g_] := g;
-lapN[g_, n_Integer?NonNegative] := Nest[Laplacian[#, \[ScriptA]\[ScriptR]\[ScriptG]\[ScriptS]] &, lapToExpr[g], n];
-\[CapitalDelta][n_Integer?NonNegative][g_] := lapN[g, n];
-\[CapitalDelta][g_] /; ! IntegerQ[g] := lapN[g, 1];
-\|01d71f = lapOp;
-Unprotect[CircleTimes]; CircleTimes[ops : lapOp .., g_] := lapN[g, Length[{ops}]]; Protect[CircleTimes];
-`;
-const SUP={"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9"};
-function rewriteDelta(s){
-  return s
-    .replace(/∇\s*(?:²|\^\s*2)/g,"Δ")
-    .replace(/Δ\s*\^\s*(\d+)/g,"Δ[$1]@")
-    .replace(/Δ\s*\(\s*(\d+)\s*\)/g,"Δ[$1]@")
-    .replace(/Δ([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(m,d)=>"Δ["+[...d].map(c=>SUP[c]).join("")+"]@")
-    .replace(/Δ(\d+)(?=\s*[A-Za-z(])/g,"Δ[$1]@")
-    .replace(/Δ(?=\s*[A-Za-z(])/g,"Δ[1]@");
-}
-function tidyOutput(t){
-  return t.split("\n")
-    .filter(l=>!/Symbol::undefined2/.test(l) && !/^General::messages/.test(l.trim()))
-    .join("\n")
-    .replace(/Out\[\d+\]=\s*/g,"")
-    .replace(/Derivative\[([\d,\s]+)\]\[(\w+)\]/g,(m,k,f)=>f+"^("+k.replace(/\s/g,"")+")")
-    .trim();
-}
-function latestWolframSection(){
-  const i=out.value.lastIndexOf("WOLFRAM:\n");
-  if(i<0) return "";
-  let s=out.value.slice(i+9);
-  const stop=s.search(/\n(?:WOLFRAM RESULT:|CODES:|TEXT:|DESCRIPTION:|─{4,})/);
-  if(stop>=0) s=s.slice(0,stop);
-  s=s.trim();
-  return /^\[None\]$/i.test(s) ? "" : s;
-}
-const mcpMessages = {
-  server_not_connected:"Add the Wolfram connector in claude.ai Settings → Connectors, then try again.",
-  needs_reauth:"Reconnect Wolfram in claude.ai Settings → Connectors.",
-  not_in_manifest:"Wolfram isn't allowed for this page. Turn it on in the page's Permissions.",
-  blocked_by_policy:"Your organisation blocks the Wolfram connector here.",
-  approval_required:"Running Wolfram code needs your approval. Press CCN Cloud again and allow it.",
-  selection_required:"Choose which Wolfram connector to use when asked, then try again.",
-  server_unavailable:"Wolfram didn't answer. Try again in a moment.",
-};
-async function runWolfram(){
-  if(busy) return;
-  const sel = out.value.slice(out.selectionStart, out.selectionEnd).trim();
-  const src = sel || latestWolframSection();
-  if(!src){ setStatus("Select some Wolfram code in the results, or take a photo of an equation first.","err"); return; }
-  const code = PRELUDE + rewriteDelta(src);
-  busy=true; snap.disabled=true;
-  try{
-    let text="", image="", imageType="image/png";
-    if(mcp){
-      setStatus("Running on CCN Cloud…");
-      const r = await mcp.callTool("Wolfram","WolframLanguageEvaluator",{code, timeConstraint:60},{cache:false});
-      for(const b of (r.content||[])){
-        if(b.type==="text") text += (text?"\n":"") + b.text;
-        else if(b.type==="image" && !image){ image=b.data; imageType=b.mimeType||imageType; }
-      }
-    } else if(kernelOn()){
-      setStatus("Running on CCN Cloud…");
-      const j = await kernelCall({mode:"wolfram", code_b64:b64enc(code)});
-      text = j.text_b64 ? b64dec(j.text_b64) : (j.text||"");
-      image = j.image||"";
-    } else {
-      setStatus("Enter your CCN Key above to use CCN Cloud.","err");
-      return;
-    }
-    text = tidyOutput(text) || (image ? "-Graphics- (shown below)" : "[No output]");
-    append("WOLFRAM RESULT:\n"+text);
-    if(image){ wlImg.src="data:"+imageType+";base64,"+image; wlFig.hidden=false; } else wlFig.hidden=true;
-    setStatus("Wolfram finished.","ok");
-  }catch(e){
-    if(e && e.code){
-      const msg = mcpMessages[e.code] || (e.code==="tool_error" ? "Wolfram reported an error: "+(e.message||"") : "Couldn't run the code in Wolfram. Try again.");
-      setStatus(msg,"err");
-    } else setStatus(e?.message||"Couldn't run the code in Wolfram.","err");
-  }finally{ busy=false; snap.disabled=false; }
-}
-
-// ---------- Hardwired CCN Cloud check: runs when a key is entered ----------
-const CHECK_CODE = "{$VersionNumber, 1 + 1, " + "\\[CapitalDelta][1][x^2 + y^2 + z^2]}"; // expects {version, 2, 6}
-function setKeyState(t, cls){ if(!keyState) return; keyState.textContent=t; keyState.className="pill"+(cls?" "+cls:""); }
-async function checkKernel(){
-  kernelOk=false;
-  if(!wolframKey()){ setKeyState("Not connected"); return; }
-  setKeyState("Checking…");
-  try{
-    const j = await kernelCall({mode:"wolfram", code_b64:b64enc(PRELUDE + CHECK_CODE)});
-    const t = j.text_b64 ? b64dec(j.text_b64) : (j.text||"");
-    const m = t.match(/\{\s*([\d.]+)\s*,\s*2\s*,\s*6\s*\}/);
-    if(!m){ setKeyState("Kernel answered oddly","no"); setStatus("CCN Cloud replied, but the test gave: "+t.slice(0,120),"err"); return; }
-    kernelOk=true;
-    setKeyState("Connected · CCN Cloud"+(j.chat_ready===false?" · no AI key on the kernel":""), j.chat_ready===false?"warn":"ok");
-    setStatus(j.chat_ready===false ? "CCN Cloud works, but no AI key is stored on the kernel, so photos can't be read yet." : "CCN Cloud is connected.", j.chat_ready===false?"err":"ok");
-  }catch(e){ setKeyState("Not connected","no"); setStatus(e.message||"Couldn't reach CCN Cloud.","err"); }
-}
-if(keyIn){
-  try{ const k=cleanKey(localStorage.getItem("ccn-wolfram-key")); if(k) keyIn.value=k; }catch(e){}
-  keyIn.addEventListener("change", ()=>{
-    keyIn.value = cleanKey(keyIn.value);
-    try{ if(wolframKey()) localStorage.setItem("ccn-wolfram-key", wolframKey()); else localStorage.removeItem("ccn-wolfram-key"); }catch(e){}
-    checkKernel();
-  });
-  keyIn.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); keyIn.blur(); } });
-}
-
-// ---------- Capabilities inside claude.ai ----------
-(async()=>{
-  try{ sample = await window.claude?.use("sample"); }catch(e){ sample=null; }
-  try{ mcp = await window.claude?.use("mcp"); }catch(e){ mcp=null; }
-  if(window.claude && keyBox) keyBox.hidden = true;          // inside claude.ai the Wolfram connector is used instead
-  if(!window.claude){
-    if(wolframKey()) checkKernel();
-    else if(!apiKey()) setStatus("Enter your CCN Key above so photos can be read.","err");
-  }
-})();
 
 // ---------- Camera ----------
 // The viewfinder and its controls are a part of their own, camera/ccn-camera.js, which other CCN pages use as well.
 const camera = CCNCamera($("stt-vf"), {
   busy: () => busy,
   placeholder: "<b>No photo yet</b>Press Take photo to use your camera or choose a picture.",
-  blocked: window.claude ? "" : "<b>Camera blocked</b>Allow camera access in your browser's address bar and reload, or press Take photo to choose a picture."
+  blocked: "<b>Camera blocked</b>Allow camera access in your browser's address bar and reload, or press Take photo to choose a picture."
 });
 camera.start();
 
@@ -439,23 +213,39 @@ function codesBlock(codes){
   return "CODES:\n"+(codes.length?codes.map(k=>k.format+": "+k.value).join("\n"):"[No barcodes or QR codes found]");
 }
 
-// ---------- One photo: codes, then text + description + Wolfram code ----------
-// ---------- Faces and hands: the boxes from the FACES and HANDS headings, drawn on a copy of the photo ----------
-function parseMarks(reading){
-  const sect=(name)=>{ const m=reading.match(new RegExp("(?:^|\\n)"+name+":[ \\t]*\\n([\\s\\S]*?)(?=\\n[A-Z]{3,}:[ \\t]*\\n|$)")); return m?m[1]:""; };
-  const list=(txt,letter)=>{ const out=[];
-    for(const line of txt.split("\n")){
-      const m=line.match(new RegExp("^\\s*[-*•]?\\s*("+letter+"\\d+)\\s*[:.)]\\s*(.*?)\\s*\\[\\s*(-?[\\d.]+)\\s*,\\s*(-?[\\d.]+)\\s*,\\s*(-?[\\d.]+)\\s*,\\s*(-?[\\d.]+)\\s*\\]\\s*$"));
-      if(!m) continue;
-      let b=m.slice(3,7).map(Number); if(b.some(v=>v>1.5)) b=b.map(v=>v/100);          // percentages, if the model gave them
-      const [x0,x1]=[Math.min(b[0],b[2]),Math.max(b[0],b[2])], [y0,y1]=[Math.min(b[1],b[3]),Math.max(b[1],b[3])];
-      const c=v=>Math.max(0,Math.min(1,v));
-      if(x1-x0<0.003||y1-y0<0.003) continue;
-      out.push({id:m[1], what:m[2].replace(/\s*[—–-]\s*$/,""), box:[c(x0),c(y0),c(x1),c(y1)]});
-    }
-    return out; };
-  return {faces:list(sect("FACES"),"F"), hands:list(sect("HANDS"),"H")};
+// ---------- The reading, written out ----------
+// The headings TEXT, DESCRIPTION, FACES and HANDS are those CCN Camera's builder reads.
+function readingText(r){
+  const sure={r:"",p:" [partly legible]",i:" [illegible]"};
+  const text=r.lines.map(l=>l.text+sure[l.sure]+(l.doubt.length ? "  [CHECK "+l.doubt.map(reader.doubt).join("; ")+"]" : ""));
+  r.only.forEach(t=>text.push("[CHECK, seen by the second reading only] "+t));
+  if(!r.whole) text.push("[NOT COMPLETE: there was more text than could be read. Photograph the rest separately.]");
+  const desc=[r.caption, r.objects && "Objects: "+r.objects, ...r.notes.map(n=>"Worth checking: "+n)].filter(Boolean);
+  const boxes=l=>l.map(m=>m.id+": "+m.what+" ["+m.box.map(v=>v.toFixed(3)).join(", ")+"]").join("\n") || "[None]";
+  return "TEXT:\n"+(text.join("\n")||"[No text found]")+"\n\nDESCRIPTION:\n"+desc.join("\n")
+    +(r.people ? "\n\nFACES:\n"+boxes(r.faces)+"\n\nHANDS:\n"+boxes(r.hands) : "");
 }
+// What must be looked at on the paper itself, with each doubtful figure marked
+function showChecks(r, n){
+  const el=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; };
+  const card=el("div","checkcard"), say=t=>card.append(el("p","",t));
+  const doubtful=r.lines.filter(l=>l.doubt.length), head="Photo "+n+". ";
+  if(r.fault) say(head+"The second reading failed, so its figures have not all been read twice. Rely on none of them until it is read again.");
+  else if(r.doubts) say(head+"Every figure was read twice. "+r.doubts+" of "+r.figures+(r.doubts===1?" is":" are")+" not certain: look at the label or paper itself.");
+  else if(r.figures) say(head+"Every figure was read twice, and the two readings agree on all "+r.figures+". Both can still be wrong together, so check anything important.");
+  if(!r.whole) say(head+"There was more text than could be read. Photograph the rest separately.");
+  if(doubtful.length || r.only.length){
+    const ul=el("ul"); card.append(ul);
+    for(const l of doubtful){ const li=el("li"); let at=0;
+      for(const d of l.doubt){ li.append(l.text.slice(at,d.at), el("mark","",l.text.slice(d.at,d.end))); at=d.end; }
+      li.append(l.text.slice(at), el("span","why",r.fault ? "read once only" : l.doubt.map(reader.doubt).join("; "))); ul.append(li); }
+    for(const t of r.only){ const li=el("li"); li.append(el("mark","",t), el("span","why","seen by the second reading only")); ul.append(li); }
+  }
+  if(!card.childNodes.length) return;
+  card.classList.toggle("sure", !r.fault && !r.doubts && !r.only.length && r.whole);
+  checkList.append(card); checksBox.hidden=false;
+}
+// ---------- Faces and hands: their boxes, drawn on a copy of the photo ----------
 async function drawMarks(rec, n){
   const {faces,hands}=rec; if(!faces.length && !hands.length) return;
   let bmp; try{ bmp=await createImageBitmap(rec.blob); }catch(e){ return; }
@@ -476,44 +266,40 @@ async function drawMarks(rec, n){
   fig.append(c,cap); markList.append(fig); marksBox.hidden=false;
 }
 
-async function processPhoto(file){
+const why = e => navigator.onLine===false ? "there is no internet connection"
+  : /too_many/.test(e.message) ? "too many photos have come from this internet address; wait an hour and try again"
+  : e.status===429 ? "the reading service has reached its limit for the day"
+  : e instanceof TypeError ? "the reading service could not be reached" : e.message;
+let failed=null;      // the last photo whose text was not read, kept so that it can be read again without being taken again
+async function processPhoto(file, old){
   camera.show(file);
-  busy=true; snap.disabled=true; setStatus("Scanning for barcodes and QR codes…");
+  busy=true; snap.disabled=true; again.hidden=true; failed=null; setStatus("Scanning for barcodes and QR codes…");
   const pre = out.value.trim() ? out.value.replace(/\s*$/,"") + "\n\n────────────\n\n" : "";
-  const now = new Date(), when = now.toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
-  const codes = await CCNCodes.read(file);
-  const rec = {when:now.toISOString(), whenText:when, blob:file, type:file.type||"image/jpeg", codes, reading:"", faces:[], hands:[]};
-  shots.push(rec);
-  const head = pre + "PHOTO: " + when + "\n\n" + codesBlock(codes) + "\n\n";
+  const now = old ? new Date(old.when) : new Date(), when = now.toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  const codes = old ? old.codes : await CCNCodes.read(file);
+  const rec = old || {when:now.toISOString(), whenText:when, blob:file, type:file.type||"image/jpeg", codes, reading:"", faces:[], hands:[]};
+  if(!old) shots.push(rec);
+  const n = shots.indexOf(rec)+1, head = pre + "PHOTO: " + when + "\n\n" + codesBlock(codes) + "\n\n";
   out.value = head; out.scrollTop = out.scrollHeight;
   try{
-    setStatus("Reading text and describing the photo…");
-    if(sample){
-      const { text } = await sample(PROMPT, { images:[file], cache:false,
-        onText:({text})=>{ out.value = head + text; out.scrollTop = out.scrollHeight; } });
-      out.value = head + text.trim() + "\n";
-    } else if(kernelOn()){
-      out.value = head + (await readWithKernel(file)) + "\n";
-    } else if(apiKey()){
-      out.value = head + (await readWithApi(file)) + "\n";
-    } else {
-      out.value = head.replace(/\s*$/,"\n");
-      setStatus("Codes scanned. Enter your CCN Key above to read text too.","err");
-      return;
-    }
-    out.scrollTop = out.scrollHeight;
-    setStatus("Done. Results added below.","ok");
+    setStatus("Reading the text twice…");
+    const r = await reader.read(file, {people:people.checked}); r.people = people.checked;
+    rec.reading = readingText(r); rec.faces = r.faces; rec.hands = r.hands;
+    out.value = head + rec.reading + "\n"; out.scrollTop = out.scrollHeight;
+    showChecks(r, n); drawMarks(rec, n);
+    setStatus(r.doubts || r.only.length || r.fault || !r.whole ? "Done. Some of it needs checking: see Figures, below." : "Done. Results added below.", "ok");
   }catch(e){
-    out.value = head + (e && e.text ? e.text : "");
-    setStatus(sampleMessages[e?.code] || e?.message || "Something went wrong reading the photo. Try again.","err");
+    out.value = head.replace(/\s*$/,"\n"); failed = {rec, before:pre, shown:out.value}; again.hidden = false;
+    setStatus("The codes were looked for, but the text was not read: " + why(e) + ".","err");
   }finally{
-    rec.reading = out.value.slice(head.length).trim();
-    Object.assign(rec, parseMarks(rec.reading)); drawMarks(rec, shots.length);
     sendBtn.hidden = !shots.length; busy=false; snap.disabled=false; setTimeout(()=>{ if(!busy) camera.live(); },2500);
   }
 }
+again.onclick = () => { if(busy || !failed) return; const f=failed;
+  if(out.value===f.shown) out.value = f.before.replace(/\s*─*\s*$/,"");      // its first, unfinished entry is replaced, unless it was edited
+  processPhoto(f.rec.blob, f.rec); };
 
-$("stt-clear").onclick = () => { out.value=""; wlFig.hidden=true; shots.length=0; sendBtn.hidden=true; markList.replaceChildren(); marksBox.hidden=true; setStatus(""); };
+$("stt-clear").onclick = () => { out.value=""; shots.length=0; failed=null; again.hidden=true; checkList.replaceChildren(); checksBox.hidden=true; sendBtn.hidden=true; markList.replaceChildren(); marksBox.hidden=true; setStatus(""); };
 // ---------- Send to CCN Camera (Eye-witness): the builder, with a link (owner's decision 6.4, 29 November 2026) ----------
 // The link carries each photo's time, codes, text and description after #eye=, so it works on any device.
 // On this device the photos themselves wait in IndexedDB "ccn-handoff" under the link's id: both apps are on
@@ -555,6 +341,12 @@ shareBtn.onclick = async () => {
   try{ await navigator.share({title:"CCN Composite Eye", text:out.value}); }catch(e){ if(e && e.name!=="AbortError") setStatus("Sharing was not possible on this device.","err"); }
 };
 
+// ---------- Dark and light: the device's own setting until the switch is used, then the choice is kept ----------
+const themeBtn=$("stt-theme"), root=document.documentElement, dark=()=>root.dataset.theme ? root.dataset.theme==="dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+const themeName=()=>{ themeBtn.textContent = dark() ? "Light" : "Dark"; themeBtn.setAttribute("aria-label","Use the "+(dark()?"light":"dark")+" colours"); };
+themeBtn.onclick = () => { root.dataset.theme = dark() ? "light" : "dark"; try{ localStorage.setItem("ccn-composite-eye-theme", root.dataset.theme); }catch(e){} themeName(); };
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", themeName); themeName();
+
 // ---------- Build stamp, newer versions, installing ----------
 $("stt-build").textContent = "Build " + APP_BUILD + " · Updated " + UPDATED;
 async function checkNewer(){
@@ -568,8 +360,8 @@ async function checkNewer(){
 // ---------- UPDATE: reinstall the app inside itself, on the user's click ----------
 // The CCN rule for every app (GitHub ccn-hoshino-and-colleagues, common/app-delivery.md, 7; owner, 29 November 2026, 14:28),
 // from GitHub ccn-vtube's updater. Offline nothing is changed. Online it deletes only this app's caches and service worker,
-// refreshes the files the page loaded past the browser's cache, and reloads; the CCN Key (local storage), the results being
-// read and the installed icon are not touched. It waits while a photo is being read.
+// refreshes the files the page loaded past the browser's cache, and reloads; the installed icon
+// is not touched. It waits while a photo is being read.
 const CACHE_PREFIX = "ccn-composite-eye-";
 const reinstalled = /[?&]reinstall=/.test(location.search);
 let armed = false;
@@ -586,14 +378,14 @@ async function ccnReinstall(){
   const base = location.origin + location.pathname.replace(/[^/]*$/, "");
   const own = [...new Set(performance.getEntriesByType("resource").map(e=>e.name).filter(u=>u.startsWith(base)))];
   try{ for(const k of await caches.keys()) if(k.startsWith(CACHE_PREFIX)) await caches.delete(k); }catch(e){}
-  try{ const reg = await navigator.serviceWorker?.getRegistration(); if(reg) await reg.unregister(); }catch(e){}
+  try{ const reg = await navigator.serviceWorker?.getRegistration(); if(reg && reg.scope===base) await reg.unregister(); }catch(e){}
   await Promise.all(own.map(u=>fetch(u,{cache:"reload"}).catch(()=>{})));
   location.replace(location.pathname + "?reinstall=" + Date.now() + location.hash);
 }
 const reinstallBtn = $("stt-reinstall");
 reinstallBtn.onclick = ccnReinstall;
 $("stt-reload").onclick = ccnReinstall;
-if(reinstalled) setTimeout(()=>setStatus("Updated: build " + APP_BUILD + ". Your CCN Key was kept.","ok"), 1500);
+if(reinstalled) setTimeout(()=>setStatus("Updated: build " + APP_BUILD + ".","ok"), 1500);
 checkNewer();
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") checkNewer(); });
 setInterval(checkNewer, 30*60*1000);
@@ -605,7 +397,7 @@ let deferred=null;
 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
 window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); deferred=e; if(!standalone) installBtn.hidden=false; });
 window.addEventListener("appinstalled", ()=>{ installBtn.hidden=true; installHelp.hidden=true; setStatus("Installed.","ok"); });
-if(!standalone && !window.claude && (ios || /^https:$/.test(location.protocol))) installBtn.hidden=false;
+if(!standalone && (ios || /^https:$/.test(location.protocol))) installBtn.hidden=false;
 installBtn.onclick = async () => {
   if(deferred){ deferred.prompt(); try{ await deferred.userChoice; }catch(e){} deferred=null; return; }
   installText.textContent = ios

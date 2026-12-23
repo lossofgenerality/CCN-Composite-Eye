@@ -16,7 +16,7 @@ AI System Programming Laboratory
 
 1.2. No separate store builds are made, because:
 
-1.2.1. the reading is done in the CCN Cloud, so a native build would only wrap the same page;
+1.2.1. the reading is done through CCN's website, so a native build would only wrap the same page;
 
 1.2.2. each store adds a review, a developer account, signing keys to keep, and another release to test and support for every change;
 
@@ -39,9 +39,9 @@ AI System Programming Laboratory
 
 2.1. Installing needs the app's https address (GitHub Pages), not a file opened from disk.
 
-2.2. Installed, it opens in its own window and starts offline. Reading text needs a connection, because the reading is done in the CCN Cloud; QR codes are read even offline.
+2.2. Installed, it opens in its own window and starts offline. Reading text needs a connection, because the reading is done through CCN's website; QR codes are read even offline.
 
-2.3. **Update**, at the foot of the page beside the build, reinstalls the newest version inside the app at any time, keeping the CCN Key and the installed icon; offline it changes nothing. When a newer version is online, the app also says so at the top and offers **Update now**. This is the rule for every CCN app (GitHub ccn-hoshino-and-colleagues, `common/app-delivery.md`, 7).
+2.3. **Update**, at the foot of the page beside the build, reinstalls the newest version inside the app at any time, keeping the installed icon; offline it changes nothing. When a newer version is online, the app also says so at the top and offers **Update now**. This is the rule for every CCN app (GitHub ccn-hoshino-and-colleagues, `common/app-delivery.md`, 7).
 
 ## 3. On a phone
 

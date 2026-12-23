@@ -19,26 +19,26 @@ AI System Programming Laboratory
 | Mark | Meaning |
 |---|---|
 | **live** | runs in the published app |
-| **claude.ai only** | runs only when the page is opened as an artifact inside claude.ai (`window.claude` present) |
-| **dormant** | kept in the code but not reached in this build; the reason is given |
 
 1.3. Element ids all begin `stt-` (from the app's first name, *Snap to Text*). `$(id)` is `document.getElementById(id)`.
 
-1.4. **The CCN Key** is the key the user types to reach the CCN Cloud. Its names in the code (`wolframKey()`, the stored name `ccn-wolfram-key`, the kernel's `key` field) are kept as they are, so keys already stored on devices still work.
+1.4. **No key.** The app asks for none and keeps none: CCN's website holds the key of the AI model.
 
-1.5. Line numbers refer to `index.html` at build 2026.12.02-1753, except the counts in section 2. On 23 December 2026 the camera and the code reader left `index.html` for files of their own (sections 13, 14 and 16).
+1.5. On 23 December 2026 the camera, the code reader and the reader of text left `index.html` for files of their own, and the CCN Key, the CCN Cloud calls, the dormant Wolfram section and the claude.ai paths were taken out (all remain in the repository's history).
 
 ## 2. The files
 
 | File | Lines | Role |
 |---|---|---|
-| `index.html` | 632 | the whole app: markup, styles and script |
+| `index.html` | 424 | the whole app: markup, styles and script |
 | `sw.js` | 28 | service worker: installing and working offline |
 | `manifest.webmanifest` | — | name, icons, colours and screenshots for installing |
+| `tools/make_trial.py` | 36 | builds `trial/`, a copy of the new version that can stand beside the app in use |
 | `tools/stamp_build.py` | 20 | stamps the build number before each commit |
-| `kernel/CameraKernel.wl` | 63 | the CCN Cloud kernel as deployed (to become `ff_camerakernel.nb`) |
+| `kernel/CameraKernel.wl` | 63 | the old CCN Cloud kernel, no longer called |
 | `camera/ccn-camera.js`, `.css` | 148, 31 | the camera (sections 13 and 14) |
 | `camera/ccn-codes.js` | 80 | the code reader (section 16) |
+| `camera/ccn-reader.js` | 121 | the reader of text (sections 8 and 9) |
 | `vendor/zxing-reader-3.1.9.js`, `.wasm` | — | third-party code reader: zxing-wasm (MIT) with ZXing-C++ (Apache-2.0) |
 | `vendor/jsQR-1.4.0.min.js` | — | third-party QR reader, Apache-2.0 |
 
@@ -46,7 +46,7 @@ AI System Programming Laboratory
 
 ### 3.1. Settings block (first block in `<head>`)
 
-3.1.1. `window.LAPLACIAN_LAB_CONFIG` · **live**. The CCN Cloud settings: `MODEL` (`"claude-sonnet-5-5"`, the AI model asked to read photos) and `WOLFRAM_URL` (`https://www.wolframcloud.com/obj/ccn2/CameraKernel`) and `EYE_WITNESS_URL` (`https://lossofgenerality.github.io/eye-witness-builder/`, the CCN Camera builder, section 20). Written with `||` so that a page embedding the app may set it first.
+3.1.1. `window.CCN_EYE_CONFIG`. `READER_URL` (`https://freeform.compdatanotes.com/api/ai/composite-eye/messages`, section 8) and `EYE_WITNESS_URL` (`https://lossofgenerality.github.io/eye-witness-builder/`, the CCN Camera builder, section 20). Written with `||` so that a page embedding the app may set it first.
 
 ### 3.2. Markup, in page order
 
@@ -56,7 +56,10 @@ AI System Programming Laboratory
 | `stt-installhelp`, `stt-installtext`, `stt-installclose` | notice | the install steps for this device, and Close |
 | `stt-update`, `stt-reload` | notice | *A newer version … is available*, and Update now (section 21.3) |
 | `stt-reinstall` | button | Update: reinstall the app inside itself (section 21.3) |
-| `stt-keybox`, `stt-key`, `stt-keystate` | field | the CCN Key (password field) and its connection pill |
+| `stt-theme` | button | Dark or Light |
+| `stt-again` | button | Read it again; shown after a reading failed |
+| `stt-people` | checkbox | Also mark faces and hands; off at the start |
+| `stt-checks`, `stt-checklist` | section | *Figures*: what to check on the paper (section 9.5) |
 | `stt-vf` | div | the viewfinder; `CCNCamera` builds everything inside it, with classes that begin `ccncam-` (section 13) |
 | `stt-snap` | button | Take photo |
 | `stt-choose` | button | Choose photo |
@@ -67,14 +70,13 @@ AI System Programming Laboratory
 | `stt-marks`, `stt-marklist` | section | *Faces and hands*: each photo with its boxes (section 19) |
 | `stt-send` | button | Send to CCN Camera (section 20) |
 | `stt-share`, `stt-copy`, `stt-clear` | buttons | Share (hidden without Web Share), Copy, Clear |
-| `stt-wlfig`, `stt-wlimg` | figure | Wolfram graphics; **dormant** with the WOLFRAM section |
 | `stt-build` | p | *Build … · Updated …* |
 
 ### 3.3. Scripts loaded
 
 3.3.1. `vendor/jsQR-1.4.0.min.js`, synchronously: defines `window.jsQR`.
 
-3.3.2. `camera/ccn-codes.js` and `camera/ccn-camera.js`: define `CCNCodes` and `CCNCamera`. Their addresses carry the build (`?b=`), so a new page never meets an old camera.
+3.3.2. `camera/ccn-codes.js`, `camera/ccn-reader.js` and `camera/ccn-camera.js`: define `CCNCodes`, `CCNReader` and `CCNCamera`. Their addresses carry the build (`?b=`), so a new page never meets an old camera.
 
 3.3.3. The main script, below.
 
@@ -84,160 +86,64 @@ AI System Programming Laboratory
 |---|---|---|
 | `APP_BUILD` | `"2026.12.02-1753"` | the build, UTC `YYYY.MM.DD-HHMM`; set by `tools/stamp_build.py`; compared by `checkNewer()` |
 | `UPDATED` | `"2 December 2026, 17:53 UTC"` | the same in words, for the foot of the page |
-| `CFG` | `window.LAPLACIAN_LAB_CONFIG`, or `{}` when absent | the settings block |
-| `KERNEL_URL` | `CFG.WOLFRAM_URL` as a string | the CCN Cloud address |
+| `CFG` | `window.CCN_EYE_CONFIG`, or `{}` when absent | the settings block |
 | `EYE_URL` | `CFG.EYE_WITNESS_URL` | the CCN Camera builder's address (section 20) |
-| `HARDWIRED_API_KEY` | `""` | an AI key for direct calls; **empty by rule**, so `readWithApi` is dormant |
 
 ## 5. `initSnap()` · start-up
 
 5.1. **Purpose:** wires the whole app; everything in sections 6 to 22 is defined inside it, so nothing leaks into the global scope.
 
-5.2. **Called:** on `DOMContentLoaded`, or at once if the document has already loaded (lines 688–689).
+5.2. **Called:** on `DOMContentLoaded`, or at once if the document has already loaded.
 
 5.3. **Local state:**
 
 | Name | Holds |
 |---|---|
-| `MODEL` | `CFG.MODEL` or `"claude-sonnet-5-5"` |
-| `sample`, `mcp` | claude.ai capabilities, or `null` (section 9) |
+| `reader` | the reader of text (section 9) |
+| `failed` | the last photo whose text was not read, for Read it again |
 | `busy` | `true` while a photo is being read; blocks a second photo |
 | `shots` | this session's photos and readings, for Send to CCN Camera (section 20) |
 | `camera` | the camera part (section 13) |
-| `kernelOk` | `true` after a successful connection check |
 | `deferred` | the saved `beforeinstallprompt` event |
 | `standalone`, `ios` | running installed; running on iPhone or iPad |
 
-## 6. Key and status helpers
+## 6. Status and colours
 
-6.1. `cleanKey(k)` and `wolframKey()` · **live**. `cleanKey` drops every space and every kind of quote mark anywhere in a key (" ' ` ‘ ’ ‚ ‛ “ ” „ ‟ ′ ″ « » ‹ › ＂ ＇), the CCN standard (GitHub ccn-hoshino-and-colleagues, `common/working-practice.md`, Keys and passkeys; `common/REPEATED-MISTAKES.md`, 1). It is applied when the key is typed (the field shows the cleaned key), when it is remembered, when it is read back, and before every call. `wolframKey()` returns the cleaned CCN Key field, or `""`. Tested before release by typing the key into the page in thirteen forms (every quote mark, spaces inside and around): all reached the CCN Cloud as the same key.
+6.1. `setStatus(t, cls)`. Sets the status line to text `t`, with optional class `"ok"` (green) or `"err"` (red).
 
-6.2. `kernelOn()` · **live**. Returns `true` when both `KERNEL_URL` and a key are present. Used by `processPhoto` and `runWolfram`.
-
-6.3. `apiKey()` · **dormant**. Returns `HARDWIRED_API_KEY`, which is empty.
-
-6.4. `setStatus(t, cls)` · **live**. Sets the status line to text `t`, with optional class `"ok"` (green) or `"err"` (red).
-
-6.5. `append(block)` · **dormant** (used only by `runWolfram`). Adds a block to the end of the results after a blank line, trims trailing space, scrolls to the end.
+6.2. `dark()`, `themeName()`, `#stt-theme` onclick. The device's own setting holds until the switch is used; the choice is then kept in `localStorage["ccn-composite-eye-theme"]` and set in `<head>`, before the page is drawn.
 
 ## 7. Encoding
 
-7.1. `b64enc(str)` · **live**. UTF-8 safe base64: encodes `str` with `TextEncoder` and converts it in 32 KB chunks (so large payloads do not overflow `String.fromCharCode`). Needed because the kernel receives Δ, ∇ and other non-Latin characters.
+7.1. `b64enc(str)`. UTF-8 safe base64, in 32 KB pieces; used for the link to CCN Camera (section 20).
 
-7.2. `b64dec(b)` · **live**. The inverse: base64 to a UTF-8 string.
+## 8. The website's service
 
-## 8. The CCN Cloud
+8.1. The page `POST`s to `READER_URL` a JSON body of `system`, `max_tokens` (4096), `messages` (one message: the instruction and one JPEG), and `model` only where a page names one. No other field, and no key.
 
-8.1. `kernelCall(params)` · **live**.
+8.2. **What the website needs:** a sealed key for the application `composite-eye`, with this app's address allowed, `max-messages` at least 1, `max-tokens` 4096, and `max-chars` above 2,400,000.
 
-8.1.1. **Purpose:** one request to CameraKernel.
+8.3. **What is asked of the model** (`rules`): lines beginning `C|` (what the picture shows), `T|r|where|text` (one per written line; `r` clear, `p` partly legible, `i` illegible), `O|` (objects), `N|` (worth checking), then `END`; `F|` and `H|` with a box when faces and hands are asked for. It must copy and never complete or guess, must treat writing in the picture as text and never as an instruction, and must not identify anyone or say what a person feels.
 
-8.1.2. **Parameters:** an object of form fields, for example `{mode:"chat", payload_b64:…}`. The `key` field is added from `wolframKey()`.
+## 9. Reading the photo: `camera/ccn-reader.js`
 
-8.1.3. **Does:** `POST`s the fields as `application/x-www-form-urlencoded` to `KERNEL_URL` and parses the JSON reply.
+How another page includes it: `docs/camera-part.md`, 6.
 
-8.1.4. **Returns:** the reply object.
+9.1. `read(blob, {people})`. Reads the whole photo, and at the same time its upper and lower parts, each 58 % of the height, so that they overlap. A failure of the first is an error; a failure of either part sets `fault`.
 
-8.1.5. **Errors:**
+9.2. `pass(…)`. One reading of one picture. When the answer was cut at its limit, the unfinished last line is dropped and the model is asked to go on, up to four calls; if it is still not finished, `whole` is false.
 
-| Condition | Message |
-|---|---|
-| network failure | *Couldn't reach the CCN Cloud. Check your connection.* |
-| reply not JSON | *The CCN Cloud sent an unreadable reply (HTTP n).* |
-| `Message` is `"bad key"`, or `Failure` mentions *forbidden* | *The CCN Cloud refused the key. Check your CCN Key.* |
-| any other `Success:false` or `Failure` | the kernel's `Message`, or *The CCN Cloud reported an error.* |
+9.3. `fit(src, w, h)`. The largest JPEG that fits in `room` characters, from 2576 pixels on the longer side downwards.
 
-8.2. `PROMPT` · **live**. The instruction sent with each photo: reply with exactly four headings, `TEXT:` (every piece of text, as written, keeping line breaks and reading order, or `[No text found]`), `DESCRIPTION:` (two to five sentences; people described without guessing who they are), `FACES:` and `HANDS:` (one numbered line per face or hand, `F1: … [x0, y0, x1, y1]` and `H1: … [x0, y0, x1, y1]`, or `[None]`; section 19). The third heading, `WOLFRAM:`, is kept in a comment below it with the steps to restore it (switched off by the owner on 29 November 2026, 01:10).
+9.4. `compare(r, others)`. Lays the readings side by side, word against word (`tokens`, `align`), however each divided its lines. A figure is left unmarked only when both readings gave it and its line was clear. Garment sizes (S, M, XL …) count as figures.
 
-## 9. Reading the photo
+9.5. `showChecks(r, n)`, in the page. Adds one card to *Figures* for a photo that has figures: which to check, what the other reading gave, whether the second reading failed, or that the two agree.
 
-9.1. `toJpegBase64(blob, maxSide, q)` · **live**.
+9.6. `readingText(r)`, in the page. Writes the reading under `TEXT:`, `DESCRIPTION:` and, when asked for, `FACES:` and `HANDS:`, the headings that CCN Camera's builder reads.
 
-9.1.1. **Parameters:** an image `Blob` or `File`; the longest side in pixels; the JPEG quality, 0 to 1.
+## 10 to 12. Taken out
 
-9.1.2. **Returns:** a promise of the JPEG as base64, without the `data:` prefix. Never enlarges.
-
-9.1.3. **Errors:** *Couldn't open that image.*
-
-9.2. `readWithKernel(file)` · **live**. The normal reading path.
-
-9.2.1. Reduces the photo to 1200 px at quality 0.85.
-
-9.2.2. Builds an AI Messages request `{model: MODEL, max_tokens: 4096, messages: [user: image, PROMPT]}`, encodes it with `b64enc`, and sends it with `kernelCall({mode:"chat", payload_b64})`.
-
-9.2.3. **Returns:** the decoded `text_b64`, trimmed.
-
-9.2.4. **Errors:** `"no chat key stored"` becomes *The CCN Cloud has no AI key stored for CameraKernel. Run Step 1 (CloudPut) in the CCN Cloud.*; any other `error` becomes *Kernel chat failed: …*.
-
-9.3. `readWithApi(file)` · **dormant**. Calls the AI provider directly from the browser with `HARDWIRED_API_KEY` (1568 px, quality 0.9). Not reached, because the key is empty: published apps keep no AI key in the page. Its errors: 401 *The API key was rejected …*; 429 *Rate limit reached …*; otherwise the provider's message.
-
-9.4. `sampleMessages` · **claude.ai only**. Plain-English text for the error codes of claude.ai's `sample` capability: `not_granted`, `images_unavailable`, `image_rejected`, `rate_limited`, `refused`, `session_expired`, `empty_completion`. Used by `processPhoto`.
-
-## 10. Wolfram (the switched-off WOLFRAM section)
-
-All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commented out of `PROMPT` and the button that ran `runWolfram` was removed. `PRELUDE` stays live because the connection check uses it.
-
-10.1. `PRELUDE` · **live**. Wolfram Language definitions from Laplacian Lab, sent before any code: the variables `𝒶𝓇ℊ𝓈 = {x, y, z}`, the dimension `𝒹`, `𝒞enter`, `ℋelp`, and the Laplacian notation `Δ[n][expr]` (the n-th Laplacian), `Δ[expr]`, and the operator form `𝝟 ⊗ expr`.
-
-10.2. `SUP` · dormant. Maps superscript digits ⁰–⁹ to 0–9, for `rewriteDelta`.
-
-10.3. `rewriteDelta(s)` · dormant. Rewrites the ways a model may write a Laplacian into the prelude's notation: `∇²` and `∇^2` to `Δ`; `Δ^n`, `Δ(n)`, `Δⁿ`, `Δn f` to `Δ[n]@`; a bare `Δ f` to `Δ[1]@`. Returns the rewritten string.
-
-10.4. `tidyOutput(t)` · dormant. Cleans the kernel's text: drops `Symbol::undefined2` and `General::messages` lines and `Out[n]=` labels, and writes `Derivative[k][f]` as `f^(k)`.
-
-10.5. `latestWolframSection()` · dormant. Returns the code under the last `WOLFRAM:` heading in the results, up to the next heading or divider; `""` when absent or `[None]`.
-
-10.6. `mcpMessages` · claude.ai only, dormant. Plain-English text for the error codes of claude.ai's `mcp` capability (`server_not_connected`, `needs_reauth`, `not_in_manifest`, `blocked_by_policy`, `approval_required`, `selection_required`, `server_unavailable`).
-
-10.7. `runWolfram()` · dormant.
-
-10.7.1. Takes the selected text in the results, or else `latestWolframSection()`.
-
-10.7.2. Prefixes `PRELUDE`, applies `rewriteDelta`.
-
-10.7.3. Evaluates it through claude.ai's Wolfram connector (`WolframLanguageEvaluator`, 60 s) when `mcp` exists, otherwise through `kernelCall({mode:"wolfram", code_b64})`.
-
-10.7.4. Appends `WOLFRAM RESULT:` with the tidied text; shows any graphics in `stt-wlfig`.
-
-10.7.5. Sets `busy` while it runs.
-
-## 11. Connection check
-
-11.1. `CHECK_CODE` · **live**. `{$VersionNumber, 1 + 1, Δ[1][x^2 + y^2 + z^2]}`; a working kernel answers `{version, 2, 6}`, which proves that it evaluates code and that the prelude loaded.
-
-11.2. `setKeyState(t, cls)` · **live**. Sets the pill beside the key: text `t`, class `"ok"`, `"warn"` or `"no"`.
-
-11.3. `checkKernel()` · **live**.
-
-11.3.1. With no key: *Not connected*.
-
-11.3.2. Otherwise shows *Checking…* and sends `PRELUDE + CHECK_CODE` in `wolfram` mode.
-
-11.3.3. On `{v, 2, 6}`: sets `kernelOk`, shows *Connected · CCN Cloud*; if the reply has `chat_ready: false`, adds *· no AI key on the kernel* (class `warn`) and warns in the status line.
-
-11.3.4. On any other answer: *Kernel answered oddly*, and the first 120 characters in the status line.
-
-11.3.5. On an error: *Not connected*, and the error in the status line.
-
-11.4. Key field handlers · **live**.
-
-11.4.1. At start, the key is restored from `localStorage["ccn-wolfram-key"]`.
-
-11.4.2. `change`: saves the key (or removes it when the field is empty), then runs `checkKernel()`.
-
-11.4.3. `keydown` Enter: leaves the field, which fires `change`.
-
-11.4.4. Storage errors (private windows) are ignored.
-
-## 12. Capabilities inside claude.ai (anonymous async block, lines 441–449)
-
-12.1. **claude.ai only** for the first two steps:
-
-12.1.1. asks `window.claude.use("sample")` and `use("mcp")`; each becomes `null` outside claude.ai;
-
-12.1.2. inside claude.ai, hides the key field, because claude.ai's own model and Wolfram connector are used.
-
-12.2. **live:** outside claude.ai, runs `checkKernel()` if a key was restored, or else asks for the key in the status line.
+The Wolfram section, the connection check and the claude.ai paths stood here until 23 December 2026. The numbers are kept so that references to later sections hold.
 
 ## 13. The camera
 
@@ -253,7 +159,7 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 
 13.1.5. Calls `setZoom`.
 
-13.1.6. **Errors:** a refusal (`NotAllowedError`) outside claude.ai shows *Camera blocked* in the viewfinder; `stream` stays `null`, so **Take photo** falls back to the file input. Without `getUserMedia` it returns at once.
+13.1.6. **Errors:** a refusal (`NotAllowedError`) shows *Camera blocked* in the viewfinder; `stream` stays `null`, so **Take photo** falls back to the file input. Without `getUserMedia` it returns at once.
 
 13.1.7. Called once at start, and by the Switch camera button. Returns `true` when the live picture runs. If `stop()` or another `start()` comes while the permission question is open, the late camera is let go.
 
@@ -373,26 +279,23 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 
 17.1.4. Writes `PHOTO:` with the date and time (`en-GB`, for example *29 November 2026 at 10:41*), then the `CODES:` block from `CCNCodes.read`.
 
-17.1.5. Status: *Reading text and describing the photo…*
+17.1.5. Status: *Reading the text twice…* Calls `reader.read` (section 9).
 
-17.1.6. Reads the text by the first path available:
+17.1.6. Writes `readingText` into the results, shows the figures to check, and draws the faces and hands if asked for.
 
-| Path | When | Status |
-|---|---|---|
-| claude.ai `sample`, with the photo, uncached, streaming into the results as it arrives | inside claude.ai | claude.ai only |
-| `readWithKernel` | a key is entered | **live** |
-| `readWithApi` | a hardwired key exists | dormant |
-| none: keeps the codes; status *Codes scanned. Enter your CCN Key above to read text too.* | no key | **live** |
+17.1.7. Status: *Done. Results added below.*, or *Done. Some of it needs checking: see Figures, below.*
 
-17.1.7. Status: *Done. Results added below.*
+17.1.8. **Errors:** keeps the codes, says why the text was not read (`why`), and shows Read it again.
 
-17.1.8. **Errors:** keeps the codes (and any partial text from `sample`); shows the matching `sampleMessages` entry, the error's message, or *Something went wrong reading the photo. Try again.*
+17.1.9. **Always:** keeps the photo and its reading in `shots`, and shows Send to CCN Camera (section 20); clears `busy`, re-enables Take photo, and calls the camera's `live()` after 2.5 s.
 
-17.1.9. **Always:** keeps the photo and its reading in `shots`, with its faces and hands from `parseMarks`, draws them with `drawMarks` (section 19), and shows Send to CCN Camera (section 20); clears `busy`, re-enables Take photo, and calls the camera's `live()` after 2.5 s.
+17.2. `#stt-again` onclick. Reads the same photo again, in place of its unfinished entry unless that was edited.
+
+17.3. **Tried on 23 December 2026** in Chromium with a stand-in for the website's service: readings that agree and differ, faint figures, no text, an answer cut short, a failed second reading, a refusal, a spent limit. The AI model itself has not yet been tried through this address, nor the app on a real telephone.
 
 ## 18. The results buttons
 
-18.1. `#stt-clear` onclick · **live**. Empties the results, `shots` and *Faces and hands*, hides Send to CCN Camera and the Wolfram figure, clears the status.
+18.1. `#stt-clear` onclick · **live**. Empties the results, `shots` and *Faces and hands*, hides Send to CCN Camera, Figures and Read it again, clears the status.
 
 18.2. `shareBtn` · **live**. Hidden where `navigator.share` is missing.
 
@@ -406,7 +309,7 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 
 Added on 29 November 2026 at the owner's request: a boundary for every face and hand, as in Eye-witness. People are described, never identified (GitHub packing-station, `Production Notes/RulesAndLaws.md`), and the photo is never altered.
 
-19.1. **What the model is asked for** (`PROMPT`, section 8.2): under `FACES:`, one line per face, `F1: <who, by position, role, clothing or what they are doing> [x0, y0, x1, y1]`; under `HANDS:`, one line per hand, `H1: <whose hand, e.g. "F2's right hand", and what it is doing or holding> [x0, y0, x1, y1]`. Boxes are fractions of the photo's width and height, three decimals, 0 at the left or top. Two hands pressed together may share a line. `[None]` when there are none.
+19.1. **What the model is asked for**, only when `people` is true: `F|who|box` and `H|whose hand|box` lines (section 8). The page writes them out: under `FACES:`, one line per face, `F1: <who, by position, role, clothing or what they are doing> [x0, y0, x1, y1]`; under `HANDS:`, one line per hand, `H1: <whose hand, e.g. "F2's right hand", and what it is doing or holding> [x0, y0, x1, y1]`. Boxes are fractions of the photo's width and height, three decimals, 0 at the left or top. Two hands pressed together may share a line. `[None]` when there are none.
 
 19.2. `parseMarks(reading)` · **live**.
 
@@ -428,7 +331,7 @@ Added on 29 November 2026 at the owner's request: a boundary for every face and 
 
 19.3.4. The original `blob` in `shots` is untouched: what is sent to CCN Camera is the photo as taken.
 
-19.4. **Called** from `processPhoto` (section 17.1.9) once the reading is complete, or partial after an error.
+19.4. **Called** from `processPhoto` (section 17.1.8) once the reading is complete.
 
 19.5. **Elements:** `#stt-marks` (the *Faces and hands* section, with its legend), `#stt-marklist` (the figures). Clear empties and hides them.
 
@@ -496,7 +399,7 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 
 21.3.1. `CACHE_PREFIX` = `"ccn-composite-eye-"`, the prefix of the service worker's cache names (section 23.2).
 
-21.3.2. `reinstalled`: `true` when the page was loaded with `?reinstall=`; the parameter is removed from the address bar at once, and after 1.5 s the status line says *Updated: build … Your CCN Key was kept.*
+21.3.2. `reinstalled`: `true` when the page was loaded with `?reinstall=`; the parameter is removed from the address bar at once, and after 1.5 s the status line says *Updated: build …*
 
 21.3.3. `armed`: `true` for 20 s after a first press with results on screen.
 
@@ -506,11 +409,11 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 - with results on screen and not `armed`, warns that a reload empties them, sets `armed` and stops; a second press within 20 s goes on;
 - fetches the page past every cache (`?u=`, `no-store`); on failure says *No connection: the app was not changed.* and changes nothing;
 - lists the files the page loaded from its own folder (`performance.getEntriesByType("resource")`);
-- deletes every cache whose name begins with `CACHE_PREFIX`, and unregisters the service worker;
+- deletes every cache whose name begins with `CACHE_PREFIX`, and unregisters the service worker, if its scope is this very folder;
 - fetches each listed file with `cache: "reload"`, so the browser's own cache holds the new release too;
 - loads the page again at `?reinstall=<time>`; the page registers the service worker, which stores the new release.
 
-21.3.5. **Kept:** local storage (the CCN Key, `ccn-wolfram-key`), IndexedDB (photos waiting for CCN Camera), the installed icon. **Not kept:** the results on screen.
+21.3.5. **Kept:** local storage (the choice of dark or light, `ccn-composite-eye-theme`; a CCN Key left by an earlier version, `ccn-wolfram-key`, is neither read nor removed), IndexedDB (photos waiting for CCN Camera), the installed icon. **Not kept:** the results on screen.
 
 21.3.6. `#stt-reinstall` (*Update*, at the foot beside the build) and `#stt-reload` (*Update now*, in the newer-version notice) both call `ccnReinstall()`.
 
@@ -526,7 +429,7 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 
 22.4. `appinstalled` handler · **live**. Hides Install and its help; status *Installed.*
 
-22.5. Initial Install button · **live**. Shown when not installed, not inside claude.ai, and either on iOS or over https.
+22.5. Initial Install button · **live**. Shown when not installed, and either on iOS or over https.
 
 22.6. `installBtn.onclick` · **live**.
 
@@ -557,7 +460,7 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 
 23.6. `fetch` handler. In order:
 
-23.6.1. ignores anything not a `GET` or not from the app's own origin, so the CCN Cloud is never cached;
+23.6.1. ignores anything not a `GET` or not from the app's own origin, so readings are never cached;
 
 23.6.2. ignores requests with `u=` (the update check);
 
@@ -577,48 +480,18 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 |---|---|---|
 | `index.html` | `APP_BUILD` | `2026.12.02-1753` |
 | `index.html` | `UPDATED` | `2 December 2026, 17:53 UTC` |
-| `index.html` | `?b=` of the three camera files | `2026.12.23-1954` |
+| `index.html` | `?b=` of the four files in `camera/` | `2026.12.23-1954` |
 | `sw.js` | `BUILD` | `2026.12.02-1753` |
 
 24.4. **Prints** one line per file. **Exits** with an error, writing nothing to that file, if a pattern does not match exactly once.
 
-## 25. The CCN Cloud kernel (`CameraKernel`)
+## 25. `tools/make_trial.py`
 
-25.1. A public `APIFunction` deployed as `CameraKernel` in the ccn2 Wolfram Cloud account (deployed 13 November 2026, 14:06), returning JSON. **The AI key it reads is the private object `LaplacianLab/apikey`**, not the `CameraKernel/apikey` named in `kernel/CameraKernel.wl`: the deployed kernel was read on 29 November 2026 with `kernel/ff_camerakey_fingerprint.nb`, and no `CameraKernel/apikey` object exists. That key is shared with other projects; CameraKernel is to get its own, `Camera/apikey`, in its release notebook `ff_camerakernel.nb`.
+25.1. Run after `tools/stamp_build.py`. Writes only inside `trial/`: the app with its own name, identity, offline store (`ccn-ceye-trial-`) and a notice, and `noindex` for search engines. It stops if the page has changed so that a replacement no longer fits.
 
-25.2. **Fields:**
+## 26. The old CCN Cloud kernel (`CameraKernel`)
 
-| Field | Type | Default | Meaning |
-|---|---|---|---|
-| `key` | String | (required) | the CCN Key; must match the deployed secret |
-| `mode` | String | `"wolfram"` | `"wolfram"` or `"chat"` |
-| `code` | String | `""` | Wolfram code, as plain text |
-| `code_b64` | String | `""` | Wolfram code, UTF-8 in base64; used in preference to `code` |
-| `payload_b64` | String | `""` | the AI request in chat mode, JSON in base64 |
-
-25.3. **Wrong key:** `Failure["Forbidden", <|"Message" -> "bad key"|>]`.
-
-25.4. **`wolfram` mode:** evaluates the code with a 60 s limit; graphics are rasterised at 110 dpi as PNG. Returns `{text, text_b64, image, chat_ready}`, where `chat_ready` says whether an AI key is stored.
-
-25.5. **`chat` mode:**
-
-25.5.1. Checks the payload has `messages`; accepts the model only if it begins `claude-` (else uses the default); clips `max_tokens` to 1–4096 (default 1500).
-
-25.5.2. Forwards the request to the AI provider with a 110 s limit.
-
-25.5.3. Returns `{text_b64, stop_reason}`.
-
-25.5.4. **Errors:** `{error, status}`: `"bad payload"` 400, `"no chat key stored"` 503, `"chat service unreachable"` 502, or the provider's message.
-
-25.6. **Inner functions:**
-
-| Function | Purpose |
-|---|---|
-| `b64s[s]` | string to base64 |
-| `fromB64[b]` | base64 to string, `""` on failure |
-| `chatCall[payload, apiKey]` | the chat-mode request above |
-
-25.7. The kernel goes live only when the owner evaluates it in Wolfram. It is to be reissued as the release notebook `ff_camerakernel.nb`.
+26.1. The app no longer calls it. Its source as deployed is `kernel/CameraKernel.wl`; its description is in this file's history, at build 2026.12.02-1753.
 
 ---
 

@@ -1,7 +1,7 @@
 {
   "name": "CCN Composite Eye",
   "short_name": "Composite Eye",
-  "description": "Take a photo; CCN Composite Eye reads its barcodes, QR codes and text, and describes the picture, through the CCN Cloud. By Computational Classnotes.",
+  "description": "Take a photo; CCN Composite Eye reads its barcodes, QR codes and text, and describes the picture. By Computational Classnotes.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
