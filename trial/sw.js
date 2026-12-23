@@ -2,11 +2,11 @@
 // © Computational Classnotes · CC BY-NC-SA 4.0
 // Only the app's own files are cached, the camera and the code reader among them. Photos and readings
 // are never kept here: they go to and come from CCN's website.
-const BUILD = "2026.12.23-2042";
+const BUILD = "2026.12.23-2152";
 const CACHE = "ccn-ceye-trial-" + BUILD;
 const SHELL = [
   "./", "index.html", "manifest.webmanifest",
-  ...["camera/ccn-camera.js", "camera/ccn-camera.css", "camera/ccn-codes.js", "camera/ccn-reader.js"].map((f) => f + "?b=" + BUILD),   // with the build, so a new page never meets an old camera
+  ...["camera/ccn-camera.js", "camera/ccn-camera.css", "camera/ccn-codes.js", "camera/ccn-reader.js", "camera/ccn-pass-key.js"].map((f) => f + "?b=" + BUILD),   // with the build, so a new page never meets an old camera
   "vendor/zxing-reader-3.1.9.js", "vendor/zxing-reader-3.1.9.wasm", "vendor/jsQR-1.4.0.min.js",
   "fonts/ibm-plex-sans-latin-400-normal.woff2", "fonts/ibm-plex-sans-latin-500-normal.woff2",
   "fonts/ibm-plex-sans-latin-600-normal.woff2", "fonts/bricolage-grotesque-latin-700-normal.woff2",
