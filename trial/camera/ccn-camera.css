@@ -1,0 +1,31 @@
+/* CCN Composite Eye · the camera's styles · © Computational Classnotes · CC BY-NC-SA 4.0
+   A page may set --ccncam-accent, --ccncam-accent-fg, --ccncam-frame, --ccncam-display and --ccncam-mono; without them the CCN colours hold. */
+.ccncam{position:relative;background:var(--ccncam-frame,#17202B);border-radius:14px;aspect-ratio:4/3;max-width:100%;max-height:70vh;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;touch-action:none}
+.ccncam [hidden]{display:none!important}
+.ccncam-shot,.ccncam-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ccncam-video{transform-origin:center center}
+.ccncam::before,.ccncam::after,.ccncam-corners::before,.ccncam-corners::after{content:"";position:absolute;z-index:1;pointer-events:none;width:28px;height:28px;border:2px solid rgba(255,255,255,.55)}
+.ccncam::before{top:14px;left:14px;border-right:0;border-bottom:0}
+.ccncam::after{top:14px;right:14px;border-left:0;border-bottom:0}
+.ccncam-corners::before{bottom:14px;left:14px;border-right:0;border-top:0}
+.ccncam-corners::after{bottom:14px;right:14px;border-left:0;border-top:0}
+.ccncam-ph{color:rgba(255,255,255,.7);text-align:center;padding:24px;font-size:.95rem}
+.ccncam-ph b{display:block;font-family:var(--ccncam-display,system-ui,sans-serif);font-weight:500;font-size:1.1rem;color:#fff;margin-bottom:4px}
+.ccncam-zoombar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:8px;box-sizing:content-box;
+  background:rgba(10,14,18,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:999px;padding:6px 10px;width:min(320px,calc(100% - 44px))}
+.ccncam-zoom{flex:1;min-width:0;accent-color:#fff}
+.ccncam-zbtn{appearance:none;border:0;padding:0;background:rgba(255,255,255,.16);color:#fff;width:30px;height:30px;border-radius:50%;font:600 1.1rem/1 var(--ccncam-display,system-ui,sans-serif);cursor:pointer;flex:none}
+.ccncam-zbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ccncam-zval{color:#fff;font:500 .8rem var(--ccncam-mono,ui-monospace,Menlo,Consolas,monospace);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.ccncam-tools{position:absolute;top:12px;right:12px;z-index:2;display:flex;flex-direction:column;gap:8px}
+.ccncam-tool{appearance:none;border:0;padding:0;width:40px;height:40px;border-radius:50%;background:rgba(10,14,18,.62);color:#fff;cursor:pointer;
+  display:grid;place-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ccncam-tool svg{width:20px;height:20px}
+.ccncam-tool[aria-pressed="true"]{background:var(--ccncam-accent,#FA8F2B);color:var(--ccncam-accent-fg,#17202B)}
+.ccncam-tool:focus-visible{outline:3px solid var(--ccncam-accent,#FA8F2B);outline-offset:2px}
+.ccncam-focus{position:absolute;z-index:2;width:64px;height:64px;margin:-32px 0 0 -32px;box-sizing:content-box;border:2px solid #fff;border-radius:50%;pointer-events:none;opacity:0}
+.ccncam-focus.on{animation:ccncam-fade .9s linear}
+@media (prefers-reduced-motion:no-preference){.ccncam-video{transition:transform .08s linear}.ccncam-focus.on{animation:ccncam-focus .7s ease-out}}
+@keyframes ccncam-fade{0%,70%{opacity:1}100%{opacity:0}}
+@keyframes ccncam-focus{0%{transform:scale(1.4);opacity:1}70%{transform:scale(1);opacity:1}100%{opacity:0}}
