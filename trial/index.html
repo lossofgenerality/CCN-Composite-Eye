@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+/* The page's settings. No key is kept or asked for: the website holds it (scripts/ff_keys.py, application composite-eye). */
+window.CCN_EYE_CONFIG = window.CCN_EYE_CONFIG || {
+  READER_URL: "https://freeform.compdatanotes.com/api/ai/composite-eye/messages",
+  EYE_WITNESS_URL: "https://lossofgenerality.github.io/eye-witness-builder/"
+};
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trial · CCN Composite Eye</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="CCN Composite Eye: take a photo; it reads the codes and the text, and describes the picture.">
+<meta name="theme-color" content="#17202B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-small.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Eye trial">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.23-2007">
+<script>try{ const t=localStorage.getItem("ccn-composite-eye-theme"); if(t==="dark" || t==="light") document.documentElement.dataset.theme=t; }catch(e){}</script>
+<style>
+/* Layout: one centred column — viewfinder on top, shutter bar, transcript box below */
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-weight:700;font-display:swap;src:url(fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2")}
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --fg:#17202a; --muted:#5d6977; --line:#d3d9e0;
+  --accent:#FA8F2B; --accent-ink:#A35206; --accent-fg:#17202B; --frame:#17202B; --ok:#2f7d4f; --err:#b2342a;
+  --ccncam-frame:var(--frame); --ccncam-accent:var(--accent); --ccncam-accent-fg:var(--accent-fg); --ccncam-display:var(--display); --ccncam-mono:var(--mono);
+  --display:"Bricolage Grotesque",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12171d; --surface:#1a2129; --fg:#e7ebef; --muted:#97a3b0; --line:#2c3642;
+  --accent:#FA8F2B; --accent-ink:#FFB26B; --accent-fg:#17202B; --frame:#05080b; --ok:#5cbf86; --err:#ef7c6e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171d; --surface:#1a2129; --fg:#e7ebef; --muted:#97a3b0; --line:#2c3642;
+  --accent:#FA8F2B; --accent-ink:#FFB26B; --accent-fg:#17202B; --frame:#05080b; --ok:#5cbf86; --err:#ef7c6e; color-scheme:dark}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--display);font-weight:700;font-size:1.5rem;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:2px 0 0}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.shutter{appearance:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:10px;
+  background:var(--accent);color:var(--accent-fg);font:700 1rem var(--display);padding:12px 22px;border-radius:999px}
+.shutter .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--accent-fg);box-shadow:inset 0 0 0 3px var(--accent)}
+.shutter:disabled{opacity:.55;cursor:progress}
+.shutter:focus-visible,.ghost:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ghost{appearance:none;background:transparent;border:1px solid var(--line);color:var(--fg);font:500 .9rem var(--body);padding:9px 14px;border-radius:8px;cursor:pointer}
+.status{color:var(--muted);font-size:.9rem;min-width:0}
+.status.ok{color:var(--ok)} .status.err{color:var(--err)}
+label{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:500}
+textarea{width:100%;box-sizing:border-box;height:220px;resize:vertical;overflow-y:scroll;
+  background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+  font:400 .9rem/1.6 var(--mono)}
+.field{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+input[type=file]{display:none}
+@media (prefers-reduced-motion:no-preference){.shutter{transition:transform .1s}.shutter:active{transform:scale(.97)}}
+[hidden]{display:none!important}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.marklist{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.shotmark{margin:0;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.shotmark canvas{display:block;width:100%;height:auto}
+.shotmark figcaption{font-size:.85rem;color:var(--muted);padding:8px 12px}
+.people{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:400;cursor:pointer}
+.people input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.checkcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;font-size:.9rem;overflow-wrap:anywhere}
+.checkcard.sure{border-left-color:var(--ok)}
+.checkcard p{margin:0}.checkcard p+p,.checkcard ul{margin:8px 0 0}
+.checkcard ul{padding-left:20px}.checkcard li+li{margin-top:8px}
+.checkcard mark{background:var(--accent);color:var(--accent-fg);border-radius:4px;padding:0 4px;font-weight:600}
+.checkcard .why{display:block;color:var(--muted);font-size:.85rem}
+.legend{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:14px;height:10px;border-radius:3px;border:2.5px solid}
+.sw.face{border-color:#FA8F2B}.sw.hand{border-color:#19B3A6;margin-left:6px}
+.credit{margin-top:8px;padding-top:12px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}
+.credit a{color:inherit}
+.ghost:disabled{opacity:.5;cursor:progress}
+.hint{margin:0;font-size:.8rem;color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.top > div{min-width:0}
+.brand{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.brand > div{min-width:0}
+.mark{flex:none;width:56px;height:56px;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+@media (max-width:420px){.mark{width:48px;height:48px;border-radius:12px}}
+.headbtns{flex:none;display:flex;flex-direction:column;gap:8px}
+.notice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:.9rem}
+.notice p{margin:0;flex:1 1 220px;min-width:0}
+.credit p{margin:0}
+.build{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ghost.tiny{min-height:32px;padding:4px 14px;font-size:.8rem}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+    <img class="mark" src="icons/icon.svg" width="56" height="56" alt="">
+    <div>
+    <h1>CCN Composite Eye, trial</h1>
+    <p class="sub">Take a photo of a page, a sign, a label or a note. It reads the barcodes and QR codes, copies the text and describes what the picture shows.</p>
+    </div>
+    </div>
+    <div class="headbtns"><button class="ghost" id="stt-theme" type="button">Dark</button><button class="ghost install" id="stt-install" type="button" hidden>Install</button></div>
+  </header>
+
+  <div class="notice" id="stt-installhelp" hidden><p id="stt-installtext"></p><button class="ghost" id="stt-installclose" type="button">Close</button></div>
+  <div class="notice" id="stt-update" hidden><p>A newer version of CCN Composite Eye is available.</p><button class="ghost" id="stt-reload" type="button">Update now</button></div>
+
+  <div class="notice"><p><b>This is a trial of the new version.</b> The app in use is unchanged. Barcodes and QR codes are read; the reading of text is not switched on yet.</p></div>
+
+  <div id="stt-vf"></div>
+
+  <div class="bar">
+    <button class="shutter" id="stt-snap" type="button"><span class="dot"></span>Take photo</button>
+    <button class="ghost" id="stt-choose" type="button">Choose photo</button>
+    <span class="status" id="stt-status" role="status"></span>
+    <button class="ghost" id="stt-again" type="button" hidden>Read it again</button>
+  </div>
+  <label class="people"><input type="checkbox" id="stt-people">Also mark faces and hands</label>
+  <input type="file" id="stt-cam" accept="image/*" capture="environment">
+  <input type="file" id="stt-pick" accept="image/*">
+
+  <div class="field">
+    <div class="row">
+      <label for="stt-out">Results</label>
+      <span class="tools">
+        <button class="ghost" id="stt-send" type="button" hidden title="Open the photos and their readings in the CCN Camera builder">Send to CCN Camera</button>
+        <button class="ghost" id="stt-share" type="button" hidden>Share</button>
+        <button class="ghost" id="stt-copy" type="button">Copy</button>
+        <button class="ghost" id="stt-clear" type="button">Clear</button>
+      </span>
+    </div>
+    <textarea id="stt-out" placeholder="Codes, text and a description of each photo appear here, with the time it was taken. Each new photo is added to the end."></textarea>
+  </div>
+
+  <section class="field" id="stt-checks" hidden aria-label="Figures to check">
+    <label>Figures</label>
+    <div id="stt-checklist" class="marklist"></div>
+  </section>
+
+  <section class="field" id="stt-marks" hidden aria-label="Faces and hands">
+    <div class="row"><label>Faces and hands</label><span class="legend"><i class="sw face"></i>faces <i class="sw hand"></i>hands</span></div>
+    <div id="stt-marklist" class="marklist"></div>
+  </section>
+
+  <footer class="credit">
+    <p>Each photo is sent to CCN's website, which passes it to an outside AI company to be read. This app and the website keep no copy. Codes are read on this device.</p>
+    <p>By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)<br>AI System Programming Laboratory</p>
+    <p>© Computational Classnotes · CC BY-NC-SA 4.0</p>
+    <p class="build"><span id="stt-build"></span> <button class="ghost tiny" id="stt-reinstall" type="button" title="Reinstall the newest version of the app; the results on the screen are not kept">Update</button></p>
+  </footer>
+</div>
+
+<script src="vendor/jsQR-1.4.0.min.js"></script>
+<script src="camera/ccn-codes.js?b=2026.12.23-2007"></script>
+<script src="camera/ccn-reader.js?b=2026.12.23-2007"></script>
+<script src="camera/ccn-camera.js?b=2026.12.23-2007"></script>
+<script>
+/* CCN Composite Eye · © Computational Classnotes · CC BY-NC-SA 4.0
+   Photos are read by camera/ccn-reader.js through CCN's own website, which holds the AI key; no key is kept or typed here.
+   APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
+const APP_BUILD = "2026.12.23-2007";
+const UPDATED = "23 December 2026, 20:07 UTC";
+const CFG = window.CCN_EYE_CONFIG || {};
+const EYE_URL = String(CFG.EYE_WITNESS_URL || "https://lossofgenerality.github.io/eye-witness-builder/");
+
+function initSnap(){
+const $ = id => document.getElementById(id);
+const snap=$("stt-snap"), cam=$("stt-cam"), out=$("stt-out"), status=$("stt-status"), again=$("stt-again"), people=$("stt-people");
+let busy=false;
+const reader = CCNReader({url:String(CFG.READER_URL||"")});
+const shots=[];   // this session's photos: {when, whenText, blob, type, codes, reading, faces, hands}, for Send to CCN Camera
+const marksBox=$("stt-marks"), markList=$("stt-marklist"), checksBox=$("stt-checks"), checkList=$("stt-checklist");
+function setStatus(t, cls){ status.textContent=t; status.className="status"+(cls?" "+cls:""); }
+// ---------- UTF-8 safe base64, for the link to CCN Camera ----------
+function b64enc(str){ const bytes=new TextEncoder().encode(str); let bin=""; for(let i=0;i<bytes.length;i+=0x8000) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000)); return btoa(bin); }
+
+// ---------- Camera ----------
+// The viewfinder and its controls are a part of their own, camera/ccn-camera.js, which other CCN pages use as well.
+const camera = CCNCamera($("stt-vf"), {
+  busy: () => busy,
+  placeholder: "<b>No photo yet</b>Press Take photo to use your camera or choose a picture.",
+  blocked: "<b>Camera blocked</b>Allow camera access in your browser's address bar and reload, or press Take photo to choose a picture."
+});
+camera.start();
+
+snap.onclick = async () => {
+  if(busy) return;
+  const running = camera.running, photo = camera.take();
+  if(!running){ cam.click(); return; }        // no live picture: the device's own camera, opened at the press itself
+  busy=true; const b = await photo; busy=false;
+  if(b) processPhoto(b); else setStatus("The camera is not ready yet. Try again in a moment.","err");
+};
+cam.onchange = () => { const f = cam.files && cam.files[0]; cam.value=""; if(f) processPhoto(f); };
+const pick=$("stt-pick");
+$("stt-choose").onclick = () => { if(!busy) pick.click(); };
+pick.onchange = () => { const f = pick.files && pick.files[0]; pick.value=""; if(f) processPhoto(f); };
+
+// ---------- Barcode & QR code reading (runs in the browser, no API needed) ----------
+// The reading itself is camera/ccn-codes.js, which gives each code once, with its display name.
+CCNCodes.ready().catch(()=>{});     // fetched at once, so that the first photo does not wait for it
+function codesBlock(codes){
+  return "CODES:\n"+(codes.length?codes.map(k=>k.format+": "+k.value).join("\n"):"[No barcodes or QR codes found]");
+}
+
+// ---------- The reading, written out ----------
+// The headings TEXT, DESCRIPTION, FACES and HANDS are those CCN Camera's builder reads.
+function readingText(r){
+  const sure={r:"",p:" [partly legible]",i:" [illegible]"};
+  const text=r.lines.map(l=>l.text+sure[l.sure]+(l.doubt.length ? "  [CHECK "+l.doubt.map(reader.doubt).join("; ")+"]" : ""));
+  r.only.forEach(t=>text.push("[CHECK, seen by the second reading only] "+t));
+  if(!r.whole) text.push("[NOT COMPLETE: there was more text than could be read. Photograph the rest separately.]");
+  const desc=[r.caption, r.objects && "Objects: "+r.objects, ...r.notes.map(n=>"Worth checking: "+n)].filter(Boolean);
+  const boxes=l=>l.map(m=>m.id+": "+m.what+" ["+m.box.map(v=>v.toFixed(3)).join(", ")+"]").join("\n") || "[None]";
+  return "TEXT:\n"+(text.join("\n")||"[No text found]")+"\n\nDESCRIPTION:\n"+desc.join("\n")
+    +(r.people ? "\n\nFACES:\n"+boxes(r.faces)+"\n\nHANDS:\n"+boxes(r.hands) : "");
+}
+// What must be looked at on the paper itself, with each doubtful figure marked
+function showChecks(r, n){
+  const el=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; };
+  const card=el("div","checkcard"), say=t=>card.append(el("p","",t));
+  const doubtful=r.lines.filter(l=>l.doubt.length), head="Photo "+n+". ";
+  if(r.fault) say(head+"The second reading failed, so its figures have not all been read twice. Rely on none of them until it is read again.");
+  else if(r.doubts) say(head+"Every figure was read twice. "+r.doubts+" of "+r.figures+(r.doubts===1?" is":" are")+" not certain: look at the label or paper itself.");
+  else if(r.figures) say(head+"Every figure was read twice, and the two readings agree on all "+r.figures+". Both can still be wrong together, so check anything important.");
+  if(!r.whole) say(head+"There was more text than could be read. Photograph the rest separately.");
+  if(doubtful.length || r.only.length){
+    const ul=el("ul"); card.append(ul);
+    for(const l of doubtful){ const li=el("li"); let at=0;
+      for(const d of l.doubt){ li.append(l.text.slice(at,d.at), el("mark","",l.text.slice(d.at,d.end))); at=d.end; }
+      li.append(l.text.slice(at), el("span","why",r.fault ? "read once only" : l.doubt.map(reader.doubt).join("; "))); ul.append(li); }
+    for(const t of r.only){ const li=el("li"); li.append(el("mark","",t), el("span","why","seen by the second reading only")); ul.append(li); }
+  }
+  if(!card.childNodes.length) return;
+  card.classList.toggle("sure", !r.fault && !r.doubts && !r.only.length && r.whole);
+  checkList.append(card); checksBox.hidden=false;
+}
+// ---------- Faces and hands: their boxes, drawn on a copy of the photo ----------
+async function drawMarks(rec, n){
+  const {faces,hands}=rec; if(!faces.length && !hands.length) return;
+  let bmp; try{ bmp=await createImageBitmap(rec.blob); }catch(e){ return; }
+  const scale=Math.min(1,1200/Math.max(bmp.width,bmp.height)), W=Math.round(bmp.width*scale), H=Math.round(bmp.height*scale);
+  const c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d"); g.drawImage(bmp,0,0,W,H);
+  const lw=Math.max(2,Math.round(Math.max(W,H)/320)), fs=Math.max(12,Math.round(Math.max(W,H)/55));
+  g.font="700 "+fs+"px 'IBM Plex Sans', system-ui, sans-serif";
+  const one=(m,col)=>{ const [x0,y0,x1,y1]=m.box, x=x0*W, y=y0*H, w=(x1-x0)*W, h=(y1-y0)*H;
+    g.lineWidth=lw; g.strokeStyle="rgba(0,0,0,.45)"; g.strokeRect(x+lw/2,y+lw/2,w,h); g.strokeStyle=col; g.strokeRect(x,y,w,h);
+    const tw=g.measureText(m.id).width+fs*0.6, th=fs*1.35, ty=y-th>=0?y-th:y;
+    g.fillStyle=col; g.fillRect(x-lw/2,ty,tw,th); g.fillStyle="#17202B"; g.textBaseline="middle"; g.fillText(m.id,x-lw/2+fs*0.3,ty+th/2); };
+  faces.forEach(m=>one(m,"#FA8F2B")); hands.forEach(m=>one(m,"#19B3A6"));
+  const fig=document.createElement("figure"); fig.className="shotmark";
+  const nf=faces.length+" face"+(faces.length===1?"":"s"), nh=hands.length+" hand"+(hands.length===1?"":"s");
+  c.setAttribute("role","img"); c.setAttribute("aria-label","Photo "+n+" with "+nf+" and "+nh+" marked");
+  const cap=document.createElement("figcaption");
+  cap.textContent="Photo "+n+" · "+rec.whenText+" · "+nf+", "+nh+" (approximate boxes, as read)";
+  fig.append(c,cap); markList.append(fig); marksBox.hidden=false;
+}
+
+const why = e => navigator.onLine===false ? "there is no internet connection"
+  : /too_many/.test(e.message) ? "too many photos have come from this internet address; wait an hour and try again"
+  : e.status===429 ? "the reading service has reached its limit for the day"
+  : e instanceof TypeError ? "the reading service could not be reached" : e.message;
+let failed=null;      // the last photo whose text was not read, kept so that it can be read again without being taken again
+async function processPhoto(file, old){
+  camera.show(file);
+  busy=true; snap.disabled=true; again.hidden=true; failed=null; setStatus("Scanning for barcodes and QR codes…");
+  const pre = out.value.trim() ? out.value.replace(/\s*$/,"") + "\n\n────────────\n\n" : "";
+  const now = old ? new Date(old.when) : new Date(), when = now.toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  const codes = old ? old.codes : await CCNCodes.read(file);
+  const rec = old || {when:now.toISOString(), whenText:when, blob:file, type:file.type||"image/jpeg", codes, reading:"", faces:[], hands:[]};
+  if(!old) shots.push(rec);
+  const n = shots.indexOf(rec)+1, head = pre + "PHOTO: " + when + "\n\n" + codesBlock(codes) + "\n\n";
+  out.value = head; out.scrollTop = out.scrollHeight;
+  try{
+    setStatus("Reading the text twice…");
+    const r = await reader.read(file, {people:people.checked}); r.people = people.checked;
+    rec.reading = readingText(r); rec.faces = r.faces; rec.hands = r.hands;
+    out.value = head + rec.reading + "\n"; out.scrollTop = out.scrollHeight;
+    showChecks(r, n); drawMarks(rec, n);
+    setStatus(r.doubts || r.only.length || r.fault || !r.whole ? "Done. Some of it needs checking: see Figures, below." : "Done. Results added below.", "ok");
+  }catch(e){
+    out.value = head.replace(/\s*$/,"\n"); failed = {rec, before:pre, shown:out.value}; again.hidden = false;
+    setStatus("The codes were looked for, but the text was not read: " + why(e) + ".","err");
+  }finally{
+    sendBtn.hidden = !shots.length; busy=false; snap.disabled=false; setTimeout(()=>{ if(!busy) camera.live(); },2500);
+  }
+}
+again.onclick = () => { if(busy || !failed) return; const f=failed;
+  if(out.value===f.shown) out.value = f.before.replace(/\s*─*\s*$/,"");      // its first, unfinished entry is replaced, unless it was edited
+  processPhoto(f.rec.blob, f.rec); };
+
+$("stt-clear").onclick = () => { out.value=""; shots.length=0; failed=null; again.hidden=true; checkList.replaceChildren(); checksBox.hidden=true; sendBtn.hidden=true; markList.replaceChildren(); marksBox.hidden=true; setStatus(""); };
+// ---------- Send to CCN Camera (Eye-witness): the builder, with a link (owner's decision 6.4, 29 November 2026) ----------
+// The link carries each photo's time, codes, text and description after #eye=, so it works on any device.
+// On this device the photos themselves wait in IndexedDB "ccn-handoff" under the link's id: both apps are on
+// lossofgenerality.github.io, so the builder can open them, and it removes them once taken. Nothing goes to a server.
+const sendBtn=$("stt-send");
+function handoffDB(){ return new Promise((res,rej)=>{ const r=indexedDB.open("ccn-handoff",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("items",{keyPath:"id"}); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function handoffPut(item){
+  const db=await handoffDB();
+  await new Promise((res,rej)=>{ const tx=db.transaction("items","readwrite"), st=tx.objectStore("items"), day=Date.now()-864e5;
+    st.openCursor().onsuccess=e=>{ const c=e.target.result; if(!c) return; if(c.value.created<day) c.delete(); c.continue(); };   // older than a day: gone
+    st.put(item); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); });
+}
+function b64url(str){ return b64enc(str).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function eyeLink(id){
+  const p={v:1, id, from:"CCN Composite Eye", build:APP_BUILD,
+    photos:shots.map(s=>({when:s.when, whenText:s.whenText, codes:s.codes, reading:s.reading, faces:s.faces, hands:s.hands}))};
+  return EYE_URL.replace(/#.*$/,"") + "#eye=" + b64url(JSON.stringify(p));
+}
+sendBtn.onclick = async () => {
+  if(busy || !shots.length) return;
+  const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
+  const link = eyeLink(id);
+  try{ navigator.clipboard.writeText(link).catch(()=>{}); }catch(e){}
+  const win = window.open("", "_blank");   // opened at the press itself, so no browser blocks it; it is pointed at the builder below
+  let kept = true;
+  try{ await handoffPut({id, created:Date.now(), from:"CCN Composite Eye", build:APP_BUILD,
+    photos:shots.map((s,i)=>({name:"composite-eye-"+s.when.replace(/[-:]/g,"").replace("T","-").slice(0,13)+"-"+(i+1)+(/png/.test(s.type)?".png":".jpg"), type:s.type, blob:s.blob, when:s.when}))}); }
+  catch(e){ kept = false; }
+  if(!win){ location.href = link; return; }
+  win.location.href = link;
+  setStatus(kept ? "Sent to CCN Camera. The link is also on the clipboard, to open the readings on another device."
+                 : "Sent the readings to CCN Camera; the photos could not be kept on this device, so add them there by hand.", kept?"ok":"err");
+};
+const shareBtn=$("stt-share");
+shareBtn.hidden = !navigator.share;
+shareBtn.onclick = async () => {
+  if(!out.value.trim()){ setStatus("Nothing to share yet."); return; }
+  try{ await navigator.share({title:"CCN Composite Eye", text:out.value}); }catch(e){ if(e && e.name!=="AbortError") setStatus("Sharing was not possible on this device.","err"); }
+};
+
+// ---------- Dark and light: the device's own setting until the switch is used, then the choice is kept ----------
+const themeBtn=$("stt-theme"), root=document.documentElement, dark=()=>root.dataset.theme ? root.dataset.theme==="dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+const themeName=()=>{ themeBtn.textContent = dark() ? "Light" : "Dark"; themeBtn.setAttribute("aria-label","Use the "+(dark()?"light":"dark")+" colours"); };
+themeBtn.onclick = () => { root.dataset.theme = dark() ? "light" : "dark"; try{ localStorage.setItem("ccn-composite-eye-theme", root.dataset.theme); }catch(e){} themeName(); };
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", themeName); themeName();
+
+// ---------- Build stamp, newer versions, installing ----------
+$("stt-build").textContent = "Build " + APP_BUILD + " · Updated " + UPDATED;
+async function checkNewer(){
+  if(!/^https?:$/.test(location.protocol)) return;
+  try{
+    const t = await (await fetch("index.html?u="+Date.now(),{cache:"no-store"})).text();
+    const m = t.match(/const APP_BUILD = "([^"]+)"/);
+    if(m && m[1] !== APP_BUILD) $("stt-update").hidden = false;
+  }catch(e){}
+}
+// ---------- UPDATE: reinstall the app inside itself, on the user's click ----------
+// The CCN rule for every app (GitHub ccn-hoshino-and-colleagues, common/app-delivery.md, 7; owner, 29 November 2026, 14:28),
+// from GitHub ccn-vtube's updater. Offline nothing is changed. Online it deletes only this app's caches and service worker,
+// refreshes the files the page loaded past the browser's cache, and reloads; the installed icon
+// is not touched. It waits while a photo is being read.
+const CACHE_PREFIX = "ccn-ceye-trial-";
+const reinstalled = /[?&]reinstall=/.test(location.search);
+let armed = false;
+if(reinstalled) history.replaceState(null, "", location.pathname + location.hash);
+async function ccnReinstall(){
+  if(location.protocol === "file:"){ setStatus("Updating needs the app's web address.","err"); return; }
+  if(busy){ setStatus("A photo is being read. Wait for Done, then update.","err"); return; }
+  if(out.value.trim() && !armed){   // the results are not kept by a reload: say so once, and update on the second press
+    armed = true; setTimeout(()=>{ armed = false; }, 20000);
+    setStatus("Updating reloads the app and empties the results. Copy or share them first, or press Update again to update now.","err"); return; }
+  setStatus("Updating…");
+  try{ const r = await fetch(location.pathname + "?u=" + Date.now(), {cache:"no-store"}); if(!r.ok) throw new Error(r.status); }
+  catch(e){ setStatus("No connection: the app was not changed. Try again online.","err"); return; }
+  const base = location.origin + location.pathname.replace(/[^/]*$/, "");
+  const own = [...new Set(performance.getEntriesByType("resource").map(e=>e.name).filter(u=>u.startsWith(base)))];
+  try{ for(const k of await caches.keys()) if(k.startsWith(CACHE_PREFIX)) await caches.delete(k); }catch(e){}
+  try{ const reg = await navigator.serviceWorker?.getRegistration(); if(reg && reg.scope===base) await reg.unregister(); }catch(e){}
+  await Promise.all(own.map(u=>fetch(u,{cache:"reload"}).catch(()=>{})));
+  location.replace(location.pathname + "?reinstall=" + Date.now() + location.hash);
+}
+const reinstallBtn = $("stt-reinstall");
+reinstallBtn.onclick = ccnReinstall;
+$("stt-reload").onclick = ccnReinstall;
+if(reinstalled) setTimeout(()=>setStatus("Updated: build " + APP_BUILD + ".","ok"), 1500);
+checkNewer();
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") checkNewer(); });
+setInterval(checkNewer, 30*60*1000);
+if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")) navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
+
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const installBtn=$("stt-install"), installHelp=$("stt-installhelp"), installText=$("stt-installtext");
+let deferred=null;
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); deferred=e; if(!standalone) installBtn.hidden=false; });
+window.addEventListener("appinstalled", ()=>{ installBtn.hidden=true; installHelp.hidden=true; setStatus("Installed.","ok"); });
+if(!standalone && (ios || /^https:$/.test(location.protocol))) installBtn.hidden=false;
+installBtn.onclick = async () => {
+  if(deferred){ deferred.prompt(); try{ await deferred.userChoice; }catch(e){} deferred=null; return; }
+  installText.textContent = ios
+    ? "On iPhone or iPad: open this page in Safari, tap Share, then Add to Home Screen, then Add."
+    : /firefox/i.test(navigator.userAgent)
+      ? "Firefox cannot install web apps. Open this page in Chrome, Edge or Safari to install it."
+      : /^https:$/.test(location.protocol)
+        ? "Use your browser's menu: Chrome or Edge, Install app (or Add to Home screen); Safari on a Mac, File, then Add to Dock."
+        : "Installing needs the app's https address, not a file opened from disk.";
+  installHelp.hidden=false;
+};
+$("stt-installclose").onclick = () => { installHelp.hidden=true; };
+
+$("stt-copy").onclick = async () => {
+  try{ await navigator.clipboard.writeText(out.value); setStatus("Copied.","ok"); }
+  catch{ out.focus(); out.select(); setStatus("Press Ctrl/⌘+C to copy the selected text."); }
+};
+}
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", initSnap);
+else initSnap();
+</script>
+
+</body>
+</html>
