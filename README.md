@@ -3,7 +3,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye
 
-*Build 2026.12.02-1753 · updated 2 December 2026*
+*Build 2026.12.23-1956 · updated 23 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory  
@@ -27,7 +27,7 @@ Computational Classnotes
 - **DESCRIPTION:** what the photo shows, in two to five sentences. People are described, never identified;
 - **FACES:** and **HANDS:** each face and hand, numbered and described, with a box; the boxes are drawn on a copy of the photo under the results (**Faces and hands**), for checking hands and faces at work. The photo itself is never altered.
 
-2.2. The text and the description are read by an AI model through **the CCN Cloud** (`CameraKernel`), so no AI key is kept in the page. The codes are read on the device: by the browser's own barcode reader where there is one, otherwise by ZXing (loaded when online) and, for QR codes, by jsQR (kept in the app, so it also works offline).
+2.2. The text and the description are read by an AI model through **the CCN Cloud** (`CameraKernel`), so no AI key is kept in the page. The codes are read on the device, by a reader kept in the app (ZXing-C++), so every code in the photo is found on every device, with or without a connection; the browser's own reader and jsQR stand behind it.
 
 2.3. The camera: the rear camera by default, a switch to the front camera where the device has two, the torch where the phone has one, tap to focus where the phone allows it, and zoom (the slider, − and +, pinch, or Ctrl/⌘ and scroll). A photo holds exactly what the viewfinder shows.
 
@@ -71,7 +71,10 @@ window.LAPLACIAN_LAB_CONFIG = window.LAPLACIAN_LAB_CONFIG || {
 | `icon-trial.html`, `icons/trial/` | a page showing the icon candidates at their real sizes, for trying on a phone |
 | `manifest.webmanifest`, `sw.js`, `icons/` | installing and working offline; the service worker keeps only the app's own files, never the CCN Cloud's answers |
 | `fonts/` | IBM Plex Sans and Bricolage Grotesque (SIL Open Font Licence, `OFL-*.txt`) |
-| `vendor/jsQR-1.4.0.min.js` | the QR reader used offline (Apache-2.0, `jsQR-1.4.0-LICENSE.txt`) |
+| `camera/ccn-camera.js`, `.css` | the camera, a part of its own, for other CCN pages too (`docs/camera-part.md`) |
+| `camera/ccn-codes.js` | the barcode and QR reader, likewise |
+| `vendor/zxing-reader-3.1.9.js`, `.wasm` | zxing-wasm 3.1.9 (MIT) with ZXing-C++ (Apache-2.0), unaltered (`zxing-reader-3.1.9-LICENSE.txt`) |
+| `vendor/jsQR-1.4.0.min.js` | the QR reader used where the first cannot run (Apache-2.0, `jsQR-1.4.0-LICENSE.txt`) |
 | `tools/stamp_build.py` | stamps the build number and date into `index.html` and `sw.js` before each commit |
 | `docs/mobile.md` | delivery and installing, with screenshots; read first |
 | `docs/user-guide.md`, `.pdf` | the user manual |

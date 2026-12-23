@@ -23,6 +23,7 @@ window.LAPLACIAN_LAB_CONFIG = window.LAPLACIAN_LAB_CONFIG || {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Composite Eye">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.23-1956">
 <style>
 /* Layout: one centred column — viewfinder on top, shutter bar, transcript box below */
 @font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
@@ -32,6 +33,7 @@ window.LAPLACIAN_LAB_CONFIG = window.LAPLACIAN_LAB_CONFIG || {
 :root{
   --bg:#eef1f4; --surface:#ffffff; --fg:#17202a; --muted:#5d6977; --line:#d3d9e0;
   --accent:#FA8F2B; --accent-ink:#A35206; --accent-fg:#17202B; --frame:#17202B; --ok:#2f7d4f; --err:#b2342a;
+  --ccncam-frame:var(--frame); --ccncam-accent:var(--accent); --ccncam-accent-fg:var(--accent-fg); --ccncam-display:var(--display); --ccncam-mono:var(--mono);
   --display:"Bricolage Grotesque",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -47,32 +49,12 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-
 .wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 h1{font-family:var(--display);font-weight:700;font-size:1.5rem;margin:0;text-wrap:balance;letter-spacing:-.01em}
 .sub{color:var(--muted);margin:2px 0 0}
-.viewfinder{position:relative;background:var(--frame);border-radius:14px;aspect-ratio:4/3;max-width:100%;overflow:hidden;
-  display:flex;align-items:center;justify-content:center}
-.viewfinder{max-height:70vh;touch-action:none}
-.viewfinder img,.viewfinder video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.viewfinder video{transform-origin:center center}
-.corners::before,.corners::after,.corners span::before,.corners span::after{z-index:1;pointer-events:none}
-@media (prefers-reduced-motion:no-preference){.viewfinder video{transition:transform .08s linear}}
-.zoombar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:8px;
-  background:rgba(10,14,18,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:999px;padding:6px 10px;width:min(320px,calc(100% - 24px))}
-.zoombar input[type=range]{flex:1;min-width:0;accent-color:#ffffff}
-.zbtn{appearance:none;border:0;background:rgba(255,255,255,.16);color:#fff;width:30px;height:30px;border-radius:50%;font:600 1.1rem/1 var(--display);cursor:pointer;flex:none}
-.zbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.zval{color:#fff;font:500 .8rem var(--mono);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
-.corners::before,.corners::after,.corners span::before,.corners span::after{content:"";position:absolute;width:28px;height:28px;border:2px solid rgba(255,255,255,.55)}
-.corners::before{top:14px;left:14px;border-right:0;border-bottom:0}
-.corners::after{top:14px;right:14px;border-left:0;border-bottom:0}
-.corners span::before{bottom:14px;left:14px;border-right:0;border-top:0}
-.corners span::after{bottom:14px;right:14px;border-left:0;border-top:0}
-.placeholder{color:rgba(255,255,255,.7);text-align:center;padding:24px;font-size:.95rem}
-.placeholder b{display:block;font-family:var(--display);font-weight:500;font-size:1.1rem;color:#fff;margin-bottom:4px}
 .bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .shutter{appearance:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:10px;
   background:var(--accent);color:var(--accent-fg);font:700 1rem var(--display);padding:12px 22px;border-radius:999px}
 .shutter .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--accent-fg);box-shadow:inset 0 0 0 3px var(--accent)}
 .shutter:disabled{opacity:.55;cursor:progress}
-.shutter:focus-visible,.ghost:focus-visible,textarea:focus-visible,.camtool:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.shutter:focus-visible,.ghost:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .ghost{appearance:none;background:transparent;border:1px solid var(--line);color:var(--fg);font:500 .9rem var(--body);padding:9px 14px;border-radius:8px;cursor:pointer}
 .status{color:var(--muted);font-size:.9rem;min-width:0}
 .status.ok{color:var(--ok)} .status.err{color:var(--err)}
@@ -116,15 +98,6 @@ input[type=file]{display:none}
 .mark{flex:none;width:56px;height:56px;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 @media (max-width:420px){.mark{width:48px;height:48px;border-radius:12px}}
 .install{flex:none}
-.camtools{position:absolute;top:12px;right:12px;z-index:2;display:flex;flex-direction:column;gap:8px}
-.camtool{appearance:none;border:0;width:40px;height:40px;border-radius:50%;background:rgba(10,14,18,.62);color:#fff;cursor:pointer;
-  display:grid;place-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.camtool svg{width:20px;height:20px}
-.camtool[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
-.focusring{position:absolute;z-index:2;width:64px;height:64px;margin:-32px 0 0 -32px;border:2px solid #fff;border-radius:50%;pointer-events:none;opacity:0}
-@media (prefers-reduced-motion:no-preference){.focusring.on{animation:focus .7s ease-out}}
-.focusring.on{opacity:1}
-@keyframes focus{0%{transform:scale(1.4);opacity:1}70%{transform:scale(1);opacity:1}100%{opacity:0}}
 .notice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:.9rem}
 .notice p{margin:0;flex:1 1 220px;min-width:0}
 .credit p{margin:0}
@@ -157,23 +130,7 @@ input[type=file]{display:none}
     </div>
   </div>
 
-  <div class="viewfinder corners" id="stt-vf"><span></span>
-    <div class="placeholder" id="stt-ph"><b>No photo yet</b>Press Take photo to use your camera or choose a picture.</div>
-    <video id="stt-video" autoplay playsinline muted hidden></video>
-    <img id="stt-shot" alt="Captured photo" hidden>
-    <canvas id="stt-canvas" hidden></canvas>
-    <div class="focusring" id="stt-focus"></div>
-    <div class="camtools" id="stt-camtools" hidden>
-      <button type="button" class="camtool" id="stt-flip" aria-label="Switch camera" title="Switch camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="M9 13.5a3 3 0 0 1 5.2-2"/><path d="M15 12.5a3 3 0 0 1-5.2 2"/><path d="M14.5 9.5v2h-2"/><path d="M9.5 16.5v-2h2"/></svg></button>
-      <button type="button" class="camtool" id="stt-torch" aria-label="Torch" aria-pressed="false" title="Torch" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button>
-    </div>
-    <div class="zoombar" id="stt-zoombar" hidden>
-      <button type="button" class="zbtn" id="stt-zout" aria-label="Zoom out">−</button>
-      <input type="range" id="stt-zoom" min="1" max="4" step="0.1" value="1" aria-label="Zoom">
-      <button type="button" class="zbtn" id="stt-zin" aria-label="Zoom in">+</button>
-      <span class="zval" id="stt-zval">1.0×</span>
-    </div>
-  </div>
+  <div id="stt-vf"></div>
 
   <div class="bar">
     <button class="shutter" id="stt-snap" type="button"><span class="dot"></span>Take photo</button>
@@ -214,14 +171,15 @@ input[type=file]{display:none}
 </div>
 
 <script src="vendor/jsQR-1.4.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" async></script>
+<script src="camera/ccn-codes.js?b=2026.12.23-1956"></script>
+<script src="camera/ccn-camera.js?b=2026.12.23-1956"></script>
 <script>
 /* CCN Composite Eye · © Computational Classnotes · CC BY-NC-SA 4.0
    The CCN Cloud = CameraKernel at WOLFRAM_URL. Photos are read through its chat mode,
    so no AI key is kept in this file. The CCN Key is typed into the page and kept only in this browser.
    APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
-const APP_BUILD = "2026.12.02-1753";
-const UPDATED = "2 December 2026, 17:53 UTC";
+const APP_BUILD = "2026.12.23-1956";
+const UPDATED = "23 December 2026, 19:56 UTC";
 const CFG = window.LAPLACIAN_LAB_CONFIG || {};
 const KERNEL_URL = String(CFG.WOLFRAM_URL || "");
 const HARDWIRED_API_KEY = "";
@@ -229,10 +187,10 @@ const EYE_URL = String(CFG.EYE_WITNESS_URL || "https://lossofgenerality.github.i
 
 function initSnap(){
 const $ = id => document.getElementById(id);
-const snap=$("stt-snap"), cam=$("stt-cam"), shot=$("stt-shot"), ph=$("stt-ph"), out=$("stt-out"), status=$("stt-status");
-const video=$("stt-video"), canvas=$("stt-canvas"), wlFig=$("stt-wlfig"), wlImg=$("stt-wlimg");
+const snap=$("stt-snap"), cam=$("stt-cam"), out=$("stt-out"), status=$("stt-status");
+const wlFig=$("stt-wlfig"), wlImg=$("stt-wlimg");
 const MODEL=String(CFG.MODEL||"claude-sonnet-5-5");
-let sample=null, mcp=null, busy=false, stream=null;
+let sample=null, mcp=null, busy=false;
 const shots=[];   // this session's photos: {when, whenText, blob, type, codes, reading, faces, hands}, for Send to CCN Camera
 const marksBox=$("stt-marks"), markList=$("stt-marklist");
 const keyIn=$("stt-key"), keyState=$("stt-keystate"), keyBox=$("stt-keybox");
@@ -454,188 +412,31 @@ if(keyIn){
 })();
 
 // ---------- Camera ----------
-const vf=$("stt-vf"), zoomBar=$("stt-zoombar"), zoomIn=$("stt-zoom"), zoomVal=$("stt-zval");
-let track=null, hwZoom=null, zoom=1;   // hwZoom = {min,max,step} when the camera can zoom optically/natively
-let facing="environment", torchOn=false, caps={};
-const camTools=$("stt-camtools"), flipBtn=$("stt-flip"), torchBtn=$("stt-torch"), focusRing=$("stt-focus");
-async function startCamera(){
-  if(!navigator.mediaDevices?.getUserMedia) return;
-  try{
-    if(stream) stream.getTracks().forEach(t=>t.stop());
-    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}},audio:false});
-    video.srcObject=stream; video.hidden=false; ph.hidden=true; shot.hidden=true;
-    track = stream.getVideoTracks()[0];
-    caps = track.getCapabilities ? track.getCapabilities() : {};
-    hwZoom=null; torchOn=false; torchBtn.setAttribute("aria-pressed","false");
-    torchBtn.hidden = !caps.torch;
-    camTools.hidden = false;
-    // the switch is offered only where more than one camera exists
-    try{ const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput"); flipBtn.hidden = devs.length<2; }catch(e){}
-    if(caps.zoom && caps.zoom.max > caps.zoom.min){
-      hwZoom = {min:caps.zoom.min, max:Math.min(caps.zoom.max, 10), step:caps.zoom.step||0.1};
-      zoomIn.min=hwZoom.min; zoomIn.max=hwZoom.max; zoomIn.step=hwZoom.step;
-      zoom = (track.getSettings && track.getSettings().zoom) || hwZoom.min;
-    } else { zoomIn.min=1; zoomIn.max=4; zoomIn.step=0.1; zoom=1; }
-    zoomBar.hidden=false; setZoom(zoom);
-    video.addEventListener("loadedmetadata", fitViewfinder);
-  }catch(e){
-    stream=null;
-    if(e && e.name==="NotAllowedError" && !window.claude)
-      ph.innerHTML="<b>Camera blocked</b>Allow camera access in your browser's address bar and reload, or press Take photo to choose a picture.";
-  }
-}
-flipBtn.onclick = ()=>{ if(busy) return; facing = facing==="environment" ? "user" : "environment"; startCamera(); };
-torchBtn.onclick = async ()=>{
-  if(!track) return; torchOn=!torchOn;
-  try{ await track.applyConstraints({advanced:[{torch:torchOn}]}); }catch(e){ torchOn=false; }
-  torchBtn.setAttribute("aria-pressed", String(torchOn));
-};
-// Tap to focus, where the phone allows it
-let tap=null;
-async function focusAt(e){
-  const r=vf.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
-  focusRing.style.left=(x*100)+"%"; focusRing.style.top=(y*100)+"%";
-  focusRing.classList.remove("on"); void focusRing.offsetWidth; focusRing.classList.add("on");
-  if(!track) return;
-  const modes=caps.focusMode||[], adv={};
-  if(caps.pointsOfInterest!==undefined || "pointsOfInterest" in (track.getSettings?.()||{})) adv.pointsOfInterest=[{x,y}];
-  if(modes.includes("single-shot")) adv.focusMode="single-shot"; else if(modes.includes("continuous")) adv.focusMode="continuous";
-  if(Object.keys(adv).length){ try{ await track.applyConstraints({advanced:[adv]}); }catch(err){} }
-}
-// Make the viewfinder take the camera's own shape, so the live picture fills it edge to edge
-function fitViewfinder(){
-  if(video.videoWidth && video.videoHeight) vf.style.aspectRatio = video.videoWidth + " / " + video.videoHeight;
-}
-function digitalZoom(){ return hwZoom ? 1 : zoom; }
-async function setZoom(v){
-  const lo=+zoomIn.min, hi=+zoomIn.max;
-  zoom = Math.min(hi, Math.max(lo, +v));
-  zoomIn.value = zoom; zoomVal.textContent = zoom.toFixed(1) + "×";
-  if(hwZoom && track){
-    try{ await track.applyConstraints({advanced:[{zoom}]}); }catch(e){}
-    video.style.transform = facing==="user" ? "scaleX(-1)" : "";
-  } else {
-    video.style.transform = (facing==="user" ? "scaleX(-1) " : "") + (zoom > 1 ? "scale(" + zoom + ")" : "");
-  }
-}
-zoomIn.addEventListener("input", ()=>setZoom(zoomIn.value));
-$("stt-zin").onclick = ()=>setZoom(zoom + (hwZoom ? Math.max(hwZoom.step, (hwZoom.max-hwZoom.min)/20) : 0.25));
-$("stt-zout").onclick = ()=>setZoom(zoom - (hwZoom ? Math.max(hwZoom.step, (hwZoom.max-hwZoom.min)/20) : 0.25));
-// Pinch to zoom on touch screens, Ctrl/⌘ + scroll wheel on a computer
-const pts=new Map(); let pinch0=0, zoom0=1;
-vf.addEventListener("pointerdown", e=>{ if(!stream || video.hidden || e.target.closest(".camtools,.zoombar")) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); tap = pts.size===1 ? {x:e.clientX,y:e.clientY,t:Date.now()} : null; if(pts.size===2){ const [a,b]=[...pts.values()]; pinch0=Math.hypot(a.x-b.x,a.y-b.y); zoom0=zoom; } });
-vf.addEventListener("pointermove", e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(pts.size===2 && pinch0){ const [a,b]=[...pts.values()]; setZoom(zoom0 * Math.hypot(a.x-b.x,a.y-b.y)/pinch0); } });
-vf.addEventListener("pointerup", e=>{ if(tap && pts.size===1 && Date.now()-tap.t<350 && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<12) focusAt(e); tap=null; });
-["pointerup","pointercancel","pointerleave"].forEach(t=>vf.addEventListener(t, e=>{ pts.delete(e.pointerId); if(pts.size<2) pinch0=0; if(t!=="pointerup") tap=null; }));
-vf.addEventListener("wheel", e=>{ if(!stream || video.hidden || !(e.ctrlKey||e.metaKey)) return; e.preventDefault(); setZoom(zoom * (e.deltaY<0 ? 1.08 : 1/1.08)); }, {passive:false});
+// The viewfinder and its controls are a part of their own, camera/ccn-camera.js, which other CCN pages use as well.
+const camera = CCNCamera($("stt-vf"), {
+  busy: () => busy,
+  placeholder: "<b>No photo yet</b>Press Take photo to use your camera or choose a picture.",
+  blocked: window.claude ? "" : "<b>Camera blocked</b>Allow camera access in your browser's address bar and reload, or press Take photo to choose a picture."
+});
+camera.start();
 
-function showLive(){ if(stream){ shot.hidden=true; video.hidden=false; zoomBar.hidden=false; camTools.hidden=false; } }
-startCamera();
-
-// A tiny kawaii shutter sound: a soft click, then a rising "pi-pi" chime (E5, A5) with a soft sparkle (E6), about 0.36 s;
-// an octave lower than the first version (owner, 29 November 2026, 01:57: "the pitch is too high").
-// Made with Web Audio in the page itself: no sound file, nothing downloaded.
-let audioCtx=null;
-function kawaiiShutter(){
-  try{
-    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==="suspended") audioCtx.resume();
-    const t=audioCtx.currentTime, out=audioCtx.createGain(); out.gain.value=0.22; out.connect(audioCtx.destination);
-    // the click: a very short burst of filtered noise
-    const n=audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate*0.03), audioCtx.sampleRate), d=n.getChannelData(0);
-    for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
-    const src=audioCtx.createBufferSource(); src.buffer=n;
-    const bp=audioCtx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=1500; bp.Q.value=0.8;
-    src.connect(bp); bp.connect(out); src.start(t);
-    // the chime: two rising notes and a high sparkle
-    [[659.3,0.04,0.10],[880,0.13,0.12],[1318.5,0.24,0.12]].forEach(([f,at,len],k)=>{
-      const o=audioCtx.createOscillator(), g=audioCtx.createGain();
-      o.type = k===2 ? "sine" : "triangle"; o.frequency.setValueAtTime(f, t+at);
-      if(k<2) o.frequency.exponentialRampToValueAtTime(f*1.06, t+at+len);
-      g.gain.setValueAtTime(0.0001, t+at); g.gain.exponentialRampToValueAtTime(k===2?0.25:0.6, t+at+0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t+at+len);
-      o.connect(g); g.connect(out); o.start(t+at); o.stop(t+at+len+0.02);
-    });
-  }catch(e){}
-}
-
-// Capture exactly what the viewfinder shows (fill + digital zoom), at the camera's full resolution
-snap.onclick = () => {
+snap.onclick = async () => {
   if(busy) return;
-  kawaiiShutter();
-  if(stream && video.videoWidth){
-    const vw=video.videoWidth, vh=video.videoHeight, cw=video.clientWidth||vw, ch=video.clientHeight||vh;
-    const scale = Math.max(cw/vw, ch/vh) * digitalZoom();
-    const sw = Math.min(vw, cw/scale), sh = Math.min(vh, ch/scale);
-    const sx = (vw-sw)/2, sy = (vh-sh)/2;
-    canvas.width=Math.round(sw); canvas.height=Math.round(sh);
-    canvas.getContext("2d").drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-    zoomBar.hidden=true; camTools.hidden=true;
-    canvas.toBlob(b=>{ if(b) processPhoto(b); },"image/jpeg",0.92);
-  } else cam.click();
+  const running = camera.running, photo = camera.take();
+  if(!running){ cam.click(); return; }        // no live picture: the device's own camera, opened at the press itself
+  busy=true; const b = await photo; busy=false;
+  if(b) processPhoto(b); else setStatus("The camera is not ready yet. Try again in a moment.","err");
 };
 cam.onchange = () => { const f = cam.files && cam.files[0]; cam.value=""; if(f) processPhoto(f); };
 const pick=$("stt-pick");
 $("stt-choose").onclick = () => { if(!busy) pick.click(); };
-pick.onchange = () => { const f = pick.files && pick.files[0]; pick.value=""; if(f){ zoomBar.hidden=true; camTools.hidden=true; processPhoto(f); } };
+pick.onchange = () => { const f = pick.files && pick.files[0]; pick.value=""; if(f) processPhoto(f); };
 
 // ---------- Barcode & QR code reading (runs in the browser, no API needed) ----------
-const FORMAT_NAMES={qr_code:"QR code",ean_13:"EAN-13",ean_8:"EAN-8",upc_a:"UPC-A",upc_e:"UPC-E",code_128:"Code 128",code_39:"Code 39",code_93:"Code 93",
-  codabar:"Codabar",itf:"ITF",data_matrix:"Data Matrix",aztec:"Aztec",pdf417:"PDF417",
-  QR_CODE:"QR code",EAN_13:"EAN-13",EAN_8:"EAN-8",UPC_A:"UPC-A",UPC_E:"UPC-E",CODE_128:"Code 128",CODE_39:"Code 39",CODE_93:"Code 93",
-  CODABAR:"Codabar",ITF:"ITF",DATA_MATRIX:"Data Matrix",AZTEC:"Aztec",PDF_417:"PDF417",RSS_14:"GS1 DataBar",RSS_EXPANDED:"GS1 DataBar Expanded",MAXICODE:"MaxiCode"};
-async function imageToCanvas(blob, maxSide){
-  const bmp = await createImageBitmap(blob);
-  const scale = Math.min(1, maxSide/Math.max(bmp.width,bmp.height));
-  const c=document.createElement("canvas"); c.width=Math.round(bmp.width*scale); c.height=Math.round(bmp.height*scale);
-  c.getContext("2d",{willReadFrequently:true}).drawImage(bmp,0,0,c.width,c.height); bmp.close?.();
-  return c;
-}
-function zxingDecode(c){
-  if(!window.ZXing) return [];
-  const ctx=c.getContext("2d",{willReadFrequently:true});
-  const {data}=ctx.getImageData(0,0,c.width,c.height);
-  const lum=new Uint8ClampedArray(c.width*c.height);
-  for(let i=0,j=0;j<lum.length;i+=4,j++) lum[j]=(data[i]*299+data[i+1]*587+data[i+2]*114)/1000;
-  const hints=new Map(); hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
-  const reader=new ZXing.MultiFormatReader(); reader.setHints(hints);
-  const tryOne = l => { try{
-      const r=reader.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.RGBLuminanceSource(l,c.width,c.height))));
-      return [{format:ZXing.BarcodeFormat[r.getBarcodeFormat()], value:r.getText()}];
-    }catch(e){ return []; } };
-  let res=tryOne(lum);
-  if(!res.length){ const inv=lum.map(v=>255-v); res=tryOne(inv); }
-  return res;
-}
-async function readCodes(blob){
-  try{
-    const c = await imageToCanvas(blob, 1600);
-    if("BarcodeDetector" in window){
-      try{
-        const formats = await BarcodeDetector.getSupportedFormats();
-        if(formats.length){
-          const found = await new BarcodeDetector({formats}).detect(c);
-          if(found.length) return found.map(f=>({format:f.format, value:f.rawValue}));
-        }
-      }catch(e){}
-    }
-    const z = zxingDecode(c);
-    if(z.length || !window.jsQR) return z;
-    const d = c.getContext("2d",{willReadFrequently:true}).getImageData(0,0,c.width,c.height);
-    const q = jsQR(d.data, c.width, c.height, {inversionAttempts:"attemptBoth"});
-    return q ? [{format:"qr_code", value:q.data}] : [];
-  }catch(e){ return []; }
-}
+// The reading itself is camera/ccn-codes.js, which gives each code once, with its display name.
+CCNCodes.ready().catch(()=>{});     // fetched at once, so that the first photo does not wait for it
 function codesBlock(codes){
-  const seen=new Set(), lines=[];
-  for(const k of codes){ const key=k.format+"|"+k.value; if(seen.has(key)) continue; seen.add(key);
-    lines.push((FORMAT_NAMES[k.format]||k.format)+": "+k.value); }
-  return "CODES:\n"+(lines.length?lines.join("\n"):"[No barcodes or QR codes found]");
-}
-function codesList(codes){   // the same codes, once each, with their display names: for sending to CCN Camera
-  const seen=new Set(), list=[];
-  for(const k of codes){ const key=k.format+"|"+k.value; if(seen.has(key)) continue; seen.add(key); list.push({format:FORMAT_NAMES[k.format]||k.format, value:k.value}); }
-  return list;
+  return "CODES:\n"+(codes.length?codes.map(k=>k.format+": "+k.value).join("\n"):"[No barcodes or QR codes found]");
 }
 
 // ---------- One photo: codes, then text + description + Wolfram code ----------
@@ -676,12 +477,12 @@ async function drawMarks(rec, n){
 }
 
 async function processPhoto(file){
-  shot.src = URL.createObjectURL(file); shot.hidden=false; video.hidden=true; ph.hidden=true;
+  camera.show(file);
   busy=true; snap.disabled=true; setStatus("Scanning for barcodes and QR codes…");
   const pre = out.value.trim() ? out.value.replace(/\s*$/,"") + "\n\n────────────\n\n" : "";
   const now = new Date(), when = now.toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
-  const codes = await readCodes(file);
-  const rec = {when:now.toISOString(), whenText:when, blob:file, type:file.type||"image/jpeg", codes:codesList(codes), reading:"", faces:[], hands:[]};
+  const codes = await CCNCodes.read(file);
+  const rec = {when:now.toISOString(), whenText:when, blob:file, type:file.type||"image/jpeg", codes, reading:"", faces:[], hands:[]};
   shots.push(rec);
   const head = pre + "PHOTO: " + when + "\n\n" + codesBlock(codes) + "\n\n";
   out.value = head; out.scrollTop = out.scrollHeight;
@@ -708,7 +509,7 @@ async function processPhoto(file){
   }finally{
     rec.reading = out.value.slice(head.length).trim();
     Object.assign(rec, parseMarks(rec.reading)); drawMarks(rec, shots.length);
-    sendBtn.hidden = !shots.length; busy=false; snap.disabled=false; setTimeout(showLive,2500);
+    sendBtn.hidden = !shots.length; busy=false; snap.disabled=false; setTimeout(()=>{ if(!busy) camera.live(); },2500);
   }
 }
 

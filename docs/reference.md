@@ -26,17 +26,20 @@ AI System Programming Laboratory
 
 1.4. **The CCN Key** is the key the user types to reach the CCN Cloud. Its names in the code (`wolframKey()`, the stored name `ccn-wolfram-key`, the kernel's `key` field) are kept as they are, so keys already stored on devices still work.
 
-1.5. Line numbers refer to `index.html` at build 2026.12.02-1753.
+1.5. Line numbers refer to `index.html` at build 2026.12.02-1753, except the counts in section 2. On 23 December 2026 the camera and the code reader left `index.html` for files of their own (sections 13, 14 and 16).
 
 ## 2. The files
 
 | File | Lines | Role |
 |---|---|---|
-| `index.html` | 826 | the whole app: markup, styles and script |
-| `sw.js` | 27 | service worker: installing and working offline |
+| `index.html` | 632 | the whole app: markup, styles and script |
+| `sw.js` | 28 | service worker: installing and working offline |
 | `manifest.webmanifest` | — | name, icons, colours and screenshots for installing |
 | `tools/stamp_build.py` | 20 | stamps the build number before each commit |
 | `kernel/CameraKernel.wl` | 63 | the CCN Cloud kernel as deployed (to become `ff_camerakernel.nb`) |
+| `camera/ccn-camera.js`, `.css` | 148, 31 | the camera (sections 13 and 14) |
+| `camera/ccn-codes.js` | 80 | the code reader (section 16) |
+| `vendor/zxing-reader-3.1.9.js`, `.wasm` | — | third-party code reader: zxing-wasm (MIT) with ZXing-C++ (Apache-2.0) |
 | `vendor/jsQR-1.4.0.min.js` | — | third-party QR reader, Apache-2.0 |
 
 ## 3. `index.html` · the page
@@ -54,14 +57,7 @@ AI System Programming Laboratory
 | `stt-update`, `stt-reload` | notice | *A newer version … is available*, and Update now (section 21.3) |
 | `stt-reinstall` | button | Update: reinstall the app inside itself (section 21.3) |
 | `stt-keybox`, `stt-key`, `stt-keystate` | field | the CCN Key (password field) and its connection pill |
-| `stt-vf` | div | the viewfinder; takes the camera's aspect ratio |
-| `stt-ph` | div | placeholder text (*No photo yet*, *Camera blocked*) |
-| `stt-video` | video | the live camera (`autoplay playsinline muted`) |
-| `stt-shot` | img | the photo being read |
-| `stt-canvas` | canvas | off-screen, for the capture |
-| `stt-focus` | div | the orange tap-to-focus ring |
-| `stt-camtools`, `stt-flip`, `stt-torch` | buttons | switch camera; torch (`aria-pressed`) |
-| `stt-zoombar`, `stt-zout`, `stt-zoom`, `stt-zin`, `stt-zval` | controls | zoom −, slider, +, and the figure |
+| `stt-vf` | div | the viewfinder; `CCNCamera` builds everything inside it, with classes that begin `ccncam-` (section 13) |
 | `stt-snap` | button | Take photo |
 | `stt-choose` | button | Choose photo |
 | `stt-status` | span | the status line (`role="status"`, classes `ok`, `err`) |
@@ -78,7 +74,7 @@ AI System Programming Laboratory
 
 3.3.1. `vendor/jsQR-1.4.0.min.js`, synchronously: defines `window.jsQR`.
 
-3.3.2. ZXing 0.21.3 from jsDelivr, `async`: defines `window.ZXing` when it arrives. The app works without it.
+3.3.2. `camera/ccn-codes.js` and `camera/ccn-camera.js`: define `CCNCodes` and `CCNCamera`. Their addresses carry the build (`?b=`), so a new page never meets an old camera.
 
 3.3.3. The main script, below.
 
@@ -107,12 +103,8 @@ AI System Programming Laboratory
 | `sample`, `mcp` | claude.ai capabilities, or `null` (section 9) |
 | `busy` | `true` while a photo is being read; blocks a second photo |
 | `shots` | this session's photos and readings, for Send to CCN Camera (section 20) |
-| `stream` | the live camera `MediaStream`, or `null` |
+| `camera` | the camera part (section 13) |
 | `kernelOk` | `true` after a successful connection check |
-| `track`, `caps` | the video track and its capabilities |
-| `hwZoom` | `{min, max, step}` when the camera zooms natively, else `null` |
-| `zoom`, `facing`, `torchOn` | the zoom factor; `"environment"` or `"user"`; the torch state |
-| `audioCtx` | the Web Audio context, made at the first photo |
 | `deferred` | the saved `beforeinstallprompt` event |
 | `standalone`, `ios` | running installed; running on iPhone or iPad |
 
@@ -259,13 +251,13 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 
 13.1.4. Zoom: where `caps.zoom` has a range, uses native zoom (`hwZoom`, capped at 10×, from the track's current zoom); otherwise digital zoom 1× to 4× in steps of 0.1.
 
-13.1.5. Calls `setZoom`, and `fitViewfinder` once the video's size is known.
+13.1.5. Calls `setZoom`.
 
 13.1.6. **Errors:** a refusal (`NotAllowedError`) outside claude.ai shows *Camera blocked* in the viewfinder; `stream` stays `null`, so **Take photo** falls back to the file input. Without `getUserMedia` it returns at once.
 
-13.1.7. Called once at start, and by the Switch camera button.
+13.1.7. Called once at start, and by the Switch camera button. Returns `true` when the live picture runs. If `stop()` or another `start()` comes while the permission question is open, the late camera is let go.
 
-13.2. `flipBtn.onclick` · **live**. Unless `busy`, swaps `facing` between `"environment"` and `"user"` and restarts the camera.
+13.2. `flipBtn.onclick` · **live**. Unless `opt.busy()`, swaps `facing` between `"environment"` and `"user"` and restarts the camera.
 
 13.3. `torchBtn.onclick` · **live**. Toggles `torchOn` with `applyConstraints({advanced:[{torch}]})`; on failure sets it off. Mirrors the state in `aria-pressed`.
 
@@ -277,7 +269,7 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 
 13.4.3. Where supported, applies `pointsOfInterest: [{x, y}]` and `focusMode` `"single-shot"` (preferred) or `"continuous"`. Errors are ignored; browsers without these simply show the ring.
 
-13.5. `fitViewfinder()` · **live**. Sets the viewfinder's `aspect-ratio` to the video's width and height, so the picture fills it edge to edge.
+13.5. On the video's `loadedmetadata` and `resize`, the viewfinder takes the video's width and height as its `aspect-ratio`, so the picture fills it edge to edge, also after the phone is turned.
 
 13.6. `digitalZoom()` · **live**. Returns the zoom applied by the page: `1` with native zoom, else `zoom`. Used by the capture.
 
@@ -309,7 +301,9 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 
 13.10. `wheel` on the viewfinder · **live**. With Ctrl or ⌘ held, zooms by ×1.08 per notch, and stops the page from zooming.
 
-13.11. `showLive()` · **live**. If the camera is running, hides the photo and shows the live video, zoom bar and camera buttons again. Called 2.5 s after each reading.
+13.11. `live()` · **live**. If the camera is running, hides the photo and shows the live video, zoom bar and camera buttons again. The app calls it 2.5 s after each reading.
+
+13.12. `show(blob)` shows a still in the viewfinder; `stop()` lets the camera go; `take()` is in 15.1.
 
 ## 14. Shutter sound
 
@@ -337,9 +331,9 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 
 15.1. `snap.onclick` (Take photo) · **live**.
 
-15.1.1. Unless `busy`, plays `kawaiiShutter()`.
+15.1.1. Unless `busy`, calls the camera's `take()`, which plays `kawaiiShutter()`.
 
-15.1.2. **With a live stream:** works out the part of the camera frame that the viewfinder shows. The scale is the larger of displayed width ÷ frame width and displayed height ÷ frame height, times `digitalZoom()`. It copies that centred crop at the camera's full resolution to `stt-canvas`, hides the zoom bar and camera buttons, and passes a JPEG (quality 0.92) to `processPhoto`.
+15.1.2. **With a live stream,** `take()` works out the part of the camera frame that the viewfinder shows. The scale is the larger of displayed width ÷ frame width and displayed height ÷ frame height, times `digitalZoom()`. It copies that centred crop at the camera's full resolution to a canvas and returns a JPEG (quality 0.92), which goes to `processPhoto`.
 
 15.1.3. **Without one:** opens `stt-cam`, the device's own camera.
 
@@ -347,37 +341,25 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 
 15.3. `#stt-choose` onclick · **live**. Unless `busy`, opens `stt-pick`.
 
-15.4. `pick.onchange` · **live**. Hides the zoom bar and camera buttons and passes the file to `processPhoto`; resets the input.
+15.4. `pick.onchange` · **live**. Passes the file to `processPhoto`; resets the input.
 
 ## 16. Barcodes and QR codes
 
-16.1. `FORMAT_NAMES` · **live**. Display names for both naming schemes: the browser's (`qr_code`, `ean_13`, …) and ZXing's (`QR_CODE`, `EAN_13`, `RSS_14` = GS1 DataBar, `MAXICODE`, …).
+16.1. `CCNCodes.read(blob)` · **live**. In `camera/ccn-codes.js`. Returns every code once, `[{format, value}]`, with its display name; `[]` when there is none or the file is not a picture.
 
-16.2. `imageToCanvas(blob, maxSide)` · **live**. Decodes the image with `createImageBitmap`, scales it to at most `maxSide` (never enlarges), and draws it on a new canvas with `willReadFrequently`. Returns the canvas.
+16.1.1. **First,** ZXing-C++ on the photo at 1600 px, in every format it knows, several codes at once.
 
-16.3. `zxingDecode(c)` · **live when ZXing has loaded**.
+16.1.2. A photo larger than 2000 px is read again at up to 4096 px, for small codes on a whole sheet.
 
-16.3.1. Converts the canvas to luminance (0.299 R + 0.587 G + 0.114 B).
+16.1.3. Barcodes are then looked for with the photo turned by 22, −22 and 45 degrees, for a label held askew. These must agree on four lines, so that print is not taken for a code.
 
-16.3.2. Decodes with ZXing's `MultiFormatReader`, `TRY_HARDER`, through a `HybridBinarizer`.
+16.1.4. **Only if nothing was found,** the browser's `BarcodeDetector`; **last,** `jsQR`, which reads QR codes alone.
 
-16.3.3. If nothing is found, tries again with the image inverted (light codes on dark).
+16.2. `CCNCodes.ready()` fetches the reader; the app calls it at start. A failure is forgotten, and the next photo tries again. `CCNCodes.setup({base})`: `docs/camera-part.md`.
 
-16.3.4. Returns `[{format, value}]` (at most one code), or `[]`, also when ZXing is absent.
+16.3. **Tried on 23 December 2026** in Chromium with the example photo, enlarged to 2880 px and tilted: all three codes at 0, 5, 15, 20 and 45 degrees; two of the three at 10; the QR code alone at 30. No false code in the 25 other pictures tried. The older reader gave one code at most.
 
-16.4. `readCodes(blob)` · **live**.
-
-16.4.1. Scales the photo to 1600 px.
-
-16.4.2. **First,** the browser's `BarcodeDetector`, with every format it supports; can return several codes.
-
-16.4.3. **Then** `zxingDecode`.
-
-16.4.4. **Last,** `jsQR` with `inversionAttempts: "attemptBoth"`, for QR codes offline.
-
-16.4.5. Returns `[{format, value}]`; any error gives `[]`.
-
-16.5. `codesBlock(codes)` · **live**. Removes duplicates (same format and value) and returns the `CODES:` block, one `Name: value` line per code, or `[No barcodes or QR codes found]`.
+16.4. `codesBlock(codes)` · **live**. Returns the `CODES:` block, one `Name: value` line per code, or `[No barcodes or QR codes found]`.
 
 ## 17. One photo, start to finish
 
@@ -389,7 +371,7 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 
 17.1.3. Starts the block. When the results already hold something, it puts a divider line (`────────────`) between the old and the new.
 
-17.1.4. Writes `PHOTO:` with the date and time (`en-GB`, for example *29 November 2026 at 10:41*), then the `CODES:` block from `readCodes`.
+17.1.4. Writes `PHOTO:` with the date and time (`en-GB`, for example *29 November 2026 at 10:41*), then the `CODES:` block from `CCNCodes.read`.
 
 17.1.5. Status: *Reading text and describing the photo…*
 
@@ -406,7 +388,7 @@ All of section 10 except `PRELUDE` is **dormant**: the WOLFRAM heading is commen
 
 17.1.8. **Errors:** keeps the codes (and any partial text from `sample`); shows the matching `sampleMessages` entry, the error's message, or *Something went wrong reading the photo. Try again.*
 
-17.1.9. **Always:** keeps the photo and its reading in `shots`, with its faces and hands from `parseMarks`, draws them with `drawMarks` (section 19), and shows Send to CCN Camera (section 20); clears `busy`, re-enables Take photo, and calls `showLive` after 2.5 s.
+17.1.9. **Always:** keeps the photo and its reading in `shots`, with its faces and hands from `parseMarks`, draws them with `drawMarks` (section 19), and shows Send to CCN Camera (section 20); clears `busy`, re-enables Take photo, and calls the camera's `live()` after 2.5 s.
 
 ## 18. The results buttons
 
@@ -454,9 +436,9 @@ Added on 29 November 2026 at the owner's request: a boundary for every face and 
 
 The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera builder (Eye-witness), with a link that carries their readings. CCN Camera is the name customers see; Eye-witness is the internal name.
 
-20.1. `shots` · **live**. This session's photos, in order: `{when` (ISO time), `whenText` (as shown in the results), `blob`, `type`, `codes` (from `codesList`), `reading` (the TEXT, DESCRIPTION, FACES and HANDS as first written), `faces`, `hands` (from `parseMarks`)`}`. Filled by `processPhoto`; emptied by Clear.
+20.1. `shots` · **live**. This session's photos, in order: `{when` (ISO time), `whenText` (as shown in the results), `blob`, `type`, `codes` (from `CCNCodes.read`), `reading` (the TEXT, DESCRIPTION, FACES and HANDS as first written), `faces`, `hands` (from `parseMarks`)`}`. Filled by `processPhoto`; emptied by Clear.
 
-20.2. `codesList(codes)` · **live**. Like `codesBlock`, but returns the codes as `[{format, value}]`, once each, with display names (*QR code*, *EAN-13* …).
+20.2. The codes come from `CCNCodes.read` once each, with display names (*QR code*, *EAN-13* …), and go to CCN Camera as they are.
 
 20.3. `sendBtn` (`#stt-send`, *Send to CCN Camera*) · **live**. Hidden until the first photo has been read; hidden again by Clear.
 
@@ -567,7 +549,7 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 
 23.2. `CACHE` · `"ccn-composite-eye-" + BUILD`: one cache per build.
 
-23.3. `SHELL` · the app's own files: `./`, `index.html`, the manifest, jsQR, the four fonts and the six icons.
+23.3. `SHELL` · the app's own files: `./`, `index.html`, the manifest, the camera, the code readers, the four fonts and the six icons.
 
 23.4. `install` handler. Stores `SHELL` in `CACHE`, then `skipWaiting()` so a new build takes over at once.
 
@@ -575,7 +557,7 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 
 23.6. `fetch` handler. In order:
 
-23.6.1. ignores anything not a `GET` or not from the app's own origin, so the CCN Cloud and the ZXing CDN are never cached;
+23.6.1. ignores anything not a `GET` or not from the app's own origin, so the CCN Cloud is never cached;
 
 23.6.2. ignores requests with `u=` (the update check);
 
@@ -595,6 +577,7 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 |---|---|---|
 | `index.html` | `APP_BUILD` | `2026.12.02-1753` |
 | `index.html` | `UPDATED` | `2 December 2026, 17:53 UTC` |
+| `index.html` | `?b=` of the three camera files | `2026.12.23-1954` |
 | `sw.js` | `BUILD` | `2026.12.02-1753` |
 
 24.4. **Prints** one line per file. **Exits** with an error, writing nothing to that file, if a pattern does not match exactly once.

@@ -1,12 +1,13 @@
 // CCN Composite Eye · service worker: keeps the app itself available offline.
 // © Computational Classnotes · CC BY-NC-SA 4.0
-// Only the app's own files are cached. Calls to the CCN Cloud (wolframcloud.com) and the ZXing library from its CDN
+// Only the app's own files are cached, the camera and the code reader among them. Calls to the CCN Cloud (wolframcloud.com)
 // are never cached here: readings always come fresh from the kernel.
-const BUILD = "2026.12.02-1753";
+const BUILD = "2026.12.23-1956";
 const CACHE = "ccn-composite-eye-" + BUILD;
 const SHELL = [
   "./", "index.html", "manifest.webmanifest",
-  "vendor/jsQR-1.4.0.min.js",
+  ...["camera/ccn-camera.js", "camera/ccn-camera.css", "camera/ccn-codes.js"].map((f) => f + "?b=" + BUILD),   // with the build, so a new page never meets an old camera
+  "vendor/zxing-reader-3.1.9.js", "vendor/zxing-reader-3.1.9.wasm", "vendor/jsQR-1.4.0.min.js",
   "fonts/ibm-plex-sans-latin-400-normal.woff2", "fonts/ibm-plex-sans-latin-500-normal.woff2",
   "fonts/ibm-plex-sans-latin-600-normal.woff2", "fonts/bricolage-grotesque-latin-700-normal.woff2",
   "icons/icon.svg", "icons/icon-small.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png",

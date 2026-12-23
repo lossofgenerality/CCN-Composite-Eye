@@ -137,7 +137,7 @@ H2: F2's right hand, fingers pressed to her right temple [0.410, 0.200, 0.485, 0
 H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.460]
 ```
 
-4.3. **Several codes in one photo.** Where the browser has its own barcode reader (Chrome on Android), every code in the photo is listed, as above. Where it has none (Safari on iPhone and iPad, for example), the app's own readers list **one** code per photo; to read several, photograph each code, zooming in on it.
+4.3. **Several codes in one photo.** Every code in the photo is listed, on every device. A very small code, or a barcode held at a steep angle, may be missed: zoom in on it, hold it level and take it again.
 
 4.4. **Faces and hands.** Each face and each hand is given a box: four numbers, the left, top, right and bottom edges as fractions of the photo's width and height (0 is the left or top edge, 1 the right or bottom edge). Under the results, **Faces and hands** shows a copy of each photo with the boxes drawn on it: **orange** for faces (F1, F2 …), **teal** for hands (H1, H2 …).
 
@@ -183,7 +183,7 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 6.1. Once opened over the internet, the installed app starts without a connection.
 
-6.2. Offline, **QR codes are still read**, on the device. Other barcodes are read offline only where the browser has its own barcode reader (Chrome on Android has one); elsewhere they need a connection, for the ZXing reader.
+6.2. Offline, **barcodes and QR codes are still read**, on the device.
 
 6.3. **Text and descriptions need a connection**, because they are read in the CCN Cloud. Offline, the status line says *Couldn't reach the CCN Cloud. Check your connection.*; the codes are kept in the results.
 
