@@ -3,7 +3,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · Function Reference
 
-*Build 2026.12.24-2228 · updated 24 December 2026*
+*Build 2026.12.24-2315 · updated 24 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -41,6 +41,7 @@ AI System Programming Laboratory
 | `camera/ccn-camera.js`, `.css` | 148, 31 | the camera (sections 13 and 14) |
 | `camera/ccn-codes.js` | 80 | the code reader (section 16) |
 | `camera/ccn-reader.js` | 124 | the reader of text (sections 8 and 9) |
+| `camera/ccn-progress.js` | 59 | the eye at work, shown while a photo is read (section 17.5) |
 | `vendor/zxing-reader-3.1.9.js`, `.wasm` | — | third-party code reader: zxing-wasm (MIT) with ZXing-C++ (Apache-2.0) |
 | `vendor/jsQR-1.4.0.min.js` | — | third-party QR reader, Apache-2.0 |
 
@@ -275,13 +276,13 @@ The Wolfram section, the connection check and the claude.ai paths stood here unt
 
 17.1.1. Shows the photo in the viewfinder; sets `busy` and disables Take photo.
 
-17.1.2. Status: *Scanning for barcodes and QR codes…*
+17.1.2. The eye at work: *Looking for bar codes and QR codes*.
 
 17.1.3. `empty()`, at once: empties the results, `shots`, Figures, Faces and hands, and moves `turn` on.
 
 17.1.4. Writes `PHOTO:` with the date and time (`en-GB`, for example *29 November 2026 at 10:41*), then the `CODES:` block from `CCNCodes.read`.
 
-17.1.5. Status: *Reading the text twice…* Calls `reader.read` (section 9).
+17.1.5. The eye: *Reading the text, twice*. Calls `reader.read` (section 9), whose `step` marks each part as it ends.
 
 17.1.6. Writes `readingText` into the results, shows the figures to check, and draws the faces and hands if asked for.
 
@@ -296,6 +297,8 @@ The Wolfram section, the connection check and the claude.ai paths stood here unt
 17.3. **Tried on 23 December 2026** in Chromium with a stand-in for the website's service: readings that agree and differ, faint figures, no text, an answer cut short, a failed second reading, a refusal, a spent limit. The app has not yet been tried on a real telephone.
 
 17.4. **The real reading, 23 December 2026,** through the website, on made-up labels: a clean label (10 figures of 10 right), a table of 22 rows in a small print, photographed askew, twice (110 cells of 110 right each time), and a dim, blurred note with two smudges (every legible figure right, the smudged ones left open, not guessed). In one trial the second reading slipped by a row in twelve codes; all twelve were marked. A photo took 5 to 16 seconds.
+
+17.5. **The eye at work,** `camera/ccn-progress.js`: `CCNProgress(box, {stages})` gives `start`, `say`, `done`, `finish` and `stop` (`docs/camera-part.md`, 6a). `eye` lies over the viewfinder; `opening(win, rec)` puts another in the new window of Send to CCN Camera, which was blank until that page came. `camera.show()` keeps the live picture until the still is decoded, so that the frame is never dark between them.
 
 ## 18. The results buttons
 

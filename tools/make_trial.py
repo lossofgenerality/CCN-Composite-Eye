@@ -6,7 +6,7 @@ The copy has its own name, its own offline store and its own identity when insta
 import json, pathlib, re, shutil, sys
 root = pathlib.Path(__file__).resolve().parent.parent
 to = root / 'trial'
-FILES = ['camera/ccn-camera.js', 'camera/ccn-camera.css', 'camera/ccn-codes.js', 'camera/ccn-reader.js', 'camera/ccn-pass-key.js',
+FILES = ['camera/ccn-camera.js', 'camera/ccn-camera.css', 'camera/ccn-codes.js', 'camera/ccn-reader.js', 'camera/ccn-progress.js', 'camera/ccn-pass-key.js',
          'vendor/zxing-reader-3.1.9.js', 'vendor/zxing-reader-3.1.9.wasm', 'vendor/zxing-reader-3.1.9-LICENSE.txt',
          'vendor/jsQR-1.4.0.min.js', 'vendor/jsQR-1.4.0-LICENSE.txt',
          *[str(p.relative_to(root)) for d in ('fonts', 'icons') for p in sorted((root / d).iterdir()) if p.is_file()]]

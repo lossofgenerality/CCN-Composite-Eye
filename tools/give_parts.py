@@ -1,10 +1,10 @@
 # © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
 """Gives CCN Composite Eye's parts (camera, code reader, reader of text) to another CCN page, unchanged.
-Usage: python3 tools/give_parts.py <the page's folder> [part ...]      parts: camera codes reader panel; all when none is named
+Usage: python3 tools/give_parts.py <the page's folder> [part ...]      parts: camera codes reader progress panel; all when none is named
 The files go to <folder>/camera and <folder>/vendor. camera/SOURCE.json records the commit they came from and each file's
 SHA-256. Parts given earlier are given again with the new ones, so that one commit holds for all. Only files committed here are given, and a page's build can check its copies with check() below."""
 import hashlib, json, pathlib, subprocess, sys
-FILES = {"camera": ["camera/ccn-camera.js", "camera/ccn-camera.css"], "panel": ["camera/ccn-camera-panel.js"], "reader": ["camera/ccn-reader.js"],
+FILES = {"camera": ["camera/ccn-camera.js", "camera/ccn-camera.css"], "panel": ["camera/ccn-camera-panel.js"], "reader": ["camera/ccn-reader.js"], "progress": ["camera/ccn-progress.js"],
          "codes": ["camera/ccn-codes.js", "vendor/zxing-reader-3.1.9.js", "vendor/zxing-reader-3.1.9.wasm", "vendor/zxing-reader-3.1.9-LICENSE.txt"]}
 
 

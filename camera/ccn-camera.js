@@ -139,10 +139,13 @@ function CCNCamera(box, opt={}){
     canvas.getContext("2d").drawImage(video, (vw-sw)/2, (vh-sh)/2, sw, sh, 0, 0, canvas.width, canvas.height);
     return new Promise(res=>canvas.toBlob(res,"image/jpeg",0.92));
   }
-  function show(blob){
-    if(shotUrl) URL.revokeObjectURL(shotUrl);
-    shotUrl=URL.createObjectURL(blob); shot.src=shotUrl; shot.hidden=false; video.hidden=true; ph.hidden=true; controls(false);
+  // The live picture stays until the still is ready to be seen, so that the frame is never dark between the two
+  let shown=0;
+  async function show(blob){
+    const mine=++shown, old=shotUrl; controls(false); shotUrl=URL.createObjectURL(blob); shot.src=shotUrl; if(old) URL.revokeObjectURL(old);
+    try{ await shot.decode(); }catch(e){}
+    if(mine===shown){ shot.hidden=false; video.hidden=true; ph.hidden=true; }
   }
-  function live(){ if(stream){ shot.hidden=true; video.hidden=false; controls(true); } }
+  function live(){ shown++; if(stream){ shot.hidden=true; video.hidden=false; controls(true); } }
   return {start, stop, take, show, live, get running(){ return !!stream; }};
 }

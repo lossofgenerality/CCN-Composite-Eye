@@ -3,7 +3,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · User Manual
 
-*Build 2026.12.24-2228 · updated 24 December 2026*
+*Build 2026.12.24-2315 · updated 24 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -69,7 +69,7 @@ AI System Programming Laboratory
 
 3.6. **Choose photo** uses a picture already on the device instead.
 
-3.7. While the photo is read, the status line says *Scanning for barcodes and QR codes…*, then *Reading the text twice…* When it says **Done.**, the result is complete. **Clear** lets go of a reading that is still on its way.
+3.7. **While the photo is read,** the facets of an eye light one after another over it, and a card says what is happening: *Looking for bar codes and QR codes*, then *Reading the text, twice*. Four small marks turn orange as each stage truly ends: the codes, the whole photo, its upper part and its lower part; the part of the photo that has been read stays lit. A red mark is a stage that failed. The seconds are those gone by. When the page says **Done.**, the result is complete. **Clear** lets go of a reading that is still on its way.
 
 3.8. One photo is read at a time: the **Take photo** button is greyed out until the current one is done.
 

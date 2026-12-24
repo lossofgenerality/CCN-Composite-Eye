@@ -15,8 +15,9 @@
 | The camera opened by a button, and closed again | the two above and `camera/ccn-camera-panel.js` |
 | The code reader | `camera/ccn-codes.js`, `vendor/zxing-reader-3.1.9.js`, `.wasm` and `-LICENSE.txt` |
 | The reader of text | `camera/ccn-reader.js` |
+| The eye at work: the progress indicator | `camera/ccn-progress.js` |
 
-3. **How a page takes them.** `python3 tools/give_parts.py <the page's folder> [camera codes reader panel]` copies the committed files, unchanged and with the licence file, into the page's own repository, and records the commit and each file's SHA-256 in `camera/SOURCE.json`; its `check(folder)` names every copy that is missing or altered. Keep the two folders side by side. A page in customers' use must not load them from this app's address: a change here would then alter that page unseen.
+3. **How a page takes them.** `python3 tools/give_parts.py <the page's folder> [camera codes reader progress panel]` copies the committed files, unchanged and with the licence file, into the page's own repository, and records the commit and each file's SHA-256 in `camera/SOURCE.json`; its `check(folder)` names every copy that is missing or altered. Keep the two folders side by side. A page in customers' use must not load them from this app's address: a change here would then alter that page unseen.
 
 4. **The camera.**
 
@@ -73,6 +74,25 @@ const r = await reader.read(photo, {people: false});
    6.2.1. When the photo cannot be read at all, `read` throws; the error carries `usage` as well.
 
    6.3. Options: `room` (the most characters one picture may take, 2,400,000), `tokens` (4096), `model` (left out, the website's own is used). The website's limits for the application must allow them, and at least three calls a photo; a page crowded with text takes more, twelve at most.
+
+6a. **The eye at work.** `camera/ccn-progress.js` says what is happening over any box, with a photo in it or empty, and keeps moving meanwhile. It brings its own styles and does not darken the box.
+
+```html
+<script src="camera/ccn-progress.js"></script>
+<script>
+const eye = CCNProgress(box, {stages: [{name:"Whole", area:[0,1]}, {name:"Upper part", area:[0,.58]}, {name:"Lower part", area:[.42,1]}]});
+const n = {whole:0, upper:1, lower:2};
+eye.start("Reading the text, twice");
+const r = await reader.read(photo, {step: (part, well) => eye.done(n[part], well)});      // each part, as it is read or fails
+eye.finish();                                                                             // or eye.stop() when it fails
+</script>
+```
+
+   6a.1. `say(words)` changes the words; `done(i, false)` marks a stage that failed; `area` is the part of the box, from 0 at the top to 1 at the foot, that stays lit once the stage has ended. For a page's other work, give other stages, or none.
+
+   6a.2. **Report only what has truly happened.** It shows no percentage and no guess at the time left.
+
+   6a.3. Where the person asks the device for less motion, the facets breathe slowly instead of travelling.
 
 7. **Licences.** The reader is zxing-wasm 3.1.9 (MIT) with ZXing-C++ (Apache-2.0), unaltered; its licence file travels with it. The CCN parts are © Computational Classnotes · CC BY-NC-SA 4.0, except `ccn-camera-panel.js`, whose own notice reads: All rights reserved.
 
