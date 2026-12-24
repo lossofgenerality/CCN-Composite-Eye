@@ -109,13 +109,13 @@ ${people ? "One F line for each human face visible, its box from hairline to chi
   }
   const doubt = d => d.other.length ? `${d.raw}: the other reading gave ${d.other.join(" and ")}` : d.faint ? `${d.raw}: read faintly` : `${d.raw}: not found by the other reading`;
 
-  async function read(blob, {people=false}={}){
+  async function read(blob, {people=false, step=()=>{}}={}){      // step(part, well): "whole", "upper" or "lower" has truly been read, or has failed
     let bmp; try{ bmp=await createImageBitmap(blob); }catch(e){ throw new Error("this file does not open as a photo in this browser"); }
     const w=bmp.width, h=bmp.height, usage={calls:0, ...Object.fromEntries(COUNTS.map(k=>[k,0]))};     // of every call, a failed reading's among them
     const half = top => { const c=document.createElement("canvas"), k=Math.min(1,4000/Math.max(w,h)); c.width=Math.max(1,Math.round(w*k)); c.height=Math.max(1,Math.round(0.58*h*k));
       c.getContext("2d").drawImage(bmp,0,top?0:0.42*h,w,0.58*h,0,0,c.width,c.height); return pass(c,c.width,c.height,PART,false,usage); };
     try{
-      const [one,a,b] = await Promise.all([pass(bmp,w,h,"",people,usage), ...[true,false].map(t=>half(t).catch(e=>({fault:e})))]);
+      const [one,a,b] = await Promise.all([pass(bmp,w,h,"",people,usage).then(x=>{ step("whole",true); return x; }), ...[true,false].map(t=>half(t).then(x=>{ step(t?"upper":"lower",true); return x; }, e=>{ step(t?"upper":"lower",false); return {fault:e}; }))]);
       const parts=[a,b].filter(x=>!x.fault); one.fault = a.fault || b.fault || (parts.some(x=>!x.whole) ? new Error("it was not finished") : null);
       compare(one, parts); one.usage=usage; return one;
     } catch(e){ e.usage=usage; throw e; } finally { bmp.close?.(); }
