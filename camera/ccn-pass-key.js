@@ -1,19 +1,26 @@
 /* © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
-   ccn-pass-key.js · one pass-key a person, for CCN's applications. Last updated 24 December 2026, 05:14 UTC.
-   The person loads the pass-key once. Our website signs each pass-key twice: as accepted, when it is made, and as
+   ccn-pass-key.js · one login for CCN's applications. Last updated 24 December 2026, 22:34 UTC.
+   A page takes this file by <script src="ccn-pass-key.js" data-application="its id in our website's table"></script>, before
+   any script of its own that reads the address. signIn() goes to our website, where the person signs in once for everything,
+   and comes back to this page as it was: the same address, with whatever stood after it. What comes back is a code that
+   serves once and only together with a secret that never left this browser; it is changed here for a ticket, which opens this
+   application alone. The page then asks check(): {ok, opens, person}. signIn() is to be called when check() answers "none" or
+   "ended"; after "refused" or "again" only when the person presses a button, or a page could go to and fro without end.
+
+   THE HIDDEN WAY BACK: a pass-key pasted by hand. The person loads the pass-key once. Our website signs each pass-key twice: as accepted, when it is made, and as
    cancelled, when it ends. Both are verified here, with the website's public keys, before the pass-key is sent; the
-   website then verifies them again and gives this device a ticket in exchange. Only the ticket is kept: the pass-key is
+   website then verifies them again and gives this device a ticket in exchange. Only the ticket is kept, under the application's own name (KEEP): the pass-key is
    never stored, logged, shown again or put in an address. CCN's pages stand at one web address, so they share the ticket.
    Every answer is {ok, opens, code, message}. Codes of a refused pass-key: "not_ours", "altered", "cancelled". With no
    connection the code is "offline", and "unsure" when the list of cancellations cannot be trusted: neither is a refusal,
    and the ticket stays, but nothing new opens. */
 'use strict';
 window.CCNPassKey = (() => {
-  const SERVER = 'https://freeform.compdatanotes.com', KEEP = 'ccn-pass-ticket', MAKE = SERVER + '/pass-key', LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-  const SAY = {                                              // the website's own words, in ff_passkey.py
-    not_ours: 'This is not a CCN pass-key. A pass-key begins with CCN- and is made at ' + MAKE,
-    altered: 'This pass-key is incomplete, or it has been altered. Please copy the whole of it again, or make a new one at ' + MAKE,
-    cancelled: 'This pass-key has been cancelled. A new one is made at ' + MAKE,
+  const SERVER = 'https://freeform.compdatanotes.com', APP = document.currentScript.dataset.application || '', KEEP = 'ccn-pass-ticket-' + APP, ASKED = 'ccn-sign-in-', MAKE = SERVER + '/pass-key', LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const SAY = {                                              // each leads to the sign-in, whatever was typed: nobody needs a pass-key
+    not_ours: 'You do not need a pass-key, and that is not one. Please press Sign in.',
+    altered: 'You do not need a pass-key, and that one is incomplete or altered. Please press Sign in.',
+    cancelled: 'That pass-key has been cancelled, and you do not need another. Please press Sign in.',
     unsure: 'Pass-keys cannot be verified just now. Please try again in a moment.' };
   const no = code => ({ ok: false, code, message: SAY[code] });
   let here = '';                                             // for a browser that keeps nothing: this visit only
@@ -28,6 +35,32 @@ window.CCNPassKey = (() => {
     try { const j = await r.json(); if (j && typeof j.ok === 'boolean') return j; } catch (e) {}
     return { ok: false, code: 'offline', message: 'CCN did not answer as expected. Please try again in a moment.' };
   }
+  // ---------- the one login ----------
+  const PAGE = location.origin + location.pathname.replace(/index\.html$/, '');
+  const b64 = b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), random = () => b64(crypto.getRandomValues(new Uint8Array(32)));
+  async function signIn() {
+    const state = random(), secret = random();
+    try {
+      localStorage.setItem(ASKED + state, JSON.stringify({ secret, rest: location.search + location.hash, t: Date.now() }));
+      const challenge = b64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret))));
+      location.replace(SERVER + '/enter?' + new URLSearchParams({ application: APP, page: PAGE, state, challenge }));
+      return { ok: false, code: 'leaving', message: 'Going to the sign-in…' };
+    } catch (e) { return { ok: false, code: 'again', message: 'This browser keeps nothing for this page, so you cannot be signed in here. A private window is often the cause.' }; }
+  }
+  function back() {                                          // at the opening of the page: what our website sent back, wiped from the address at once
+    let mine = null;
+    const m = /^#ccn-(?:code=([\w-]+)|(refused))&ccn-state=([\w-]+)$/.exec(location.hash);
+    try {
+      if (m) mine = JSON.parse(localStorage.getItem(ASKED + m[3]) || 'null');
+      for (const k of Object.keys(localStorage)) if (k.startsWith(ASKED) && (m && k === ASKED + m[3] || !(JSON.parse(localStorage.getItem(k)).t > Date.now() - 36e5))) localStorage.removeItem(k);
+    } catch (e) {}
+    if (!m) return null;
+    history.replaceState(history.state, '', location.pathname + (mine ? mine.rest : location.search));
+    if (!mine) return null;                                  // this browser asked for no such thing: it is not heeded
+    if (m[2]) return { ok: false, code: 'refused', message: 'This application is not open to your account.' };
+    return ask('/api/pass-key/enter', { code: m[1], secret: mine.secret, application: APP, page: PAGE }).then(({ ticket: t, ...j }) => { if (j.ok && t) keep(t); return j; });
+  }
+  let arrived = back();
   // ---------- the two signatures: ECDSA, P-256, SHA-256 ----------
   const bytes = hex => Uint8Array.from(hex.match(/../g) || [], x => parseInt(x, 16));
   const hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
@@ -56,16 +89,18 @@ window.CCNPassKey = (() => {
       return cancelled.some(c => c.ident === id) ? no('cancelled') : null;
     } catch (e) { return no('unsure'); }                     // no list, or a browser that cannot verify: nothing opens
   }
-  const none = { ok: false, code: 'none', message: 'Please load your pass-key first.' };
+  const none = { ok: false, code: 'none', message: 'Please sign in.' };
   const ended = (j, asked) => { if (j.code === 'ended' && ticket() === asked) keep(''); return j; };   // a newer ticket, loaded meanwhile, is left alone
   const held = async (path, body) => { const t = ticket(); return t ? ended(await ask(path, body, true), t) : none; };
   return {
-    ticket,
+    KEEP, ticket,
     async load(text) {
       const refused = await verify(text); if (refused) return refused;
-      const { ticket: t, ...j } = await ask('/api/pass-key/load', { pass_key: String(text) }); if (j.ok && t) keep(t); return j;
+      const { ticket: t, ...j } = await ask('/api/pass-key/load', { pass_key: String(text) }); if (j.ok && t) keep(t); return SAY[j.code] ? no(j.code) : j;
     },
-    check: () => held('/api/pass-key/check', {}),
+    signIn,
+    async check() { const j = await arrived; arrived = null; return j || held('/api/pass-key/check', {}); },
+    signOut: SERVER + '/logout',                             // out of the website, and so out of every application
     async forget() { const j = await held('/api/pass-key/forget', {}); if (j.ok) keep(''); return j; },
     read: request => held('/api/eye-witness/read', request),   // the Eye-Witness alone uses this
     tell(el, message) {                                      // the message in its place on the page, the address in it as a link

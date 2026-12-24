@@ -3,7 +3,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · Function Reference
 
-*Build 2026.12.24-0517 · updated 24 December 2026*
+*Build 2026.12.24-2228 · updated 24 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -383,13 +383,13 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 
 20.9.6. a line in the builder's log says what arrived.
 
-20.10. **With a pass-key: the trial page alone, 23 December 2026.** `tools/make_trial.py` adds `camera/ccn-pass-key.js`, copied unchanged from GitHub eye-witness-builder, and points `EYE_WITNESS_URL` at that builder's own trial page. Where that file is absent, sections 20.1 to 20.9 hold as before.
+20.10. **With the one login: the trial page alone, 24 December 2026.** `tools/make_trial.py` adds `camera/ccn-pass-key.js`, the file of GitHub eye-witness-builder unchanged, and points `EYE_WITNESS_URL` at that builder's own trial page. Where that file is absent, sections 20.1 to 20.9 hold as before.
 
-20.10.1. *Pass-key*, at the top, opens one box under the camera. The website signs each pass-key twice, as accepted and, when it ends, as cancelled; `CCNPassKey.load()` verifies both signatures here, with the website's public keys, so a pass-key that is not ours, is altered or is cancelled is never sent. `CCNPassKey.tell(element, message)` writes the answer, with the address of the pass-key page as a link, in the box and in the status line. A good pass-key is sent once and never kept; the website gives the device a ticket, held in `localStorage["ccn-pass-ticket"]`.
+20.10.1. The Eye asks for no sign-in. Send to CCN Camera opens that page, which sends the person to CCN's website to sign in if this browser needs it. Both pages share the ticket the website then gives, kept in `localStorage` under `CCNPassKey.KEEP`; no password and no pass-key is kept. **The hidden way back,** at `trial/?pass-key`: a box for a pass-key pasted by hand. `CCNPassKey.load()` verifies its two signatures, as accepted and as cancelled, here, so nothing typed is sent unless the website signed it. `CCNPassKey.tell(element, message)` writes the answer.
 
-20.10.2. Send to CCN Camera is always shown, and closed, with *Needs a pass-key*, until the ticket opens `ccn-camera`. Photographs are read without one.
+20.10.2. Send to CCN Camera is always shown, and is open once a photo has been read.
 
-20.10.3. `sendWithPassKey()`: asks the website at each press; puts the photo and its reading in `ccn-handoff`, with the reader's whole result as `read` (`fault` as a sentence, or `null` when there was none; `null` when the photo was not read), so that the builder need not pay for the reading again; opens the builder at `#eye-id=<id>`. Nothing goes on the clipboard. If it is refused, or the photo cannot be kept, the new window is closed and the reason is said. Having no connection closes nothing.
+20.10.3. `sendWithPassKey()`: asks the website at each press whether the ticket holds; having none, or an ended one, is no refusal, since CCN Camera's page sees to the sign-in; puts the photo and its reading in `ccn-handoff`, with the reader's whole result as `read` (`fault` as a sentence, or `null` when there was none; `null` when the photo was not read), so that the builder need not pay for the reading again; opens the builder at `#eye-id=<id>`. Nothing goes on the clipboard. If it is refused, or the photo cannot be kept, the new window is closed and the reason is said. Having no connection closes nothing.
 
 ## 21. Build stamp and updates
 

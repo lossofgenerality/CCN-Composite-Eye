@@ -26,9 +26,9 @@ page = change(source, [
     ('<h1>CCN Composite Eye</h1>', '<h1>CCN Composite Eye (trial)</h1>', 1),
     ('content="Composite Eye">', 'content="Eye trial">', 1),
     ('const CACHE_PREFIX = "ccn-composite-eye-";', 'const CACHE_PREFIX = "ccn-ceye-trial-";', 1),
-    # the trial alone has the pass-key, and sends to CCN Camera's own trial page
+    # the trial alone knows our website's one login, and sends to CCN Camera's own trial page
     ('EYE_WITNESS_URL: "https://lossofgenerality.github.io/eye-witness-builder/"', 'EYE_WITNESS_URL: "https://lossofgenerality.github.io/eye-witness-builder/trial/"', 1),
-    ('<script src="camera/ccn-camera.js', f'<script src="camera/ccn-pass-key.js?b={build}"></script>\n<script src="camera/ccn-camera.js', 1),
+    ('<script src="camera/ccn-camera.js', f'<script src="camera/ccn-pass-key.js?b={build}" data-application="ccn-camera"></script>\n<script src="camera/ccn-camera.js', 1),
 ], 'index.html')
 worker = change((root / 'sw.js').read_text(encoding='utf-8'), [('"ccn-composite-eye-"', '"ccn-ceye-trial-"', 2),
     ('"camera/ccn-reader.js"]', '"camera/ccn-reader.js", "camera/ccn-pass-key.js"]', 1)], 'sw.js')
