@@ -1,7 +1,7 @@
 /* © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
-   ccn-pass-key.js · one pass-key for CCN Composite Eye and CCN Camera. Last updated 23 December 2026, 21:48 UTC.
+   ccn-pass-key.js · one pass-key a person, for CCN's applications. Last updated 24 December 2026, 04:34 UTC.
    The person loads the pass-key once. Our website gives this device a ticket in exchange, and only the ticket is kept:
-   the pass-key is never stored, logged, shown again or put in an address. Both pages stand at one web address, so they
+   the pass-key is never stored, logged, shown again or put in an address. CCN's pages stand at one web address, so they
    share the ticket. Every answer is {ok, opens, code, message}; with no connection the code is "offline", which is not
    a refusal: the ticket stays. */
 'use strict';
