@@ -3,7 +3,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · Function Reference
 
-*Build 2026.12.02-1753 · updated 2 December 2026*
+*Build 2026.12.24-0436 · updated 24 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -30,15 +30,17 @@ AI System Programming Laboratory
 
 | File | Lines | Role |
 |---|---|---|
-| `index.html` | 424 | the whole app: markup, styles and script |
+| `index.html` | 476 | the whole app: markup, styles and script |
 | `sw.js` | 28 | service worker: installing and working offline |
 | `manifest.webmanifest` | — | name, icons, colours and screenshots for installing |
-| `tools/make_trial.py` | 36 | builds `trial/`, a copy of the new version that can stand beside the app in use |
-| `tools/stamp_build.py` | 20 | stamps the build number before each commit |
+| `tools/make_trial.py` | 40 | builds `trial/`, a copy of the new version that can stand beside the app in use |
+| `tools/give_parts.py` | 33 | gives the camera and the reader to another CCN page |
+| `tools/make_docs.js` | 52 | makes the screenshots and the two PDFs again |
+| `tools/stamp_build.py` | 21 | stamps the build number before each commit |
 | `kernel/CameraKernel.wl` | 63 | the old CCN Cloud kernel, no longer called |
 | `camera/ccn-camera.js`, `.css` | 148, 31 | the camera (sections 13 and 14) |
 | `camera/ccn-codes.js` | 80 | the code reader (section 16) |
-| `camera/ccn-reader.js` | 121 | the reader of text (sections 8 and 9) |
+| `camera/ccn-reader.js` | 124 | the reader of text (sections 8 and 9) |
 | `vendor/zxing-reader-3.1.9.js`, `.wasm` | — | third-party code reader: zxing-wasm (MIT) with ZXing-C++ (Apache-2.0) |
 | `vendor/jsQR-1.4.0.min.js` | — | third-party QR reader, Apache-2.0 |
 
@@ -498,6 +500,10 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 ## 25. `tools/make_trial.py`
 
 25.1. Run after `tools/stamp_build.py`. Writes only inside `trial/`: the app with its own name, identity, offline store (`ccn-ceye-trial-`), and `noindex` for search engines. It stops if the page has changed so that a replacement no longer fits.
+
+25.2. `tools/give_parts.py <folder> [part ...]`: `docs/camera-part.md`, section 3.
+
+25.3. `node tools/make_docs.js [shots] [pdf]`: the screenshots, taken of the app with the example photo as its camera and a stand-in for the reading, and `docs/user-guide.pdf` and `docs/reference.pdf`. Run it after the other tools. It needs Playwright and pandoc, and sends nothing.
 
 ## 26. The old CCN Cloud kernel (`CameraKernel`)
 

@@ -3,7 +3,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · on every device
 
-*Build 2026.12.02-1753 · updated 2 December 2026*
+*Build 2026.12.24-0436 · updated 24 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -68,7 +68,7 @@ AI System Programming Laboratory
 |---|---|
 | ![On an iPad](screenshots/ipad-light.png) | ![On a computer](screenshots/desktop-light.png) |
 
-3.6. The screenshots were taken with a simulated camera pointed at the example photo (a dispatch desk with two AI-generated people, `screenshots/example-scene.png`; the user manual, section 4), with stand-ins for the CCN Cloud and for an Android phone's own barcode reader. On a device, the reading comes from the CCN Cloud itself, and the codes from the device.
+3.6. The screenshots were taken with a simulated camera pointed at the example photo (a dispatch desk with two AI-generated people, `screenshots/example-scene.png`; the user manual, section 4), and with a stand-in for the AI model's reading; the codes were read by the app itself. `tools/make_docs.js` makes them again. On a device, the reading comes through CCN's website.
 
 ---
 

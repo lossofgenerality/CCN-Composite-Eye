@@ -3,7 +3,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · User Manual
 
-*Build 2026.12.02-1753 · updated 2 December 2026*
+*Build 2026.12.24-0436 · updated 24 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -81,7 +81,7 @@ AI System Programming Laboratory
 
 ![The example photo: a dispatch desk with two people, objects, text and three codes](screenshots/example-scene.png)
 
-4.2. Its result, with *Also mark faces and hands* ticked, as an earlier version wrote it; the headings are the same:
+4.2. A result for it, with *Also mark faces and hands* ticked; the wording differs from one reading to the next:
 
 ```
 PHOTO: 29 November 2026 at 04:52

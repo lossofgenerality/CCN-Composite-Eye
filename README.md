@@ -81,6 +81,8 @@ The address answers only once the website has a sealed key for the application `
 | `vendor/jsQR-1.4.0.min.js` | the QR reader used where the first cannot run (Apache-2.0, `jsQR-1.4.0-LICENSE.txt`) |
 | `tools/stamp_build.py` | stamps the build number and date into `index.html` and `sw.js` before each commit |
 | `tools/make_trial.py` | builds `trial/`, a copy of the new version that can stand beside the app in use |
+| `tools/give_parts.py` | gives the camera and the reader to another CCN page, unchanged, with a record of the commit |
+| `tools/make_docs.js` | makes the screenshots and the two PDFs again |
 | `docs/mobile.md` | delivery and installing, with screenshots; read first |
 | `docs/user-guide.md`, `.pdf` | the user manual |
 | `docs/reference.md`, `.pdf` | every constant, function and event handler, described |
