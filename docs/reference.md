@@ -3,7 +3,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · Function Reference
 
-*Build 2026.12.24-2315 · updated 24 December 2026*
+*Build 2026.12.24-2324 · updated 24 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -276,13 +276,13 @@ The Wolfram section, the connection check and the claude.ai paths stood here unt
 
 17.1.1. Shows the photo in the viewfinder; sets `busy` and disables Take photo.
 
-17.1.2. The eye at work: *Looking for bar codes and QR codes*.
+17.1.2. The eye at work: *Looking for codes*.
 
 17.1.3. `empty()`, at once: empties the results, `shots`, Figures, Faces and hands, and moves `turn` on.
 
 17.1.4. Writes `PHOTO:` with the date and time (`en-GB`, for example *29 November 2026 at 10:41*), then the `CODES:` block from `CCNCodes.read`.
 
-17.1.5. The eye: *Reading the text, twice*. Calls `reader.read` (section 9), whose `step` marks each part as it ends.
+17.1.5. The eye: *Reading the text twice*. Calls `reader.read` (section 9), whose `step` marks each part as it ends.
 
 17.1.6. Writes `readingText` into the results, shows the figures to check, and draws the faces and hands if asked for.
 
