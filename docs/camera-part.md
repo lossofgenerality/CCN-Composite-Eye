@@ -16,7 +16,7 @@
 | The code reader | `camera/ccn-codes.js`, `vendor/zxing-reader-3.1.9.js`, `.wasm` and `-LICENSE.txt` |
 | The reader of text | `camera/ccn-reader.js` |
 
-3. **How a page takes them.** Copy the files into the page's own repository when it is built, with the licence file, and keep the two folders side by side. A page in customers' use must not load them from this app's address: a change here would then alter that page unseen.
+3. **How a page takes them.** `python3 tools/give_parts.py <the page's folder> [camera codes reader panel]` copies the committed files, unchanged and with the licence file, into the page's own repository, and records the commit and each file's SHA-256 in `camera/SOURCE.json`; its `check(folder)` names every copy that is missing or altered. Keep the two folders side by side. A page in customers' use must not load them from this app's address: a change here would then alter that page unseen.
 
 4. **The camera.**
 

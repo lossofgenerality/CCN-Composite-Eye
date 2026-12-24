@@ -387,7 +387,7 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 
 20.10.2. Send to CCN Camera is always shown, and closed, with *Needs a pass-key*, until the ticket opens `ccn-camera`. Photographs are read without one.
 
-20.10.3. `sendWithPassKey()`: asks the website at each press; puts the photo and its reading in `ccn-handoff`, with the reader's whole result as `read` (`fault` as a sentence, empty when there was none; `null` when the photo was not read), so that the builder need not pay for the reading again; opens the builder at `#eye-id=<id>`. Nothing goes on the clipboard. If it is refused, or the photo cannot be kept, the new window is closed and the reason is said. Having no connection closes nothing.
+20.10.3. `sendWithPassKey()`: asks the website at each press; puts the photo and its reading in `ccn-handoff`, with the reader's whole result as `read` (`fault` as a sentence, or `null` when there was none; `null` when the photo was not read), so that the builder need not pay for the reading again; opens the builder at `#eye-id=<id>`. Nothing goes on the clipboard. If it is refused, or the photo cannot be kept, the new window is closed and the reason is said. Having no connection closes nothing.
 
 ## 21. Build stamp and updates
 

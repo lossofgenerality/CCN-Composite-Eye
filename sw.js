@@ -2,7 +2,7 @@
 // © Computational Classnotes · CC BY-NC-SA 4.0
 // Only the app's own files are cached, the camera and the code reader among them. Photos and readings
 // are never kept here: they go to and come from CCN's website.
-const BUILD = "2026.12.24-0428";
+const BUILD = "2026.12.24-0430";
 const CACHE = "ccn-composite-eye-" + BUILD;
 const SHELL = [
   "./", "index.html", "manifest.webmanifest",
