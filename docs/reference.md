@@ -3,7 +3,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · Function Reference
 
-*Build 2026.12.24-0436 · updated 24 December 2026*
+*Build 2026.12.24-0517 · updated 24 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -385,7 +385,7 @@ The owner's decision 6.4 (29 November 2026): the photos go to the CCN Camera bui
 
 20.10. **With a pass-key: the trial page alone, 23 December 2026.** `tools/make_trial.py` adds `camera/ccn-pass-key.js`, copied unchanged from GitHub eye-witness-builder, and points `EYE_WITNESS_URL` at that builder's own trial page. Where that file is absent, sections 20.1 to 20.9 hold as before.
 
-20.10.1. *Pass-key*, at the top, opens one box under the camera. The pass-key is sent once and never kept; the website gives the device a ticket, held in `localStorage["ccn-pass-ticket"]`.
+20.10.1. *Pass-key*, at the top, opens one box under the camera. The website signs each pass-key twice, as accepted and, when it ends, as cancelled; `CCNPassKey.load()` verifies both signatures here, with the website's public keys, so a pass-key that is not ours, is altered or is cancelled is never sent. `CCNPassKey.tell(element, message)` writes the answer, with the address of the pass-key page as a link, in the box and in the status line. A good pass-key is sent once and never kept; the website gives the device a ticket, held in `localStorage["ccn-pass-ticket"]`.
 
 20.10.2. Send to CCN Camera is always shown, and closed, with *Needs a pass-key*, until the ticket opens `ccn-camera`. Photographs are read without one.
 
