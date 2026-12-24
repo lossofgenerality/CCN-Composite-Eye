@@ -75,7 +75,7 @@ const r = await reader.read(photo, {people: false});
 
    6.3. Options: `room` (the most characters one picture may take, 2,400,000), `tokens` (4096), `model` (left out, the website's own is used). The website's limits for the application must allow them, and at least three calls a photo; a page crowded with text takes more, twelve at most.
 
-6a. **The eye at work.** `camera/ccn-progress.js` is a small turning eye, 44 to 52 points across, and a few words in one slim line at the lower edge of any box, with a photo in it or empty. It brings its own styles, and the rest of the box stays clear.
+6a. **The eye at work.** `camera/ccn-progress.js` is a small turning eye, 44 to 52 points across, and a few words in one slim line at the lower edge of any box, with a photo in it or empty. It brings its own styles, and the rest of the box stays clear. Its background is translucent, as the keypad's of the Free Form editor (`#ffffff80`, in the dark `#1a1c2180`, no blur); the eye is opaque, and a halo keeps the words readable. It follows `data-theme` on the page's root, `light` or `dark`, and otherwise the device.
 
 ```html
 <script src="camera/ccn-progress.js"></script>
