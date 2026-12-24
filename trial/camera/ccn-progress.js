@@ -10,8 +10,10 @@ function CCNProgress(box, opt={}){
   const doc=box.ownerDocument, win=doc.defaultView, stages=opt.stages||[], COLOURS=[[250,143,43],[255,190,92],[255,122,162],[25,179,166]];      // CCN's orange, its light, the camera's pink, the teal of the marks
   if(!doc.getElementById("ccnprog-style")) doc.head.append(Object.assign(doc.createElement("style"), {id:"ccnprog-style", textContent:`
 .ccnprog{position:absolute;left:8px;bottom:8px;z-index:3;box-sizing:border-box;width:max-content;max-width:calc(100% - 16px);display:flex;align-items:center;gap:8px;padding:2px 14px 2px 2px;border-radius:999px;pointer-events:none;
-  background:rgba(255,255,255,.93);color:#17202B;box-shadow:0 1px 8px rgba(0,0,0,.25);font:500 .82rem/1.25 var(--body,system-ui,sans-serif);opacity:0;transition:opacity .25s}.ccnprog.on{opacity:1}
-.ccnprog canvas{flex:none}.ccnprog-sec{color:#5d6977;font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}`}));
+  --p-back:#ffffff80;--p-ink:#0b1118;--p-halo:#fff;--p-disc:#fff;      /* as translucent as the keypad of the Free Form editor, and no blur */
+  background:var(--p-back);color:var(--p-ink);font:600 .84rem/1.25 var(--body,system-ui,sans-serif);text-shadow:0 0 1px var(--p-halo),0 0 2px var(--p-halo),0 0 3px var(--p-halo),0 0 4px var(--p-halo),0 0 6px var(--p-halo),0 0 9px var(--p-halo);opacity:0;transition:opacity .25s}.ccnprog.on{opacity:1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ccnprog{--p-back:#1a1c2180;--p-ink:#fff;--p-halo:#0b0f14;--p-disc:#1a1c21}}:root[data-theme="dark"] .ccnprog{--p-back:#1a1c2180;--p-ink:#fff;--p-halo:#0b0f14;--p-disc:#1a1c21}
+.ccnprog canvas{flex:none;border-radius:50%;background:var(--p-disc)}.ccnprog-sec{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}`}));
   const el=(tag,cls)=>Object.assign(doc.createElement(tag),{className:cls});
   let root=null, canvas, g, now, sec, began=0, frame=0, ending=0, state=[], cells=[], lit=[], W=0, E=0, last=0;
   const still = () => win.matchMedia("(prefers-reduced-motion:reduce)").matches;

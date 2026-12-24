@@ -23,7 +23,7 @@ window.CCN_EYE_CONFIG = window.CCN_EYE_CONFIG || {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Eye trial">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.24-2324">
+<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.24-2327">
 <script>try{ const t=localStorage.getItem("ccn-composite-eye-theme"); if(t==="dark" || t==="light") document.documentElement.dataset.theme=t; }catch(e){}</script>
 <style>
 /* Layout: one centred column — viewfinder on top, shutter bar, transcript box below */
@@ -169,17 +169,17 @@ input[type=file]{display:none}
 </div>
 
 <script src="vendor/jsQR-1.4.0.min.js"></script>
-<script src="camera/ccn-codes.js?b=2026.12.24-2324"></script>
-<script src="camera/ccn-reader.js?b=2026.12.24-2324"></script>
-<script src="camera/ccn-progress.js?b=2026.12.24-2324"></script>
-<script src="camera/ccn-pass-key.js?b=2026.12.24-2324" data-application="ccn-camera"></script>
-<script src="camera/ccn-camera.js?b=2026.12.24-2324"></script>
+<script src="camera/ccn-codes.js?b=2026.12.24-2327"></script>
+<script src="camera/ccn-reader.js?b=2026.12.24-2327"></script>
+<script src="camera/ccn-progress.js?b=2026.12.24-2327"></script>
+<script src="camera/ccn-pass-key.js?b=2026.12.24-2327" data-application="ccn-camera"></script>
+<script src="camera/ccn-camera.js?b=2026.12.24-2327"></script>
 <script>
 /* CCN Composite Eye · © Computational Classnotes · CC BY-NC-SA 4.0
    Photos are read by camera/ccn-reader.js through CCN's own website, which holds the AI key; no key is kept or typed here.
    APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
-const APP_BUILD = "2026.12.24-2324";
-const UPDATED = "24 December 2026, 23:24 UTC";
+const APP_BUILD = "2026.12.24-2327";
+const UPDATED = "24 December 2026, 23:27 UTC";
 const CFG = window.CCN_EYE_CONFIG || {};
 const EYE_URL = String(CFG.EYE_WITNESS_URL || "https://lossofgenerality.github.io/eye-witness-builder/");
 
@@ -376,7 +376,7 @@ const EYE = EYE_URL.replace(/#.*$/,"");
 // The new window is not left blank while the website is asked and the photo is put by: the same eye, over the same photo
 function opening(win, rec){
   try{
-    const d=win.document, look=getComputedStyle(document.body), box=d.createElement("div"), img=d.createElement("img"); d.title="Opening CCN Camera";
+    const d=win.document, look=getComputedStyle(document.body), box=d.createElement("div"), img=d.createElement("img"); d.title="Opening CCN Camera"; d.documentElement.dataset.theme = dark() ? "dark" : "light";
     d.head.append(Object.assign(d.createElement("meta"), {name:"viewport", content:"width=device-width, initial-scale=1"})); d.body.style.cssText="margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:"+look.backgroundColor;
     box.style.cssText="position:relative;width:min(640px,calc(100vw - 32px));border-radius:14px;overflow:hidden;min-height:240px"; img.alt="The photo being sent"; img.style.cssText="display:block;width:100%;max-height:80vh;object-fit:cover"; img.src=URL.createObjectURL(rec.blob); img.onload=()=>URL.revokeObjectURL(img.src);
     box.append(img); d.body.append(box); const e=CCNProgress(box, {stages:[{name:"Website asked"}, {name:"Photo ready", area:[0,1]}]}); e.start("Opening CCN Camera"); return e;
