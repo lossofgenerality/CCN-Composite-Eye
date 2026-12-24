@@ -12,6 +12,7 @@
 | Part | Files |
 |---|---|
 | The camera: viewfinder, zoom, torch, tap to focus, camera switch, shutter | `camera/ccn-camera.js`, `camera/ccn-camera.css` |
+| The camera opened by a button, and closed again | the two above and `camera/ccn-camera-panel.js` |
 | The code reader | `camera/ccn-codes.js`, `vendor/zxing-reader-3.1.9.js`, `.wasm` and `-LICENSE.txt` |
 | The reader of text | `camera/ccn-reader.js` |
 
@@ -39,6 +40,20 @@ cam.stop();                      // let the camera go: call it whenever the came
 
    4.3. The torch, focus and optical zoom appear only where the browser offers them. The camera needs an `https` address.
 
+   4.4. **For a page whose main business is something else,** `camera/ccn-camera-panel.js` opens the camera by a button, gives one photo and lets the camera go:
+
+```html
+<button id="open" type="button">Camera</button><div id="place" hidden></div>
+<script src="camera/ccn-camera.js"></script>
+<script src="camera/ccn-camera-panel.js"></script>
+<script>
+const panel = CCNCameraPanel(document.getElementById("place"), {onPhoto: file => { /* a File, photo-20261224-043000.jpg */ }});
+document.getElementById("open").onclick = panel.open;      // also panel.close() and panel.isOpen
+</script>
+```
+
+   Its other options: `camera` (the camera's own options, 4.1), `words` (`take`, `close`), `takeClass` and `closeClass` (the page's own button classes). Where no live picture runs, *Take photo* opens the device's own camera. It closes when the page is hidden. The page's styles must not undo `hidden` on the place.
+
 5. **The code reader.** `await CCNCodes.read(photo)` gives every code once, `[{format: "EAN-13", value: "5012345678900"}, …]`, or `[]`. `CCNCodes.ready()` fetches the reader early. `CCNCodes.setup({base: "…/"})` names the folder of the two reader files where it is not `../vendor/` beside the script.
 
 6. **The reader of text.**
@@ -51,13 +66,15 @@ const r = await reader.read(photo, {people: false});
 </script>
 ```
 
-   6.1. It gives `lines` (each with `text`, `where`, `sure`: `r`, `p` or `i`, and `doubt`, the figures to check with their places in the text), `only` (lines with figures that the second reading alone saw), `figures` and `doubts` (how many), `fault` (the second reading failed), `whole` (false when there was more text than could be read), `caption`, `objects`, `notes`, and `faces` and `hands` when `people` is true.
+   6.1. It gives `lines` (each with `text`, `where`, `sure`: `r`, `p` or `i`, and `doubt`, the figures to check with their places in the text), `only` (lines with figures that the second reading alone saw), `figures` and `doubts` (how many), `fault` (the second reading failed), `whole` (false when there was more text than could be read), `side` (the longest side, in pixels, at which the whole photo was sent), `usage` (`calls`, `input_tokens`, `output_tokens`, `cache_read_input_tokens` and `cache_creation_input_tokens`, over every call, a failed second reading's included), `caption`, `objects`, `notes`, and `faces` and `hands` when `people` is true.
 
    6.2. **A page must show the doubts.** `reader.doubt(d)` puts one into words. Where `fault` is set, or `whole` is false, it must say so. It must never choose between two readings.
 
+   6.2.1. When the photo cannot be read at all, `read` throws; the error carries `usage` as well.
+
    6.3. Options: `room` (the most characters one picture may take, 2,400,000), `tokens` (4096), `model` (left out, the website's own is used). The website's limits for the application must allow them, and at least three calls a photo; a page crowded with text takes more, twelve at most.
 
-7. **Licences.** The reader is zxing-wasm 3.1.9 (MIT) with ZXing-C++ (Apache-2.0), unaltered; its licence file travels with it. The CCN parts are © Computational Classnotes · CC BY-NC-SA 4.0.
+7. **Licences.** The reader is zxing-wasm 3.1.9 (MIT) with ZXing-C++ (Apache-2.0), unaltered; its licence file travels with it. The CCN parts are © Computational Classnotes · CC BY-NC-SA 4.0, except `ccn-camera-panel.js`, whose own notice reads: All rights reserved.
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0
