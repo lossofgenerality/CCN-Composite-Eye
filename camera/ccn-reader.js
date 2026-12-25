@@ -4,6 +4,8 @@
      const reader = CCNReader({url: "https://freeform.compdatanotes.com/api/ai/<application>/messages"});
      const r = await reader.read(photo, {people: false});
      {caption, lines, objects, notes, faces, hands, only, figures, doubts, fault, whole, side, usage, asked, answered, readers}
+   headers: a function, asked at each call, for an application that is open to signed-in people alone:
+     headers: () => ({authorization: "Bearer " + ticket}). It goes to url and to "all" beside it; an entry of others has its own.
    people: true also lists and boxes each face and hand; it is off unless asked for.
    The photo goes to CCN's own website, which holds the keys; no key is asked for or written in a page.
    HOW A FIGURE IS READ MORE THAN ONCE. The photo goes to the website once, at the application's address "all" (together: another
@@ -13,7 +15,7 @@
    WITHOUT THAT ADDRESS, or where it fails, the photo is read once, by url, or by the next of others: [{url}] where that fails; `fault`
    then says that nothing was compared. Grown from Nessa's reader (GitHub terminal). */
 function CCNReader(opt){
-  const LIST = [{url:opt.url, model:opt.model}, ...(opt.others || [opt.second])].filter(x=>x && x.url);
+  const LIST = [{url:opt.url, model:opt.model, headers:opt.headers}, ...(opt.others || [opt.second])].filter(x=>x && x.url);
   const ALL = opt.together || (/\/messages$/.test(opt.url||"") ? opt.url.replace(/messages$/, "all") : "");
   const ROOM = opt.room || 2400000, TOKENS = opt.tokens || 4096;   // ROOM: the most characters one picture may take
   const rules = people => `You are reading a picture for a faithful record of what can be SEEN. Rules:
@@ -32,7 +34,7 @@ ${people ? "One F line for each human face visible, its box from hairline to chi
   const none = () => ({calls:0, ...Object.fromEntries(COUNTS.map(k=>[k,0]))});
   const COUNTS = ["input_tokens","output_tokens","cache_read_input_tokens","cache_creation_input_tokens"];
   const question = (content, people) => ({system:rules(people), max_tokens:TOKENS, messages:[{role:"user",content}]});
-  const post = (url, body, seconds) => fetch(url, {method:"POST", signal:AbortSignal.timeout?.(seconds*1000), headers:{"content-type":"application/json"}, body:JSON.stringify(body)});
+  const post = (url, body, seconds, more) => fetch(url, {method:"POST", signal:AbortSignal.timeout?.(seconds*1000), headers:{...(more ? more() : {}), "content-type":"application/json"}, body:JSON.stringify(body)});
   const failed = (j, status) => Object.assign(new Error(String((j.error && (j.error.message||j.error)) || "HTTP "+status)), {status});
   // One model's answer, counted; a refusal is paid for too
   function take(j, status, usage, by){
@@ -43,13 +45,13 @@ ${people ? "One F line for each human face visible, its box from hairline to chi
     return {text:(j.content||[]).filter(c=>c.type==="text").map(c=>c.text).join(""), stop:j.stop_reason};
   }
   async function call(content, people, usage, by){
-    let r, j; try{ r = await post(by.url, {...(by.model?{model:by.model}:{}), ...(by.effort?{effort:by.effort}:{}), ...question(content,people)}, 120); j = await r.json().catch(()=>({})); }
+    let r, j; try{ r = await post(by.url, {...(by.model?{model:by.model}:{}), ...(by.effort?{effort:by.effort}:{}), ...question(content,people)}, 120, by.headers); j = await r.json().catch(()=>({})); }
     catch(e){ usage.calls++; (usage.each[by.n] ||= none()).calls++; throw e; }
     return take(j, r.status, usage, by);
   }
   // The website reads with every model and compares. It sends one line of JSON for each thing done: who reads, each that has ended, the result. null: it has no such address, or could not
   async function throughWebsite(content, people, step){
-    let r; try{ r = await post(ALL, question(content,people), 200); }catch(e){ if(e instanceof TypeError) return null; throw e; }
+    let r; try{ r = await post(ALL, question(content,people), 200, opt.headers); }catch(e){ if(e instanceof TypeError) return null; throw e; }
     if(r.status===404 || r.status>=500) return null;
     if(!r.ok) throw failed(await r.json().catch(()=>({})), r.status);
     const words=new TextDecoder(), body=r.body.getReader(); let rest="", end=null, first=false;

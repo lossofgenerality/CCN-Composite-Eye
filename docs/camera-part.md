@@ -85,6 +85,8 @@ const r = await reader.read(photo, {people: false});
 
    6.4.3. `step(part, well)` marks what has truly ended: `first`, when one model has read the photo, and `all`, when their readings have been compared (`well` is false where one of them did not answer).
 
+   6.4.3a. **For signed-in people alone.** Some applications, CCN Camera among them, answer only a person who has signed in at the website. The page then gives `headers`, a function asked at each call: `headers: () => ({authorization: "Bearer " + ticket})`. Without a ticket that holds, `read` throws an error whose `status` is 401, or 403 where the application is not open to that person; the page then leads them to the sign-in. An entry of `others` has its own `headers`.
+
    6.4.4. **Without that address,** or where it fails, the photo is read once, by `url`, or by the next of `others: [{url}]` (`second: {url}` is the old way of writing it) where that fails. Nothing is compared then, and `fault` says so.
 
 6a. **The eye at work.** `camera/ccn-progress.js` is a small turning eye, 44 to 52 points across, and a few words in one slim line at the lower edge of any box, with a photo in it or empty. It brings its own styles, and the rest of the box stays clear. Its background is translucent, as the keypad's of the Free Form editor (`#ffffff80`, in the dark `#1a1c2180`, no blur); the eye is opaque, and a halo keeps the words readable. It follows `data-theme` on the page's root, `light` or `dark`, and otherwise the device.
