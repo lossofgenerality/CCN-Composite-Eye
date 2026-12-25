@@ -270,7 +270,11 @@ The Wolfram section, the connection check and the claude.ai paths stood here unt
 
 16.1.3b. **Where no bar code has been read,** the whole picture is drawn out in the same way, level and then upright, for EAN, UPC-A and Code 128.
 
-16.1.4. **Only if nothing was found,** the browser's `BarcodeDetector`; **last,** `jsQR`, which reads QR codes alone.
+16.1.4. **Only if ZXing-C++ found nothing, or could not run,** the browser's own `BarcodeDetector`, in browsers that have one (`native`), on the photo at 1600 px. Its answer is given as it stands: the test of 16.1.3a is not made on it. **Last,** if that found nothing either, `jsQR` (`qrOnly`), which reads one QR code and no bar code.
+
+16.1.5. **Which of the three read a code is not recorded,** neither on the page nor in what goes to CCN Camera: `tidy` keeps only the kind and the value.
+
+16.1.6. **The AI models take no part in this.** They are asked to copy the print (section 8.3), the digits beneath the bars included, which stand under `TEXT:`. The page does not compare those digits with the code.
 
 16.2. `CCNCodes.ready()` fetches the reader; the app calls it at start. A failure is forgotten, and the next photo tries again. `CCNCodes.setup({base})`: `docs/camera-part.md`.
 

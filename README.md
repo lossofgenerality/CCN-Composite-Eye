@@ -39,7 +39,9 @@ Computational Classnotes
 
 2.2. **Every figure is read more than once.** The photo goes once to CCN's website, where every AI model that CCN has given the app reads the whole of it at the same moment; the website compares their readings and sends back one result. A figure on which they differ, or which was read faintly, is marked under **Figures**, with what the others gave. Between two readings nothing is chosen; of three or more, the value that more than half of them give stands, still marked. Where one model alone answers, it reads the photo a second time. Readings can still be wrong together, so anything important is to be checked on the paper.
 
-2.2.1. The AI models are reached through CCN's own server, which holds the keys (section 6): no key is asked for or kept in the page. The codes are read on the device, by a reader kept in the app (ZXing-C++), with or without a connection; the browser's own reader and jsQR stand behind it.
+2.2.1. The AI models are reached through CCN's own server, which holds the keys (section 6): no key is asked for or kept in the page.
+
+2.2.2. **Who reads the bar codes.** The telephone does, not the AI models. The app carries a free reader, ZXing, which measures the bars on the device itself, with or without a connection. Only if it finds nothing is the browser's own reader asked, where the browser has one, and last jsQR, which reads QR codes alone. The app does not record which of them read a code. The AI models read the print, including the digits beneath the bars.
 
 2.3. The camera: the rear camera by default, a switch to the front camera where the device has two, the torch where the phone has one, tap to focus where the phone allows it, and zoom (the slider, − and +, pinch, or Ctrl/⌘ and scroll). A photo holds exactly what the viewfinder shows.
 

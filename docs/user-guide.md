@@ -131,6 +131,10 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 4.3. **Several codes in one photo.** Every code in the photo is listed, on every device. A very small code, or a barcode held at a steep angle, may be missed: zoom in on it, hold it level and take it again. A shop barcode too far off to be read with certainty is left out rather than guessed: come nearer.
 
+4.3.1. **Who reads the bar codes.** Your device does, not the AI models. The app carries a free reader called ZXing, which measures the bars in the photo on the device itself, and so works without a connection. If it finds nothing, the reader built into your browser is asked, where there is one; and last a small reader, jsQR, for QR codes alone. The app does not record which of them read a code; it was most probably ZXing, which is always asked first.
+
+4.3.2. **The digits beneath the bars** are print, and so the AI models read them, under **TEXT:**. What stands under **CODES:** comes from the bars themselves. The app does not compare the two: where both are given and they differ, look at the label.
+
 4.4. **Faces and hands.** Each face and each hand is given a box: four numbers, the left, top, right and bottom edges as fractions of the photo's width and height (0 is the left or top edge, 1 the right or bottom edge). Under the results, **Faces and hands** shows a copy of each photo with the boxes drawn on it: **orange** for faces (F1, F2 …), **teal** for hands (H1, H2 …).
 
 ![Faces and hands marked on the example photo](screenshots/iphone-marks-light.png)
