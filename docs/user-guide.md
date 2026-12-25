@@ -3,7 +3,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · User Manual
 
-*Build 2026.12.25-0318 · updated 24 December 2026*
+*Build 2026.12.25-0337 · updated 24 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -69,7 +69,7 @@ AI System Programming Laboratory
 
 3.6. **Choose photo** uses a picture already on the device instead.
 
-3.7. **While the photo is read,** a small eye turns at its lower edge, its facets lighting one after another, beside a few words that say what is happening: *Looking for codes*, *The AI models are reading*, *One has read it*. Its rim has three arcs, which turn orange as each stage truly ends: the codes, the first AI model's reading, and every AI model's reading. A red arc is a stage that failed, or in which one of the models did not answer. The seconds are those gone by. When the page says **Done.**, the result is complete. **Clear** lets go of a reading that is still on its way.
+3.7. **While the photo is read,** a small eye turns at its lower edge, its facets lighting one after another, beside a few words that say what is happening: *Looking for codes*, *The AI models are reading*, *One has read it*. Its rim has three arcs, which turn orange as each stage truly ends: the codes, the first AI model's reading, and the readings compared. A red arc is a stage that failed, or in which one of the models did not answer. The seconds are those gone by. When the page says **Done.**, the result is complete. **Clear** lets go of a reading that is still on its way.
 
 3.8. One photo is read at a time: the **Take photo** button is greyed out until the current one is done.
 
@@ -143,7 +143,7 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 4.5. When nothing is found, the app says so: *[No barcodes or QR codes found]*, *[No text found]*, and *[None]* under FACES or HANDS.
 
-4.5.1. **Figures: what to check.** Every AI model that CCN has given the app reads the whole photo by itself, and every figure is compared. Under **Figures**, those on which the readings differ, and those read faintly, are marked in orange, with what the other reading gave. Where three models or more have read, the value that more than half of them give is shown, still marked. A line of which a part could not be read is listed too. In the results the same lines end in *[CHECK …]*. The app never chooses between two readings: look at the label or paper itself.
+4.5.1. **Figures: what to check.** Every AI model that CCN has given the app reads the whole photo by itself, and CCN's website compares every figure. Under **Figures**, those on which the readings differ, and those read faintly, are marked in orange, with what the other reading gave. Where three models or more have read, the value that more than half of them give is shown, still marked. A line of which a part could not be read is listed too. In the results the same lines end in *[CHECK …]*. The app never chooses between two readings: look at the label or paper itself.
 
 4.5.2. Where all the readings agree, they can still be wrong together. Check anything important.
 
