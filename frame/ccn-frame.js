@@ -83,7 +83,7 @@ const CCNFrame = (() => {
     const up=button("Update",update,true); up.title=`Fetch the newest version. This is build ${build}.`; up.hidden=!/^https?:$/.test(location.protocol); row.append(brand,tools,up);
     note=el("div","ccnf-note"); note.hidden=true; noteText=el("p"); noteText.setAttribute("role","status"); noteBtn=el("button","ccnf-b"); noteBtn.type="button"; note.append(noteText,noteBtn);
     head.replaceChildren(row,note);
-    if(foot) foot.replaceChildren(el("p","",`Build ${build}`+(opt.updated?` · last updated ${opt.updated}`:"")), el("p","",`© ${opt.owner||"Computational Classnotes"} · All rights reserved. No copying or cloning without written permission.`));
+    if(foot) foot.replaceChildren(el("p","",`Build ${build}`+(opt.updated?` · last updated ${opt.updated}`:"")), el("p","",`© ${opt.owner||"Computational Classnotes"} · All rights reserved. No copying or cloning without written permission.`), ...(opt.foot||[]));
     const q=new URLSearchParams(location.search); if(q.has("reinstall")){ q.delete("reinstall"); q.delete(KEY); window.history.replaceState(chosen && !kept() ? {[KEY]:chosen} : null,"",location.pathname+(q.size||[...q].length?"?"+q:"")+location.hash); say(opt.fresh || `This is the newest version: build ${build}.`); }
     if(store && "serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
     if(opt.watch!==false){ newer(); doc.addEventListener("visibilitychange",newer); setInterval(newer,30*60*1000); }

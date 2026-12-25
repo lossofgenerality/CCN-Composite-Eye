@@ -31,6 +31,7 @@ One head, one **Update**, one **Install**, one light and dark switch, one foot, 
 | `logo` as an element | a picture that stands in the page already |
 | `after` | a sentence added to the directions for installing |
 | `fresh` | the sentence shown after Update; otherwise the build |
+| `foot` | the page's own elements for the foot, below its two lines |
 | `watch` | `false` for a page that looks for a newer version by itself |
 
 Colours and width are settings of the style: `--ccnf-width`, `--ccnf-pad`, `--ccnf-back`, `--ccnf-ink`, `--ccnf-soft`, `--ccnf-line`. The page's letters are `--ccn-body` and `--ccn-display`. The page's own dark colours stand under `:root[data-theme="dark"]`; the frame always sets `data-theme`, and one choice holds for all CCN pages at one address. Where a page may keep nothing in the browser (a published witness page), the choice lasts while the page is open and through Update; at the next opening the device's own setting holds.
