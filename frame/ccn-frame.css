@@ -1,0 +1,29 @@
+/* CCN page frame: the head, the notices and the foot of every CCN page, and CCN's letters.
+   © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+   A page changes the look by these settings alone (docs/page-frame.md): --ccnf-width, --ccnf-pad, --ccnf-back, --ccnf-ink, --ccnf-line, --ccnf-soft. */
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(../fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;font-display:swap;src:url(../fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:600 700;font-display:swap;src:url(../fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-weight:700;font-display:swap;src:url(../fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2")}
+:root{--ccn-display:"Bricolage Grotesque",system-ui,sans-serif;--ccn-body:"IBM Plex Sans",system-ui,"Noto Sans","Noto Naskh Arabic","Geeza Pro",sans-serif;
+  --ccnf-width:1080px;--ccnf-pad:0px;--ccnf-back:none;--ccnf-ink:#17202a;--ccnf-soft:#5d6977;--ccnf-line:#d3d9e0;--ccnf-card:#fff;--ccnf-text:#17202a}
+:root[data-theme="dark"]{--ccnf-ink:#e7ebef;--ccnf-soft:#97a3b0;--ccnf-line:#2c3642;--ccnf-card:#1a2129;--ccnf-text:#e7ebef}
+header.ccnf{display:block;margin:0;max-width:none;background:var(--ccnf-back);color:var(--ccnf-ink);font-family:var(--ccn-body);
+  padding:max(var(--ccnf-pad),env(safe-area-inset-top,0px)) max(var(--ccnf-pad),env(safe-area-inset-right,0px)) var(--ccnf-pad) max(var(--ccnf-pad),env(safe-area-inset-left,0px))}
+.ccnf-row{display:flex;align-items:center;gap:12px;max-width:var(--ccnf-width);margin:0 auto}
+.ccnf-brand{display:flex;gap:12px;align-items:center;min-width:0;flex:1 1 0}.ccnf-brand>div{min-width:0}
+header.ccnf .ccnf-mark{flex:none;box-sizing:border-box;width:56px;height:56px;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+span.ccnf-mark{display:grid;place-items:center;background:#FA8F2B;color:#17202B;font:700 1.1rem var(--ccn-display)}
+header.ccnf h1{font:700 1.5rem/1.25 var(--ccn-display);letter-spacing:-.01em;margin:0;color:inherit;text-wrap:balance}
+.ccnf-sub{margin:2px 0 0;font-size:.875rem;line-height:1.4;color:var(--ccnf-soft)}
+.ccnf-tools{flex:none;display:flex;gap:8px}
+.ccnf-b{appearance:none;box-sizing:border-box;min-height:44px;background:transparent;border:1px solid var(--ccnf-line);color:inherit;font:500 .9rem var(--ccn-body);padding:8px 14px;border-radius:8px;cursor:pointer}
+.ccnf-b.main{background:#FA8F2B;border-color:#FA8F2B;color:#17202B;font-weight:600}
+.ccnf-b:focus-visible{outline:3px solid #FA8F2B;outline-offset:2px}.ccnf-b.main:focus-visible{outline-color:currentColor}
+.ccnf-b[hidden],.ccnf-note[hidden]{display:none}
+.ccnf-note{box-sizing:border-box;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:var(--ccnf-width);margin:12px auto 0;background:var(--ccnf-card);color:var(--ccnf-text);border:1px solid var(--ccnf-line);border-left:4px solid #FA8F2B;border-radius:8px;padding:10px 12px;font-size:.9rem;line-height:1.5}
+.ccnf-note p{margin:0;flex:1 1 220px;min-width:0}
+footer.ccnf{box-sizing:border-box;max-width:calc(var(--ccnf-width) + 2*var(--ccnf-pad));margin:0 auto;padding:12px var(--ccnf-pad) var(--ccnf-pad);border-top:1px solid var(--ccnf-line);font:400 .8rem/1.5 var(--ccn-body);color:var(--ccnf-soft);text-align:left}
+footer.ccnf p{margin:0}
+@media (max-width:600px){.ccnf-sub{display:none}.ccnf-row{flex-wrap:wrap}.ccnf-tools{order:3;flex-basis:100%}.ccnf-tools:not(:has(.ccnf-b:not([hidden]))){display:none}header.ccnf h1{font-size:1.2rem}header.ccnf .ccnf-mark{width:48px;height:48px;border-radius:12px}}
+@media print{.ccnf-tools,.ccnf-row>.ccnf-b,.ccnf-note{display:none}}

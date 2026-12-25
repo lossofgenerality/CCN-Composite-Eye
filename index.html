@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
+<!-- © Computational Classnotes · All rights reserved. No copying or cloning without written permission. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-19ziJJsJpzRQ5hMeEFkK2XgmRyyQRT3t7PhSlYGbW10=' 'sha256-oPiIc8qh5LXLR+7uDmSKdz0nQOu6P+OpP4zXe1RVS3I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://freeform.compdatanotes.com; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self' blob:; base-uri 'none'; form-action 'self'">
+<script src="frame/ccn-frame.js?b=2026.12.25-0203" data-build="2026.12.25-0203" data-store="ccn-composite-eye-"></script>
+<link rel="stylesheet" href="frame/ccn-frame.css?b=2026.12.25-0203">
 <script>
 /* The page's settings. No key is kept or asked for: the website holds it (scripts/ff_keys.py, application composite-eye). */
 window.CCN_EYE_CONFIG = window.CCN_EYE_CONFIG || {
@@ -22,19 +25,14 @@ window.CCN_EYE_CONFIG = window.CCN_EYE_CONFIG || {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Composite Eye">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.25-0031">
-<script>try{ const t=localStorage.getItem("ccn-composite-eye-theme"); if(t==="dark" || t==="light") document.documentElement.dataset.theme=t; }catch(e){}</script>
+<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.25-0203">
 <style>
 /* Layout: one centred column — viewfinder on top, shutter bar, transcript box below */
-@font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"IBM Plex Sans";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"IBM Plex Sans";font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Bricolage Grotesque";font-weight:700;font-display:swap;src:url(fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2")}
 :root{
   --bg:#eef1f4; --surface:#ffffff; --fg:#17202a; --muted:#5d6977; --line:#d3d9e0;
   --accent:#FA8F2B; --accent-ink:#A35206; --accent-fg:#17202B; --frame:#17202B; --ok:#2f7d4f; --err:#b2342a;
   --ccncam-frame:var(--frame); --ccncam-accent:var(--accent); --ccncam-accent-fg:var(--accent-fg); --ccncam-display:var(--display); --ccncam-mono:var(--mono);
-  --display:"Bricolage Grotesque",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --display:var(--ccn-display); --body:var(--ccn-body); --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#12171d; --surface:#1a2129; --fg:#e7ebef; --muted:#97a3b0; --line:#2c3642;
@@ -46,8 +44,7 @@ html,body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
-.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
-h1{font-family:var(--display);font-weight:700;font-size:1.5rem;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.wrap{--ccnf-width:640px;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 .bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .shutter{appearance:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:10px;
   background:var(--accent);color:var(--accent-fg);font:700 1rem var(--display);padding:12px 22px;border-radius:999px}
@@ -82,40 +79,20 @@ input[type=file]{display:none}
 .legend{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px}
 .sw{display:inline-block;width:14px;height:10px;border-radius:3px;border:2.5px solid}
 .sw.face{border-color:#FA8F2B}.sw.hand{border-color:#19B3A6;margin-left:6px}
-.credit{margin-top:8px;padding-top:12px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}
-.credit a{color:inherit}
 .ghost:disabled{opacity:.5;cursor:default}
 .hint{margin:0;font-size:.8rem;color:var(--muted)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.top > div{min-width:0}
-.brand{display:flex;gap:12px;align-items:center;min-width:0}
-.brand > div{min-width:0}
-.mark{flex:none;width:56px;height:56px;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
-@media (max-width:420px){.mark{width:48px;height:48px;border-radius:12px}}
-.headbtns{flex:none;margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .ghost.main{flex:none;background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
-@media (max-width:600px){.top{flex-wrap:wrap}.brand{flex:1 1 0}.headbtns{order:3;flex-basis:100%}h1{font-size:1.2rem;line-height:1.25}}
 .notice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:.9rem}
 .notice p{margin:0;flex:1 1 220px;min-width:0}
 #stt-passbox label{flex:1 1 100%;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--fg)}
 #stt-passbox input{flex:1 1 200px;min-width:0;box-sizing:border-box;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font:400 1rem var(--mono)}
 #stt-passbox p{flex:1 1 100%}#stt-passbox p:empty{display:none}
-.credit p{margin:0}
 </style>
 
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <div class="brand">
-    <img class="mark" src="icons/icon.svg" width="56" height="56" alt="">
-    <div>
-    <h1>CCN Composite Eye</h1>
-    </div>
-    </div>
-    <div class="headbtns"><button class="ghost" id="stt-install" type="button" hidden>Install</button><button class="ghost" id="stt-theme" type="button">Dark</button><button class="ghost" id="stt-pass" type="button" aria-expanded="false" aria-controls="stt-passbox" hidden>Pass-key</button></div>
-    <button class="ghost main" id="stt-reinstall" type="button">↻ Update</button>
-  </header>
+  <header class="ccnf"></header>
 
   <div id="stt-vf"></div>
 
@@ -125,8 +102,6 @@ input[type=file]{display:none}
     <span class="status" id="stt-status" role="status"></span>
     <button class="ghost" id="stt-again" type="button" hidden>Read it again</button>
   </div>
-  <div class="notice" id="stt-installhelp" hidden><p id="stt-installtext"></p><button class="ghost" id="stt-installclose" type="button">Close</button></div>
-  <div class="notice" id="stt-update" hidden><p>A newer version of CCN Composite Eye is available.</p><button class="ghost" id="stt-reload" type="button">Update now</button></div>
   <form class="notice" id="stt-passbox" autocomplete="off" hidden>
     <label for="stt-passkey">Paste your CCN pass-key here, once on each device</label>
     <input id="stt-passkey" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" data-lpignore="true" data-1p-ignore>
@@ -162,22 +137,19 @@ input[type=file]{display:none}
     <div id="stt-marklist" class="marklist"></div>
   </section>
 
-  <footer class="credit">
-    <p>© Computational Classnotes · CC BY-NC-SA 4.0</p>
-  </footer>
+  <footer class="ccnf"></footer>
 </div>
 
-<script src="vendor/jsQR-1.4.0.min.js"></script>
-<script src="camera/ccn-codes.js?b=2026.12.25-0031"></script>
-<script src="camera/ccn-reader.js?b=2026.12.25-0031"></script>
-<script src="camera/ccn-progress.js?b=2026.12.25-0031"></script>
-<script src="camera/ccn-camera.js?b=2026.12.25-0031"></script>
+<script src="vendor/jsQR-1.4.0.min.js?b=2026.12.25-0203"></script>
+<script src="camera/ccn-codes.js?b=2026.12.25-0203"></script>
+<script src="camera/ccn-reader.js?b=2026.12.25-0203"></script>
+<script src="camera/ccn-progress.js?b=2026.12.25-0203"></script>
+<script src="camera/ccn-camera.js?b=2026.12.25-0203"></script>
 <script>
-/* CCN Composite Eye · © Computational Classnotes · CC BY-NC-SA 4.0
+/* CCN Composite Eye · © Computational Classnotes · All rights reserved
    Photos are read by camera/ccn-reader.js through CCN's own website, which holds the AI key; no key is kept or typed here.
-   APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
-const APP_BUILD = "2026.12.25-0031";
-const UPDATED = "25 December 2026, 00:31 UTC";
+   The head, Update, Install, the dark switch and the foot are the CCN page frame (docs/page-frame.md). */
+const APP_BUILD = CCNFrame.build;
 const CFG = window.CCN_EYE_CONFIG || {};
 const EYE_URL = String(CFG.EYE_WITNESS_URL || "https://lossofgenerality.github.io/eye-witness-builder/");
 
@@ -327,7 +299,8 @@ $("stt-clear").onclick = () => { empty(); busy=false; snap.disabled=false; camer
 // ---------- The one login (camera/ccn-pass-key.js; on the trial page only, for now) ----------
 // Reading a photo asks for no sign-in. Send to CCN Camera opens that page, and it is that page which sees to the sign-in, if this browser needs one.
 // The hidden way back, at trial/?pass-key: a pass-key pasted by hand. Without that file nothing of this is shown.
-const pass=window.CCNPassKey, passBtn=$("stt-pass"), passBox=$("stt-passbox"), passKey=$("stt-passkey"), passSay=$("stt-passsay"), forgetBtn=$("stt-passforget");
+const pass=window.CCNPassKey, passBtn=Object.assign(document.createElement("button"),{id:"stt-pass",type:"button",className:"ccnf-b",textContent:"Pass-key",hidden:true}), passBox=$("stt-passbox"), passKey=$("stt-passkey"), passSay=$("stt-passsay"), forgetBtn=$("stt-passforget");
+passBtn.setAttribute("aria-expanded","false"); passBtn.setAttribute("aria-controls","stt-passbox");
 let opened = !!(pass && pass.ticket());      // a ticket holds until the website says that it does not: no connection is no refusal
 function heed(j){ opened = j.ok ? (j.opens||[]).includes("ccn-camera") : !!pass.ticket(); showSend(); return j.ok && opened; }
 function passTell(t, cls){ pass.tell(passSay, t); passSay.className="status"+(cls?" "+cls:""); }
@@ -412,75 +385,10 @@ shareBtn.onclick = async () => {
   try{ await navigator.share({title:"CCN Composite Eye", text:out.value}); }catch(e){ if(e && e.name!=="AbortError") setStatus("Sharing was not possible on this device.","err"); }
 };
 
-// ---------- Dark and light: the device's own setting until the switch is used, then the choice is kept ----------
-const themeBtn=$("stt-theme"), root=document.documentElement, dark=()=>root.dataset.theme ? root.dataset.theme==="dark" : matchMedia("(prefers-color-scheme:dark)").matches;
-const themeName=()=>{ themeBtn.textContent = dark() ? "Light" : "Dark"; themeBtn.setAttribute("aria-label","Use the "+(dark()?"light":"dark")+" colours"); };
-themeBtn.onclick = () => { root.dataset.theme = dark() ? "light" : "dark"; try{ localStorage.setItem("ccn-composite-eye-theme", root.dataset.theme); }catch(e){} themeName(); };
-matchMedia("(prefers-color-scheme:dark)").addEventListener("change", themeName); themeName();
-
-// ---------- Build stamp, newer versions, installing ----------
-$("stt-reinstall").title = "Fetch the newest version. This is build " + APP_BUILD + ", updated " + UPDATED + ". The results on the screen are not kept.";
-async function checkNewer(){
-  if(!/^https?:$/.test(location.protocol)) return;
-  try{
-    const t = await (await fetch("index.html?u="+Date.now(),{cache:"no-store"})).text();
-    const m = t.match(/const APP_BUILD = "([^"]+)"/);
-    if(m && m[1] !== APP_BUILD) $("stt-update").hidden = false;
-  }catch(e){}
-}
-// ---------- UPDATE: reinstall the app inside itself, on the user's click ----------
-// The CCN rule for every app (GitHub ccn-hoshino-and-colleagues, common/app-delivery.md, 7; owner, 29 November 2026, 14:28),
-// from GitHub ccn-vtube's updater. Offline nothing is changed. Online it deletes only this app's caches and service worker,
-// refreshes the files the page loaded past the browser's cache, and reloads; the installed icon
-// is not touched. It waits while a photo is being read.
-const CACHE_PREFIX = "ccn-composite-eye-";
-const reinstalled = /[?&]reinstall=/.test(location.search);
-let armed = false;
-if(reinstalled) history.replaceState(null, "", location.pathname + location.hash);
-async function ccnReinstall(){
-  if(location.protocol === "file:"){ setStatus("Updating needs the app's web address.","err"); return; }
-  if(busy){ setStatus("A photo is being read. Wait for Done, then update.","err"); return; }
-  if(out.value.trim() && !armed){   // the results are not kept by a reload: say so once, and update on the second press
-    armed = true; setTimeout(()=>{ armed = false; }, 20000);
-    setStatus("Updating reloads the app and empties the results. Copy or share them first, or press Update again to update now.","err"); return; }
-  setStatus("Updating…");
-  try{ const r = await fetch(location.pathname + "?u=" + Date.now(), {cache:"no-store"}); if(!r.ok) throw new Error(r.status); }
-  catch(e){ setStatus("No connection: the app was not changed. Try again online.","err"); return; }
-  const base = location.origin + location.pathname.replace(/[^/]*$/, "");
-  const own = [...new Set(performance.getEntriesByType("resource").map(e=>e.name).filter(u=>u.startsWith(base)))];
-  try{ for(const k of await caches.keys()) if(k.startsWith(CACHE_PREFIX)) await caches.delete(k); }catch(e){}
-  try{ const reg = await navigator.serviceWorker?.getRegistration(); if(reg && reg.scope===base) await reg.unregister(); }catch(e){}
-  await Promise.all(own.map(u=>fetch(u,{cache:"reload"}).catch(()=>{})));
-  location.replace(location.pathname + "?reinstall=" + Date.now() + location.hash);
-}
-const reinstallBtn = $("stt-reinstall");
-reinstallBtn.onclick = ccnReinstall;
-$("stt-reload").onclick = ccnReinstall;
-if(reinstalled) setTimeout(()=>setStatus("This is the newest version: build " + APP_BUILD + ", " + UPDATED + ".","ok"), 1500);
-checkNewer();
-document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") checkNewer(); });
-setInterval(checkNewer, 30*60*1000);
-if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")) navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
-
-const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-const installBtn=$("stt-install"), installHelp=$("stt-installhelp"), installText=$("stt-installtext");
-let deferred=null;
-const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
-window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); deferred=e; if(!standalone) installBtn.hidden=false; });
-window.addEventListener("appinstalled", ()=>{ installBtn.hidden=true; installHelp.hidden=true; setStatus("Installed.","ok"); });
-if(!standalone && (ios || /^https:$/.test(location.protocol))) installBtn.hidden=false;
-installBtn.onclick = async () => {
-  if(deferred){ deferred.prompt(); try{ await deferred.userChoice; }catch(e){} deferred=null; return; }
-  installText.textContent = ios
-    ? "On iPhone or iPad: open this page in Safari, tap Share, then Add to Home Screen, then Add."
-    : /firefox/i.test(navigator.userAgent)
-      ? "Firefox cannot install web apps. Open this page in Chrome, Edge or Safari to install it."
-      : /^https:$/.test(location.protocol)
-        ? "Use your browser's menu: Chrome or Edge, Install app (or Add to Home screen); Safari on a Mac, File, then Add to Dock."
-        : "Installing needs the app's https address, not a file opened from disk.";
-  installHelp.hidden=false;
-};
-$("stt-installclose").onclick = () => { installHelp.hidden=true; };
+// ---------- The page frame ----------
+CCNFrame.setup({name:document.title, tools:[passBtn],
+  busy:()=>busy && "A photo is being read. Wait for Done, then update.",
+  unsaved:()=>out.value.trim() && "Updating reloads the app and empties the results. Copy or share them first, or press Update again to update now."});
 
 $("stt-copy").onclick = async () => {
   try{ await navigator.clipboard.writeText(out.value); setStatus("Copied.","ok"); }
