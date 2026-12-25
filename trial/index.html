@@ -4,9 +4,10 @@
 <head>
 <meta charset="utf-8">
 <script>
-/* The page's settings. No key is kept or asked for: the website holds it (scripts/ff_keys.py, application composite-eye). */
+/* The page's settings. No key is kept or asked for: the website holds it (scripts/ff_keys.py, applications composite-eye and composite-eye-second). */
 window.CCN_EYE_CONFIG = window.CCN_EYE_CONFIG || {
   READER_URL: "https://freeform.compdatanotes.com/api/ai/composite-eye/messages",
+  SECOND_URL: "https://freeform.compdatanotes.com/api/ai/composite-eye-second/messages",
   EYE_WITNESS_URL: "https://lossofgenerality.github.io/eye-witness-builder/trial/"
 };
 </script>
@@ -23,7 +24,7 @@ window.CCN_EYE_CONFIG = window.CCN_EYE_CONFIG || {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Eye trial">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.25-0031">
+<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.25-0156">
 <script>try{ const t=localStorage.getItem("ccn-composite-eye-theme"); if(t==="dark" || t==="light") document.documentElement.dataset.theme=t; }catch(e){}</script>
 <style>
 /* Layout: one centred column — viewfinder on top, shutter bar, transcript box below */
@@ -169,17 +170,17 @@ input[type=file]{display:none}
 </div>
 
 <script src="vendor/jsQR-1.4.0.min.js"></script>
-<script src="camera/ccn-codes.js?b=2026.12.25-0031"></script>
-<script src="camera/ccn-reader.js?b=2026.12.25-0031"></script>
-<script src="camera/ccn-progress.js?b=2026.12.25-0031"></script>
-<script src="camera/ccn-pass-key.js?b=2026.12.25-0031" data-application="ccn-camera"></script>
-<script src="camera/ccn-camera.js?b=2026.12.25-0031"></script>
+<script src="camera/ccn-codes.js?b=2026.12.25-0156"></script>
+<script src="camera/ccn-reader.js?b=2026.12.25-0156"></script>
+<script src="camera/ccn-progress.js?b=2026.12.25-0156"></script>
+<script src="camera/ccn-pass-key.js?b=2026.12.25-0156" data-application="ccn-camera"></script>
+<script src="camera/ccn-camera.js?b=2026.12.25-0156"></script>
 <script>
 /* CCN Composite Eye · © Computational Classnotes · CC BY-NC-SA 4.0
    Photos are read by camera/ccn-reader.js through CCN's own website, which holds the AI key; no key is kept or typed here.
    APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
-const APP_BUILD = "2026.12.25-0031";
-const UPDATED = "25 December 2026, 00:31 UTC";
+const APP_BUILD = "2026.12.25-0156";
+const UPDATED = "25 December 2026, 01:56 UTC";
 const CFG = window.CCN_EYE_CONFIG || {};
 const EYE_URL = String(CFG.EYE_WITNESS_URL || "https://lossofgenerality.github.io/eye-witness-builder/");
 
@@ -187,7 +188,7 @@ function initSnap(){
 const $ = id => document.getElementById(id);
 const snap=$("stt-snap"), cam=$("stt-cam"), out=$("stt-out"), status=$("stt-status"), again=$("stt-again"), people=$("stt-people");
 let busy=false;
-const reader = CCNReader({url:String(CFG.READER_URL||"")});
+const reader = CCNReader({url:String(CFG.READER_URL||""), second:CFG.SECOND_URL ? {url:String(CFG.SECOND_URL)} : null});
 let shots=[];      // the photo on the screen, as a list of one or none, which is what CCN Camera takes: {when, whenText, blob, type, codes, reading, faces, hands}, for Send to CCN Camera
 const marksBox=$("stt-marks"), markList=$("stt-marklist"), checksBox=$("stt-checks"), checkList=$("stt-checklist");
 function setStatus(t, cls){ status.textContent=t; status.className="status"+(cls?" "+cls:""); }
@@ -250,6 +251,8 @@ function showChecks(r){
   if(r.fault) say("The second reading failed, so its figures have not all been read twice. Rely on none of them until it is read again.");
   else if(r.doubts) say("Every figure was read twice. "+r.doubts+" of "+r.figures+(r.doubts===1?" is":" are")+" not certain: look at the label or paper itself.");
   else if(r.figures) say("Every figure was read twice, and the two readings agree"+(r.figures>1?" on all "+r.figures:"")+". Both can still be wrong together, so check anything important.");
+  if(r.figures && r.readers==="both" && !r.fault) say("The two readings are by two different AI models.");
+  else if(r.figures && r.readers && !r.fault) say("One of the two AI models did not answer for the whole photo, so the other read in its place.");
   if(!r.whole) say("There was more text than could be read. Photograph the rest separately.");
   if(doubtful.length || r.only.length){
     const ul=el("ul"); card.append(ul);
