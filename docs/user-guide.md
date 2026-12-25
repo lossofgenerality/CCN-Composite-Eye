@@ -3,7 +3,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · User Manual
 
-*Build 2026.12.25-0031 · updated 24 December 2026*
+*Build 2026.12.25-0156 · updated 24 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -230,7 +230,7 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 ## 10. Privacy
 
-10.1. Each photo is sent to CCN's website, which passes it to an outside AI company to be read. It is reduced to at most 2576 pixels on its longer side, and its two parts are sent as well. The app and the website keep no copy.
+10.1. Each photo is sent to CCN's website, which passes it to two outside AI companies to be read, each by its own AI model: the whole photo to one, its upper and lower parts to the other, or all of it to either when the other does not answer. It is reduced to at most 2576 pixels on its longer side, The app and the website keep no copy.
 
 10.2. Barcodes and QR codes are read on the device and are not sent anywhere for reading.
 

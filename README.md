@@ -3,7 +3,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye
 
-*Build 2026.12.25-0031 · updated 24 December 2026*
+*Build 2026.12.25-0156 · updated 24 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory  
@@ -59,6 +59,7 @@ The settings are the first block in `<head>`:
 <script>
 window.CCN_EYE_CONFIG = window.CCN_EYE_CONFIG || {
   READER_URL: "https://freeform.compdatanotes.com/api/ai/composite-eye/messages",
+  SECOND_URL: "https://freeform.compdatanotes.com/api/ai/composite-eye-second/messages",
   EYE_WITNESS_URL: "https://lossofgenerality.github.io/eye-witness-builder/"
 };
 </script>

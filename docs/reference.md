@@ -3,7 +3,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · Function Reference
 
-*Build 2026.12.25-0031 · updated 24 December 2026*
+*Build 2026.12.25-0156 · updated 24 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -122,7 +122,7 @@ AI System Programming Laboratory
 
 ## 8. The website's service
 
-8.1. The page `POST`s to `READER_URL` a JSON body of `system`, `max_tokens` (4096), `messages` (one message: the instruction and one JPEG), and `model` only where a page names one. No other field, and no key.
+8.1. The page `POST`s to `READER_URL` a JSON body of `system`, `max_tokens` (4096), `messages` (one message: the instruction and one JPEG), and `model` only where a page names one. No other field, and no key. The two parts go to `SECOND_URL` in the same form, with `effort` besides (`docs/camera-part.md`, 6.4); left out, or not answering, `READER_URL` reads them.
 
 8.2. **What the website needs:** a sealed key for the application `composite-eye`, with this app's address allowed, `max-messages` at least 1, `max-tokens` 4096, and `max-chars` above 2,400,000.
 
