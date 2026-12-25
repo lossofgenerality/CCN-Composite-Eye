@@ -232,7 +232,7 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 ## 10. Privacy
 
-10.1. Each photo is sent, reduced to at most 2576 pixels on its longer side, to CCN's own server, which passes the whole of it to two outside AI companies, each with its own AI model, and compares their readings itself. The app and CCN's server keep no copy of the photo or of its text.
+10.1. Each photo is sent, reduced to at most 2576 pixels on its longer side, to CCN's own server, which passes the whole of it to three outside AI companies, each with its own AI model, and compares their readings itself. The app and CCN's server keep no copy of the photo or of its text.
 
 10.2. Barcodes and QR codes are read on the device and are not sent anywhere for reading.
 
