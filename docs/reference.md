@@ -3,7 +3,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · Function Reference
 
-*Build 2026.12.25-0156 · updated 24 December 2026*
+*Build 2026.12.25-0318 · updated 24 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -49,7 +49,7 @@ AI System Programming Laboratory
 
 ### 3.1. Settings block (first block in `<head>`)
 
-3.1.1. `window.CCN_EYE_CONFIG`. `READER_URL` (`https://freeform.compdatanotes.com/api/ai/composite-eye/messages`, section 8) and `EYE_WITNESS_URL` (`https://lossofgenerality.github.io/eye-witness-builder/`, the CCN Camera builder, section 20). Written with `||` so that a page embedding the app may set it first.
+3.1.1. `window.CCN_EYE_CONFIG`. `TOGETHER_URL` (`https://freeform.compdatanotes.com/api/ai/composite-eye/all`) and `SECOND_URL` (`https://freeform.compdatanotes.com/api/ai/composite-eye-second/messages`), section 8, `READER_URL` (`https://freeform.compdatanotes.com/api/ai/composite-eye/messages`, section 8) and `EYE_WITNESS_URL` (`https://lossofgenerality.github.io/eye-witness-builder/`, the CCN Camera builder, section 20). Written with `||` so that a page embedding the app may set it first.
 
 ### 3.2. Markup, in page order
 
@@ -122,7 +122,7 @@ AI System Programming Laboratory
 
 ## 8. The website's service
 
-8.1. The page `POST`s to `READER_URL` a JSON body of `system`, `max_tokens` (4096), `messages` (one message: the instruction and one JPEG), and `model` only where a page names one. No other field, and no key. The two parts go to `SECOND_URL` in the same form, with `effort` besides (`docs/camera-part.md`, 6.4); left out, or not answering, `READER_URL` reads them.
+8.1. The page `POST`s to `TOGETHER_URL` a JSON body of `system`, `max_tokens` (4096), `messages` (one message: the instruction and one JPEG), and `model` only where a page names one. No other field, and no key. The website puts it to every AI model at the same moment and sends each answer on as it comes, one line of JSON each: first `{"readers": [names]}`, then for each `{"reader", "status", "ms", "answer"}`. Where the website has no such address, the page puts the same question to `READER_URL` and `SECOND_URL` itself, at the same moment (`docs/camera-part.md`, 6.4). Where one model alone answers, the two parts of the photo go to its own address.
 
 8.2. **What the website needs:** a sealed key for the application `composite-eye`, with this app's address allowed, `max-messages` at least 1, `max-tokens` 4096, and `max-chars` above 2,400,000.
 
@@ -132,15 +132,15 @@ AI System Programming Laboratory
 
 How another page includes it: `docs/camera-part.md`, 6.
 
-9.1. `read(blob, {people})`. Reads the whole photo, and at the same time its upper and lower parts, each 58 % of the height, so that they overlap. A failure of the first is an error; a failure of either part sets `fault`.
+9.1. `read(blob, {people})`. Has every AI model read the whole photo (`askAll`, `throughWebsite`). Where one alone is set or answers, it also reads the upper and lower parts, each 58 % of the height, so that they overlap; a failure of either part sets `fault`. It is an error when none answers, or the first declines the photo.
 
 9.2. `pass(…)`. One reading of one picture. When the answer was cut at its limit, the unfinished last line is dropped and the model is asked to go on, up to four calls; if it is still not finished, `whole` is false.
 
 9.3. `fit(src, w, h)`. The largest JPEG that fits in `room` characters, from 2576 pixels on the longer side downwards.
 
-9.4. `compare(r, others)`. Lays the readings side by side, word against word (`tokens`, `align`), however each divided its lines. A figure is left unmarked only when both readings gave it and its line was clear. Garment sizes (S, M, XL …) count as figures.
+9.4. `compare(r, others)`. Lays the readings side by side, word against word (`tokens`, `align`), however each divided its lines. A figure is left unmarked only when every reading gave it and its line was clear. Of three readings or more, a value that more than half of them give takes the first reading's place, marked, with the others beside it. Garment sizes (S, M, XL …) count as figures.
 
-9.5. `showChecks(r, n)`, in the page. Adds one card to *Figures* for a photo that has figures: which to check, what the other reading gave, whether the second reading failed, or that the two agree.
+9.5. `showChecks(r, n)`, in the page. Adds one card to *Figures* for a photo that has figures: which to check, what the other reading gave, whether there was no second reading, that all agree, and how many AI models read.
 
 9.6. `readingText(r)`, in the page. Writes the reading under `TEXT:`, `DESCRIPTION:` and, when asked for, `FACES:` and `HANDS:`, the headings that CCN Camera's builder reads.
 
@@ -288,7 +288,7 @@ The Wolfram section, the connection check and the claude.ai paths stood here unt
 
 17.1.4. Writes `PHOTO:` with the date and time (`en-GB`, for example *29 November 2026 at 10:41*), then the `CODES:` block from `CCNCodes.read`.
 
-17.1.5. The eye: *Reading the text twice*. Calls `reader.read` (section 9), whose `step` marks each part as it ends.
+17.1.5. The eye: *The AI models are reading*. Calls `reader.read` (section 9), whose `step` marks the first reading and the last as they end.
 
 17.1.6. Writes `readingText` into the results, shows the figures to check, and draws the faces and hands if asked for.
 
@@ -303,6 +303,8 @@ The Wolfram section, the connection check and the claude.ai paths stood here unt
 17.3. **Tried on 23 December 2026** in Chromium with a stand-in for the website's service: readings that agree and differ, faint figures, no text, an answer cut short, a failed second reading, a refusal, a spent limit. The app has not yet been tried on a real telephone.
 
 17.4. **The real reading, 23 December 2026,** through the website, on made-up labels: a clean label (10 figures of 10 right), a table of 22 rows in a small print, photographed askew, twice (110 cells of 110 right each time), and a dim, blurred note with two smudges (every legible figure right, the smudged ones left open, not guessed). In one trial the second reading slipped by a row in twelve codes; all twelve were marked. A photo took 5 to 16 seconds.
+
+17.5. **Several AI models, 25 December 2026.** Two, each reading the whole photo, on seven made-up photos: no figure wrong in the text shown. In one, a blurred table of 110 cells, the second model misread one figure (82.5 for 62.5), and it was marked. With stand-ins: two and three models that agree, differ, fail, are late or decline.
 
 17.5. **The eye at work,** `camera/ccn-progress.js`: `CCNProgress(box, {stages})` gives `start`, `say`, `done`, `finish` and `stop` (`docs/camera-part.md`, 6a). `eye` lies over the viewfinder; `opening(win, rec)` puts another in the new window of Send to CCN Camera, which was blank until that page came. `camera.show()` keeps the live picture until the still is decoded, so that the frame is never dark between them.
 
