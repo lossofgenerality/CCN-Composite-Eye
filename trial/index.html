@@ -6,7 +6,7 @@
 <script>
 /* The page's settings. No key is kept or asked for: the website holds it (scripts/ff_keys.py, applications composite-eye and composite-eye-second). */
 window.CCN_EYE_CONFIG = window.CCN_EYE_CONFIG || {
-  TOGETHER_URL: "https://freeform.compdatanotes.com/api/ai/composite-eye/all",       // the website asks every AI model at once; until it can, the page asks the two below itself
+  TOGETHER_URL: "https://freeform.compdatanotes.com/api/ai/composite-eye/all",       // the website asks every AI model at once and compares; where it cannot, one of the two below reads alone
   READER_URL: "https://freeform.compdatanotes.com/api/ai/composite-eye/messages",
   SECOND_URL: "https://freeform.compdatanotes.com/api/ai/composite-eye-second/messages",
   EYE_WITNESS_URL: "https://lossofgenerality.github.io/eye-witness-builder/trial/"
@@ -25,7 +25,7 @@ window.CCN_EYE_CONFIG = window.CCN_EYE_CONFIG || {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Eye trial">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.25-0318">
+<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.25-0337">
 <script>try{ const t=localStorage.getItem("ccn-composite-eye-theme"); if(t==="dark" || t==="light") document.documentElement.dataset.theme=t; }catch(e){}</script>
 <style>
 /* Layout: one centred column — viewfinder on top, shutter bar, transcript box below */
@@ -171,17 +171,17 @@ input[type=file]{display:none}
 </div>
 
 <script src="vendor/jsQR-1.4.0.min.js"></script>
-<script src="camera/ccn-codes.js?b=2026.12.25-0318"></script>
-<script src="camera/ccn-reader.js?b=2026.12.25-0318"></script>
-<script src="camera/ccn-progress.js?b=2026.12.25-0318"></script>
-<script src="camera/ccn-pass-key.js?b=2026.12.25-0318" data-application="ccn-camera"></script>
-<script src="camera/ccn-camera.js?b=2026.12.25-0318"></script>
+<script src="camera/ccn-codes.js?b=2026.12.25-0337"></script>
+<script src="camera/ccn-reader.js?b=2026.12.25-0337"></script>
+<script src="camera/ccn-progress.js?b=2026.12.25-0337"></script>
+<script src="camera/ccn-pass-key.js?b=2026.12.25-0337" data-application="ccn-camera"></script>
+<script src="camera/ccn-camera.js?b=2026.12.25-0337"></script>
 <script>
 /* CCN Composite Eye · © Computational Classnotes · CC BY-NC-SA 4.0
    Photos are read by camera/ccn-reader.js through CCN's own website, which holds the AI key; no key is kept or typed here.
    APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
-const APP_BUILD = "2026.12.25-0318";
-const UPDATED = "25 December 2026, 03:18 UTC";
+const APP_BUILD = "2026.12.25-0337";
+const UPDATED = "25 December 2026, 03:37 UTC";
 const CFG = window.CCN_EYE_CONFIG || {};
 const EYE_URL = String(CFG.EYE_WITNESS_URL || "https://lossofgenerality.github.io/eye-witness-builder/");
 
@@ -205,12 +205,12 @@ const camera = CCNCamera($("stt-vf"), {
 });
 camera.start();
 // While a photo is read: camera/ccn-progress.js, over the photo itself. Each stage ends only when it has truly ended.
-const several = !!(CFG.TOGETHER_URL || CFG.SECOND_URL), parts = several ? ["first","all"] : ["whole","upper","lower"];
-const eye = CCNProgress($("stt-vf"), {stages:[{name:"Codes"}, ...(several ? [{name:"One AI model", area:[0,1]}, {name:"Every AI model", area:[0,1]}] : [{name:"Whole", area:[0,1]}, {name:"Upper part", area:[0,.58]}, {name:"Lower part", area:[.42,1]}])]});
+const parts = ["first","all"];
+const eye = CCNProgress($("stt-vf"), {stages:[{name:"Codes"}, {name:"One AI model", area:[0,1]}, {name:"Every AI model", area:[0,1]}]});
 function readingStep(){
   const left = new Set(parts);
   return (part, well) => { left.delete(part); eye.done(parts.indexOf(part)+1, well);
-    eye.say(several ? (left.size ? "One has read it" : "Comparing the readings") : !left.size ? "Comparing the two" : left.size===3 ? "Reading the text twice" : !left.has("whole") ? "Reading the figures again" : left.size===1 ? "One part to go" : "Reading the text twice"); };
+    eye.say(left.size ? "One has read it" : "Comparing the readings"); };
 }
 
 snap.onclick = async () => {
@@ -250,7 +250,7 @@ function showChecks(r){
   const el=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; };
   const card=el("div","checkcard"), say=t=>card.append(el("p","",t)), n=Math.max(2,r.answered), times=n>2 ? n+" times" : "twice";
   const doubtful=r.lines.filter(l=>l.doubt.length || unclear(l));
-  if(r.fault) say("The second reading failed, so its figures have not all been read twice. Rely on none of them until it is read again.");
+  if(r.fault) say("The readings could not all be compared, so the figures have not all been read twice. Rely on none of them until the photo is read again.");
   else if(r.doubts) say("Every figure was read "+times+". "+r.doubts+" of "+r.figures+(r.doubts===1?" is":" are")+" not certain: look at the label or paper itself.");
   else if(r.figures) say("Every figure was read "+times+", and "+(n>2 ? "all "+n : "the two")+" readings agree"+(r.figures>1?" on all "+r.figures:"")+". "+(n>2 ? "They" : "Both")+" can still be wrong together, so check anything important.");
   if(r.figures && r.asked>1 && !r.fault) say(r.answered===1 ? "Only one of the "+r.asked+" AI models answered, so it read the photo a second time." : r.answered<r.asked ? r.answered+" of the "+r.asked+" AI models answered; the readings are theirs."
@@ -307,11 +307,11 @@ async function processPhoto(file, old){
     shots = [rec];
     const head = "PHOTO: " + when + "\n\n" + codesBlock(codes) + "\n\n", asked = people.checked;
     out.value = head;
-    eye.done(0); eye.say(several ? "The AI models are reading" : "Reading the text twice");
+    eye.done(0); eye.say("The AI models are reading");
     const step = readingStep();
     try{
       const r = await reader.read(file, {people:asked, step:(...a)=>{ if(mine===turn) step(...a); }});
-      rec.read = {...r, fault:r.fault ? "The second reading failed: "+why(r.fault)+"." : null};      // as the reader gave it, for CCN Camera
+      rec.read = {...r, fault:r.fault ? "Not compared: "+why(r.fault)+"." : null};      // as the reader gave it, for CCN Camera
       r.people = asked;
       if(mine!==turn) return;
       rec.reading = readingText(r); rec.faces = r.faces; rec.hands = r.hands;
