@@ -4,6 +4,7 @@
      const cam = CCNCamera(box, {busy: () => false, placeholder: "…", blocked: "…", sound: true});
      await cam.start();          true when the live picture runs; false when there is no camera or it was refused
      const photo = await cam.take();   a JPEG of exactly what the viewfinder shows; null when no camera runs
+                                 photo.full: the promise of the same view at the camera's largest size, for the code reader; null when there is none larger
      cam.show(photo);  cam.live();  cam.stop();   show a still; go back to the live picture; let the camera go
    The part only takes pictures. It sends nothing, keeps nothing and asks for no key. */
 function CCNCamera(box, opt={}){
@@ -13,7 +14,7 @@ function CCNCamera(box, opt={}){
   box.classList.add("ccncam");
   const video=el("video","ccncam-video",{autoplay:true,playsInline:true,muted:true,hidden:true}), shot=el("img","ccncam-shot",{alt:"Captured photo",hidden:true});
   video.setAttribute("playsinline","");
-  const ph=el("div","ccncam-ph",{innerHTML:opt.placeholder||"<b>No photo yet</b>"}), focusRing=el("div","ccncam-focus"), canvas=document.createElement("canvas");
+  const ph=el("div","ccncam-ph",{innerHTML:opt.placeholder||"<b>No photo yet</b>"}), focusRing=el("div","ccncam-focus");
   const camTools=el("div","ccncam-tools",{hidden:true});
   const flipBtn=tool("ccncam-flip","Switch camera",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="M9 13.5a3 3 0 0 1 5.2-2"/><path d="M15 12.5a3 3 0 0 1-5.2 2"/><path d="M14.5 9.5v2h-2"/><path d="M9.5 16.5v-2h2"/></svg>`);
   const torchBtn=tool("ccncam-torch","Torch",`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>`);
@@ -24,29 +25,52 @@ function CCNCamera(box, opt={}){
   zoomBar.append(zoomOut,zoomIn,zoomMore,zoomVal);
   box.replaceChildren(el("span","ccncam-corners"), ph, video, shot, focusRing, camTools, zoomBar);
 
+  // The camera is asked for its largest usual frame, since every dot more on a bar code is distance gained; a small device, or one
+  // that cannot keep the large picture moving, has 1920 by 1080. The photo itself stays at 1920 (PHOTO), as the reader of text wants it.
+  const LARGE = {width:opt.width||3840, height:opt.height||2160}, LIGHT = {width:1920, height:1080}, PHOTO = 1920;
+  let light = !opt.width && (navigator.deviceMemory||8) < 4;
+  let stills = null;      // {capture, width, height, off} when the browser can take a true still larger than the frame
   let stream=null, turn=0, shotUrl="";
   let track=null, hwZoom=null, zoom=1;   // hwZoom = {min,max,step} when the camera can zoom optically/natively
   let facing="environment", torchOn=false, caps={};
   const controls = on => { zoomBar.hidden=!on; camTools.hidden=!on; };
-  const release = () => { if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null; track=null; };
+  const release = () => { if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null; track=null; stills=null; };
+  const ask = size => navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:size.width},height:{ideal:size.height}},audio:false});
+  async function open(){
+    if(light) return ask(LIGHT);
+    try{ return await ask(LARGE); }catch(e){ if(e && ["NotAllowedError","NotFoundError","SecurityError"].includes(e.name)) throw e; light=true; return ask(LIGHT); }
+  }
+  // Under 8 pictures a second is more than a dim room: the device cannot carry so large a frame
+  function watch(mine){
+    if(light || !video.requestVideoFrameCallback) return;
+    setTimeout(()=>{ let first=null, last=null; const count=(now,m)=>{ last={now, n:m.presentedFrames}; first=first||last; if(mine===turn) video.requestVideoFrameCallback(count); };
+      const usable=()=>mine===turn && !document.hidden && !video.hidden && !isBusy() && Math.max(video.videoWidth,video.videoHeight)>PHOTO;
+      if(!usable()) return; video.requestVideoFrameCallback(count);
+      setTimeout(()=>{ if(usable() && first && (last.n-first.n)*1000 < 8*(last.now-first.now)){ light=true; start(); } },2500); },1000);
+  }
+  async function prepareStill(mine){
+    if(!window.ImageCapture || !track) return;
+    try{ const capture=new ImageCapture(track), can=await capture.getPhotoCapabilities(), width=can.imageWidth?.max, height=can.imageHeight?.max;
+      if(mine===turn && width && height && capture.takePhoto) stills={capture, width, height, off:(can.fillLightMode||[]).includes("off")}; }catch(e){}
+  }
   async function start(){
     if(!navigator.mediaDevices?.getUserMedia) return false;
     const mine=++turn;
     try{
       release();
-      const got = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:opt.width||1920},height:{ideal:opt.height||1080}},audio:false});
+      const got = await open();
       if(mine!==turn){ got.getTracks().forEach(t=>t.stop()); return false; }      // stopped, or started again, while the question was open
       stream=got; video.srcObject=stream; video.hidden=false; ph.hidden=true; shot.hidden=true;
       track = stream.getVideoTracks()[0];
       caps = track.getCapabilities ? track.getCapabilities() : {};
-      hwZoom=null; torchOn=false; torchBtn.setAttribute("aria-pressed","false");
+      hwZoom=null; torchOn=false; held=false; torchBtn.setAttribute("aria-pressed","false");
       torchBtn.hidden = !caps.torch;
       if(caps.zoom && caps.zoom.max > caps.zoom.min){
         hwZoom = {min:caps.zoom.min, max:Math.min(caps.zoom.max, 10), step:caps.zoom.step||0.1};
         zoomIn.min=hwZoom.min; zoomIn.max=hwZoom.max; zoomIn.step=hwZoom.step;
         zoom = (track.getSettings && track.getSettings().zoom) || hwZoom.min;
       } else { zoomIn.min=1; zoomIn.max=4; zoomIn.step=0.1; zoom=1; }
-      controls(true); setZoom(zoom);
+      controls(true); setZoom(zoom); prepareStill(mine); watch(mine);
       // the switch is offered only where more than one camera exists
       try{ const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput"); flipBtn.hidden = devs.length<2; }catch(e){}
       return true;
@@ -65,7 +89,7 @@ function CCNCamera(box, opt={}){
     torchBtn.setAttribute("aria-pressed", String(torchOn));
   };
   // Tap to focus, where the phone allows it
-  let tap=null;
+  let tap=null, held=false;
   async function focusAt(e){
     const r=box.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
     focusRing.style.left=(x*100)+"%"; focusRing.style.top=(y*100)+"%";
@@ -73,7 +97,7 @@ function CCNCamera(box, opt={}){
     if(!track) return;
     const modes=caps.focusMode||[], adv={};
     if(caps.pointsOfInterest!==undefined || "pointsOfInterest" in (track.getSettings?.()||{})) adv.pointsOfInterest=[{x,y}];
-    if(modes.includes("single-shot")) adv.focusMode="single-shot"; else if(modes.includes("continuous")) adv.focusMode="continuous";
+    if(modes.includes("single-shot")) { adv.focusMode="single-shot"; held=true; } else if(modes.includes("continuous")) adv.focusMode="continuous";
     if(Object.keys(adv).length){ try{ await track.applyConstraints({advanced:[adv]}); }catch(err){} }
   }
   // The viewfinder takes the camera's own shape, so the live picture fills it edge to edge
@@ -128,16 +152,49 @@ function CCNCamera(box, opt={}){
     }catch(e){}
   }
 
-  // Capture exactly what the viewfinder shows (fill + digital zoom), at the camera's full resolution
+  const jpeg = c => new Promise(res=>c.toBlob(res,"image/jpeg",0.92));
+  function cut(src, x, y, w, h, most){
+    const c=document.createElement("canvas"), k=Math.min(1, most/Math.max(w,h)); c.width=Math.max(1,Math.round(w*k)); c.height=Math.max(1,Math.round(h*k));
+    const g=c.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(src,x,y,w,h,0,0,c.width,c.height); return c;
+  }
+  const grey = c => { const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data, o=new Float32Array(c.width*c.height); for(let i=0;i<o.length;i++) o[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11; return o; };
+  // Where the video's view lies in the still, which often sees more than the video does: {x, y, w, h} in the still's dots, or null
+  // where the two do not plainly show the same thing
+  function place(frame, still){
+    const fw=frame.width, fh=frame.height, sw=still.width, sh=still.height; if((fw>fh)!==(sw>sh)) return null;
+    const a=cut(frame,0,0,fw,fh,72), A=grey(a), aw=a.width, ah=a.height, b=cut(still,0,0,sw,sh,288), B=grey(b), bw=b.width, bh=b.height;
+    let mA=0; for(const v of A) mA+=v/A.length; let vA=0; for(const v of A) vA+=(v-mA)**2; if(vA/A.length<16) return null;      // a blank wall proves nothing
+    let best=0, at=null; const most=Math.min(1,(bh/bw)/(fh/fw));
+    for(let k=most;k>.55;k-=.02){ const w=k*bw, h=w*fh/fw, t=w/aw;
+      for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ const x0=(bw-w)/2+dx*t, y0=(bh-h)/2+dy*t; let s=0, s2=0, c=0, m=0;
+        for(let y=1;y<ah;y+=2) for(let x=1;x<aw;x+=2){ const X=(x0+(x+.5)*t)|0, Y=(y0+(y+.5)*t)|0; if(X<0||Y<0||X>=bw||Y>=bh) continue; const v=B[Y*bw+X]; s+=v; s2+=v*v; c+=v*(A[y*aw+x]-mA); m++; }
+        const r=c/Math.sqrt(Math.max(1,(s2-s*s/m)*vA*(m/A.length))); if(r>best){ best=r; at={x:x0*sw/bw, y:y0*sh/bh, w:w*sw/bw, h:h*sh/bh}; } } }
+    return best>.85 ? at : null;
+  }
+  // A true still, for a camera whose frame is small; the view asked for is in parts of the frame. Null when it fails, is late or shows something else
+  async function takeStill(frame, view){
+    const s=stills, k=s && Math.min(1, 4096/Math.max(s.width,s.height)); let late;
+    try{
+      const got = await Promise.race([s.capture.takePhoto({imageWidth:Math.round(s.width*k), imageHeight:Math.round(s.height*k), ...(s.off && !torchOn ? {fillLightMode:"off"} : {})}), new Promise((_,no)=>{ late=setTimeout(()=>no(new Error("late")),3000); })]);
+      const bmp=await createImageBitmap(got);
+      try{ const p=place(frame,bmp); if(!p) return null; const x=Math.max(0,Math.round(p.x+view.x*p.w)), y=Math.max(0,Math.round(p.y+view.y*p.h));      // whole dots, as in take()
+        return await jpeg(cut(bmp,x,y,Math.min(bmp.width-x,Math.round(view.w*p.w)),Math.min(bmp.height-y,Math.round(view.h*p.h)),4096)); }finally{ bmp.close?.(); }
+    }catch(e){ if(stills===s) stills=null; return null; }finally{ clearTimeout(late); }      // a camera that failed once is not asked again
+  }
+  // Capture exactly what the viewfinder shows (fill + digital zoom)
   async function take(){
     if(sound) kawaiiShutter();
     if(!stream || !video.videoWidth) return null;
     const vw=video.videoWidth, vh=video.videoHeight, cw=video.clientWidth||vw, ch=video.clientHeight||vh;
     const scale = Math.max(cw/vw, ch/vh) * digitalZoom();
-    const sw = Math.min(vw, cw/scale), sh = Math.min(vh, ch/scale);
-    canvas.width=Math.round(sw); canvas.height=Math.round(sh);
-    canvas.getContext("2d").drawImage(video, (vw-sw)/2, (vh-sh)/2, sw, sh, 0, 0, canvas.width, canvas.height);
-    return new Promise(res=>canvas.toBlob(res,"image/jpeg",0.92));
+    // whole dots only, and the whole frame where the viewfinder shows all but its very edge: a copy between the dots blurs the finest bars
+    const near = (part, all) => part > all*.985 ? all : Math.round(part), sw = near(cw/scale, vw), sh = near(ch/scale, vh);
+    const x=Math.round((vw-sw)/2), y=Math.round((vh-sh)/2), most=Math.max(vw,vh), whole=cut(video,x,y,sw,sh,Infinity), larger=Math.max(sw,sh)>PHOTO*1.05;
+    const wantStill = stills && Math.max(stills.width,stills.height) > most*1.3;
+    const still = wantStill ? takeStill(cut(video,0,0,vw,vh,288), {x:x/vw, y:y/vh, w:sw/vw, h:sh/vh}) : null, frame = larger ? jpeg(whole) : null;
+    const photo = await jpeg(larger ? cut(whole,0,0,whole.width,whole.height,PHOTO) : whole);
+    if(photo) photo.full = still || frame ? Promise.resolve(still).then(s=>s||frame).catch(()=>null) : null;
+    return photo;
   }
   // The live picture stays until the still is ready to be seen, so that the frame is never dark between the two
   let shown=0;
@@ -146,6 +203,8 @@ function CCNCamera(box, opt={}){
     try{ await shot.decode(); }catch(e){}
     if(mine===shown){ shot.hidden=false; video.hidden=true; ph.hidden=true; }
   }
-  function live(){ shown++; if(stream){ shot.hidden=true; video.hidden=false; controls(true); } }
+  // A tap holds the focus at one distance; the next photo may be at another, so the camera goes back to finding it by itself
+  function live(){ shown++; if(!stream) return; shot.hidden=true; video.hidden=false; controls(true);
+    if(held){ held=false; if((caps.focusMode||[]).includes("continuous")) track.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(()=>{}); } }
   return {start, stop, take, show, live, get running(){ return !!stream; }};
 }
