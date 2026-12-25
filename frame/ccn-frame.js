@@ -7,9 +7,9 @@ const CCNFrame = (() => {
   const KEY="ccn-theme", OLD="ccn-composite-eye-theme", night=matchMedia("(prefers-color-scheme:dark)");
   const el=(name, cls, text)=>{ const e=doc.createElement(name); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; };
   const kept=()=>{ try{ const t=localStorage.getItem(KEY)||localStorage.getItem(OLD); return t==="dark"||t==="light" ? t : ""; }catch(e){ return ""; } };
-  const keep=t=>{ try{ localStorage.setItem(KEY,t); return true; }catch(e){ try{ history.replaceState({...history.state,[KEY]:t},""); }catch(e2){} return false; } };      // nothing may be kept: the choice then lasts while this page is open, and through Update
+  const keep=t=>{ try{ localStorage.setItem(KEY,t); }catch(e){ window.name=KEY+"="+t; } };      // where nothing may be kept, the choice stays with this tab, through a reload and Update
   const paint=()=>{ root.dataset.theme = kept() || chosen || (night.matches ? "dark" : "light"); };      // before anything is drawn
-  let chosen=""; { const q=new URLSearchParams(location.search).get(KEY), h=history.state && history.state[KEY], t=q||h; if(t==="dark"||t==="light") chosen=t; } paint();
+  let chosen=""; if(/^ccn-theme=(dark|light)$/.test(window.name)) chosen=window.name.slice(KEY.length+1); paint();
 
   // A page that shows pages made in it (settings "preview") cannot name their scripts beforehand: only those that carry this
   // number, new at every opening, may run. Everything else is fixed in the page's own policy.
@@ -37,7 +37,7 @@ const CCNFrame = (() => {
     try{ if(store) for(const k of await caches.keys()) if(k.startsWith(store)) await caches.delete(k); }catch(e){}
     try{ const reg=await navigator.serviceWorker?.getRegistration(); if(reg && reg.scope===here()) await reg.unregister(); }catch(e){}
     await Promise.all([...own].map(u=>fetch(u,{cache:"reload"}).catch(()=>{})));
-    const q=new URLSearchParams(location.search); q.set("reinstall",Date.now()); if(chosen && !kept()) q.set(KEY,chosen); location.replace(location.pathname+"?"+q+location.hash);
+    const q=new URLSearchParams(location.search); q.set("reinstall",Date.now()); location.replace(location.pathname+"?"+q+location.hash);
   }
   async function newer(){
     if(!/^https?:$/.test(location.protocol) || doc.visibilityState!=="visible") return;
@@ -84,7 +84,7 @@ const CCNFrame = (() => {
     note=el("div","ccnf-note"); note.hidden=true; noteText=el("p"); noteText.setAttribute("role","status"); noteBtn=el("button","ccnf-b"); noteBtn.type="button"; note.append(noteText,noteBtn);
     head.replaceChildren(row,note);
     if(foot) foot.replaceChildren(el("p","",`Build ${build}`+(opt.updated?` · last updated ${opt.updated}`:"")), el("p","",`© ${opt.owner||"Computational Classnotes"} · All rights reserved. No copying or cloning without written permission.`), ...(opt.foot||[]));
-    const q=new URLSearchParams(location.search); if(q.has("reinstall")){ q.delete("reinstall"); q.delete(KEY); window.history.replaceState(chosen && !kept() ? {[KEY]:chosen} : null,"",location.pathname+(q.size||[...q].length?"?"+q:"")+location.hash); say(opt.fresh || `This is the newest version: build ${build}.`); }
+    const q=new URLSearchParams(location.search); if(q.has("reinstall")){ q.delete("reinstall"); window.history.replaceState(null,"",location.pathname+(q.size||[...q].length?"?"+q:"")+location.hash); say(opt.fresh || `This is the newest version: build ${build}.`); }
     if(store && "serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
     if(opt.watch!==false){ newer(); doc.addEventListener("visibilitychange",newer); setInterval(newer,30*60*1000); }
   }

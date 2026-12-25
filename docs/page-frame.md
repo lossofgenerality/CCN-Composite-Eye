@@ -34,7 +34,7 @@ One head, one **Update**, one **Install**, one light and dark switch, one foot, 
 | `foot` | the page's own elements for the foot, below its two lines |
 | `watch` | `false` for a page that looks for a newer version by itself |
 
-Colours and width are settings of the style: `--ccnf-width`, `--ccnf-pad`, `--ccnf-back`, `--ccnf-ink`, `--ccnf-soft`, `--ccnf-line`. The page's letters are `--ccn-body` and `--ccn-display`. The page's own dark colours stand under `:root[data-theme="dark"]`; the frame always sets `data-theme`, and one choice holds for all CCN pages at one address. Where a page may keep nothing in the browser (a published witness page), the choice lasts while the page is open and through Update; at the next opening the device's own setting holds.
+Colours and width are settings of the style: `--ccnf-width`, `--ccnf-pad`, `--ccnf-back`, `--ccnf-ink`, `--ccnf-soft`, `--ccnf-line`. The page's letters are `--ccn-body` and `--ccn-display`. The page's own dark colours stand under `:root[data-theme="dark"]`; the frame always sets `data-theme`, and one choice holds for all CCN pages at one address. Where a page may keep nothing in the browser (a published witness page), the choice stays with the tab, through a reload and Update; in a new tab the device's own setting holds.
 
 `CCNFrame.say(words)` shows a line under the head; `CCNFrame.build` is the build.
 
