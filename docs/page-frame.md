@@ -27,10 +27,17 @@ One head, one **Update**, one **Install**, one light and dark switch, one foot, 
 | `busy` | a function that answers with a sentence while the page must not be reloaded |
 | `unsaved` | a function that answers with a sentence when Update would empty the page; Update then asks to be pressed again |
 | `tools` | the page's own buttons for the head |
+| `brand` | an element that stands in the page already, with its title and lines; used in place of `name` and `sub` in the head |
+| `logo` as an element | a picture that stands in the page already |
+| `after` | a sentence added to the directions for installing |
+| `fresh` | the sentence shown after Update; otherwise the build |
+| `watch` | `false` for a page that looks for a newer version by itself |
 
-Colours and width are settings of the style: `--ccnf-width`, `--ccnf-pad`, `--ccnf-back`, `--ccnf-ink`, `--ccnf-soft`, `--ccnf-line`. The page's letters are `--ccn-body` and `--ccn-display`. The page's own dark colours stand under `:root[data-theme="dark"]`; the frame always sets `data-theme`, and one choice holds for all CCN pages at one address.
+Colours and width are settings of the style: `--ccnf-width`, `--ccnf-pad`, `--ccnf-back`, `--ccnf-ink`, `--ccnf-soft`, `--ccnf-line`. The page's letters are `--ccn-body` and `--ccn-display`. The page's own dark colours stand under `:root[data-theme="dark"]`; the frame always sets `data-theme`, and one choice holds for all CCN pages at one address. Where a page may keep nothing in the browser (a published witness page), the choice lasts while the page is open and through Update; at the next opening the device's own setting holds.
 
 `CCNFrame.say(words)` shows a line under the head; `CCNFrame.build` is the build.
+
+A page without a web address, such as a preview, shows neither Install nor Update.
 
 ## 3. The security policy
 
