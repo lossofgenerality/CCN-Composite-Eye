@@ -3,12 +3,14 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · User Manual
 
-*Build 2026.12.25-0401 · updated 24 December 2026*
+*Updated 25 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
 
-**Read first:** how the app reaches each device, and how to install it, is in **`docs/mobile.md`**. This manual assumes the app is open, installed or in a browser tab, at **https://lossofgenerality.github.io/CCN-Composite-Eye/**.
+> **Which version this describes.** The trial version, at https://lossofgenerality.github.io/CCN-Composite-Eye/trial/, whose photos are read through CCN's own server. The app at the main address is still the earlier version of 2 December 2026, which asks for a CCN Key; its manual is kept in `docs/earlier/`. When the new version takes its place, this note goes.
+
+**Read first:** how the app reaches each device, and how to install it, is in **`docs/mobile.md`**. This manual assumes the app is open, installed or in a browser tab, at **https://lossofgenerality.github.io/CCN-Composite-Eye/trial/**.
 
 ![CCN Composite Eye on an iPhone](screenshots/iphone-light.png)
 
@@ -230,7 +232,7 @@ H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.4
 
 ## 10. Privacy
 
-10.1. Each photo is sent to CCN's website, which passes it to two outside AI companies to be read, the whole photo to each, by its own AI model. It is reduced to at most 2576 pixels on its longer side, The app and the website keep no copy.
+10.1. Each photo is sent, reduced to at most 2576 pixels on its longer side, to CCN's own server, which passes the whole of it to two outside AI companies, each with its own AI model, and compares their readings itself. The app and CCN's server keep no copy of the photo or of its text.
 
 10.2. Barcodes and QR codes are read on the device and are not sent anywhere for reading.
 
