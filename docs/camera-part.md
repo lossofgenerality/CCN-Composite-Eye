@@ -35,7 +35,9 @@ cam.stop();                      // let the camera go: call it whenever the came
 </script>
 ```
 
-   4.1. Options: `busy` (a function; while it is true the camera is not switched), `placeholder` and `blocked` (HTML shown with no camera, and when it was refused), `sound` (the shutter sound, on unless `false`), `width` and `height` (the size asked of the camera, 1920 by 1080).
+   4.1. Options: `busy` (a function; while it is true the camera is not switched), `placeholder` and `blocked` (HTML shown with no camera, and when it was refused), `sound` (the shutter sound, on unless `false`), `width` and `height` (the size asked of the camera: 3840 by 2160, or 1920 by 1080 on a small device, or where the larger is refused or cannot be kept moving).
+
+   4.1a. **The photo is at most 1920 dots long, as before,** so that the reading of its text costs and takes the same. `photo.full` is the promise of the same view at the camera's largest size, for the code reader, or `null` where there is none larger. Where the live picture is small and the browser can take a true still, that still is used, once it has been seen to show the same view; if it fails, or takes over three seconds, the live picture serves. `CCNCodes.read(photo)` uses `photo.full` by itself; a copy of the photo made with `new File` or `new Blob` loses it. The panel of 4.4 hands it on as `file.full`, already fetched.
 
    4.2. Colours: `--ccncam-accent`, `--ccncam-accent-fg`, `--ccncam-frame`, `--ccncam-display`, `--ccncam-mono`. Without them the CCN colours hold.
 
@@ -55,7 +57,7 @@ document.getElementById("open").onclick = panel.open;      // also panel.close()
 
    Its other options: `camera` (the camera's own options, 4.1), `words` (`take`, `close`), `takeClass` and `closeClass` (the page's own button classes). Where no live picture runs, *Take photo* opens the device's own camera. It closes when the page is hidden. The page's styles must not undo `hidden` on the place.
 
-5. **The code reader.** `await CCNCodes.read(photo)` gives every code once, `[{format: "EAN-13", value: "5012345678900"}, …]`, or `[]`. `CCNCodes.ready()` fetches the reader early. `CCNCodes.setup({base: "…/"})` names the folder of the two reader files where it is not `../vendor/` beside the script.
+5. **The code reader.** `await CCNCodes.read(photo)` gives every code once, `[{format: "EAN-13", value: "5012345678900"}, …]`, or `[]`. A shop code (EAN, UPC) whose bars are too fine to be certain of is looked at again, drawn out, and left out unless that reading bears it out: no code is better than a wrong one. `CCNCodes.ready()` fetches the reader early. `CCNCodes.setup({base: "…/"})` names the folder of the two reader files where it is not `../vendor/` beside the script.
 
 6. **The reader of text.**
 

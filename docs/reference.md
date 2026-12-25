@@ -3,7 +3,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · Function Reference
 
-*Build 2026.12.24-2327 · updated 24 December 2026*
+*Build 2026.12.25-0031 · updated 24 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -152,7 +152,7 @@ The Wolfram section, the connection check and the claude.ai paths stood here unt
 
 13.1. `startCamera()` · **live**.
 
-13.1.1. Stops any previous stream, then asks for video facing `facing`, ideally 1920 × 1080, no audio.
+13.1.1. Stops any previous stream, then asks for video facing `facing`, ideally 3840 × 2160, no audio; 1920 × 1080 on a device with under 4 GB of memory, where the larger is refused, or where the live picture then runs at under 8 pictures a second.
 
 13.1.2. Shows the video, reads the track's capabilities.
 
@@ -256,17 +256,23 @@ The Wolfram section, the connection check and the claude.ai paths stood here unt
 
 16.1. `CCNCodes.read(blob)` · **live**. In `camera/ccn-codes.js`. Returns every code once, `[{format, value}]`, with its display name; `[]` when there is none or the file is not a picture.
 
-16.1.1. **First,** ZXing-C++ on the photo at 1600 px, in every format it knows, several codes at once.
+16.1.1. **First,** ZXing-C++ on the photo at 1600 px, in every format it knows, several codes at once. The picture is `blob.full` where the camera gave one (`docs/camera-part.md`, 4.1a).
 
-16.1.2. A photo larger than 2000 px is read again at up to 4096 px, for small codes on a whole sheet.
+16.1.2. A photo larger than 1600 px is read again at its own size, up to 4096 px, for small codes and for those farther off.
 
 16.1.3. Barcodes are then looked for with the photo turned by 22, −22 and 45 degrees, for a label held askew. These must agree on four lines, so that print is not taken for a code.
+
+16.1.3a. **A doubtful shop code is never given as it stands.** An EAN or UPC whose finest bars were under three dots wide, or which was seen on under ten lines, is only a hint: the place is set level, drawn out to three times its length, sharpened and read again, and what that gives is what is given.
+
+16.1.3b. **Where no bar code has been read,** the whole picture is drawn out in the same way, level and then upright, for EAN, UPC-A and Code 128.
 
 16.1.4. **Only if nothing was found,** the browser's `BarcodeDetector`; **last,** `jsQR`, which reads QR codes alone.
 
 16.2. `CCNCodes.ready()` fetches the reader; the app calls it at start. A failure is forgotten, and the next photo tries again. `CCNCodes.setup({base})`: `docs/camera-part.md`.
 
 16.3. **Tried on 23 December 2026** in Chromium with the example photo, enlarged to 2880 px and tilted: all three codes at 0, 5, 15, 20 and 45 degrees; two of the three at 10; the QR code alone at 30. No false code in the 25 other pictures tried. The older reader gave one code at most.
+
+16.3a. **Measured by simulation on 25 December 2026:** a shop bar code 37 mm wide, hand-held, sharp focus, six to ten photos at each distance. Farthest distance at which at least eight in ten were read, before and now: good light, no zoom, 25 cm and 35 cm at 1920 dots, 70 cm at 3840; dim room, 20 cm and 30 cm at 1920, 35 cm at 3840. Of 576 photos the earlier reader gave a wrong code in 26, the present one in none. A simulation shows nothing of a telephone's focus, its true light and shake, or the size and lens it will grant.
 
 16.4. `codesBlock(codes)` · **live**. Returns the `CODES:` block, one `Name: value` line per code, or `[No barcodes or QR codes found]`.
 

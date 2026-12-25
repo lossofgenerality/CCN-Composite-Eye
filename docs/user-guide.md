@@ -3,7 +3,7 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · User Manual
 
-*Build 2026.12.24-2327 · updated 24 December 2026*
+*Build 2026.12.25-0031 · updated 24 December 2026*
 
 By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
@@ -127,7 +127,7 @@ H2: F2's right hand, fingers pressed to her right temple [0.410, 0.200, 0.485, 0
 H3: F2's left hand, fingers pressed to her left temple [0.575, 0.210, 0.660, 0.460]
 ```
 
-4.3. **Several codes in one photo.** Every code in the photo is listed, on every device. A very small code, or a barcode held at a steep angle, may be missed: zoom in on it, hold it level and take it again.
+4.3. **Several codes in one photo.** Every code in the photo is listed, on every device. A very small code, or a barcode held at a steep angle, may be missed: zoom in on it, hold it level and take it again. A shop barcode too far off to be read with certainty is left out rather than guessed: come nearer.
 
 4.4. **Faces and hands.** Each face and each hand is given a box: four numbers, the left, top, right and bottom edges as fractions of the photo's width and height (0 is the left or top edge, 1 the right or bottom edge). Under the results, **Faces and hands** shows a copy of each photo with the boxes drawn on it: **orange** for faces (F1, F2 …), **teal** for hands (H1, H2 …).
 

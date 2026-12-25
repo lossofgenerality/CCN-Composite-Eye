@@ -3,7 +3,8 @@
    A part of its own, for any CCN page, with camera/ccn-camera.js and .css (docs/camera-part.md):
      const panel = CCNCameraPanel(host, {onPhoto: file => …, camera: {…CCNCamera's own options}});
      button.onclick = panel.open;      panel.close();      panel.isOpen
-   One press opens the viewfinder; "Take photo" gives one photo, as a File, and lets the camera go. Where no live picture
+   One press opens the viewfinder; "Take photo" gives one photo, as a File, and lets the camera go. file.full is the same view
+   at the camera's largest size, for CCNCodes.read(file), or null. Where no live picture
    runs, "Take photo" opens the device's own camera instead. The part sends nothing and keeps nothing. */
 function CCNCameraPanel(host, opt){
   const el = (tag, props={}) => Object.assign(document.createElement(tag), props), words = {take:"Take photo", close:"Close", ...opt.words};
@@ -19,7 +20,7 @@ function CCNCameraPanel(host, opt){
     if(document.hidden && cam.running) close(); }
   async function give(file){ close(); await opt.onPhoto(file); }
   take.onclick = async () => { if(busy) return; if(!cam.running){ own.click(); return; }
-    busy=true; try{ const b=await cam.take(); if(b && open) await give(new File([b],"photo-"+stamp(new Date())+".jpg",{type:b.type||"image/jpeg",lastModified:Date.now()})); }finally{ busy=false; } };
+    busy=true; try{ const b=await cam.take(); if(b){ const full=await b.full; if(open) await give(Object.assign(new File([b],"photo-"+stamp(new Date())+".jpg",{type:b.type||"image/jpeg",lastModified:Date.now()}), {full})); } }finally{ busy=false; } };
   own.onchange = () => { const f=own.files && own.files[0]; own.value=""; if(f) give(f); };
   shut.onclick = close;
   document.addEventListener("visibilitychange", () => { if(document.hidden && open && cam.running) close(); });      // never left running behind another page, nor started there
