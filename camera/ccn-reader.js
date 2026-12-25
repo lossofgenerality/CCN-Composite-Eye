@@ -102,7 +102,8 @@ ${people ? "One F line for each human face visible, its box from hairline to chi
     }
     return out;
   }
-  const doubt = d => d.why;                // a doubtful figure, in the website's words
+  // a doubtful figure, in the website's words; or, for a reading handed over by a page from before the website compared, in these
+  const doubt = d => d.why || (d.other?.length ? `${d.raw}: the other reading gave ${d.other.join(" and ")}` : d.faint ? `${d.raw}: read faintly` : `${d.raw}: not found by the other reading`);
 
   // step(part, well): "first" when one model has read the photo, "all" when all have and their readings are compared (well: every one of them answered)
   async function read(blob, {people=false, step=()=>{}}={}){
