@@ -34,7 +34,7 @@ AI System Programming Laboratory
 |---|---|---|
 | `index.html` | 826 | the whole app: markup, styles and script |
 | `sw.js` | 27 | service worker: installing and working offline |
-| `manifest.webmanifest` | — | name, icons, colours and screenshots for installing |
+| `manifest.webmanifest` | — | name, icons and colours for installing |
 | `tools/stamp_build.py` | 20 | stamps the build number before each commit |
 | `kernel/CameraKernel.wl` | 63 | the CCN Cloud kernel as deployed (to become `ff_camerakernel.nb`) |
 | `vendor/jsQR-1.4.0.min.js` | — | third-party QR reader, Apache-2.0 |

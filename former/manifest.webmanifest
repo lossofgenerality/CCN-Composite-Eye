@@ -16,10 +16,5 @@
     { "src": "../icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "../icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "../icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
-  ],
-  "screenshots": [
-    { "src": "../docs/screenshots/desktop-light.png", "sizes": "1440x900", "type": "image/png", "form_factor": "wide", "label": "CCN Composite Eye on a computer" },
-    { "src": "../docs/screenshots/iphone-light.png", "sizes": "1170x1992", "type": "image/png", "form_factor": "narrow", "label": "CCN Composite Eye on an iPhone" },
-    { "src": "../docs/screenshots/android-dark.png", "sizes": "1080x2400", "type": "image/png", "form_factor": "narrow", "label": "CCN Composite Eye on Android, dark" }
   ]
 }

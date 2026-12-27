@@ -3,9 +3,8 @@
 <!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
 # CCN Composite Eye · on every device
 
-*Build 2026.12.02-1753 · updated 2 December 2026*
+*For build 2026.12.26-1859 · updated 27 December 2026*
 
-By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)  
 AI System Programming Laboratory
 
 ## 1. The decision: one installable web app, no store builds
@@ -16,7 +15,7 @@ AI System Programming Laboratory
 
 1.2. No separate store builds are made, because:
 
-1.2.1. the reading is done in the CCN Cloud, so a native build would only wrap the same page;
+1.2.1. the reading is done by CCN's website, so a native build would only wrap the same page;
 
 1.2.2. each store adds a review, a developer account, signing keys to keep, and another release to test and support for every change;
 
@@ -39,36 +38,17 @@ AI System Programming Laboratory
 
 2.1. Installing needs the app's https address (GitHub Pages), not a file opened from disk.
 
-2.2. Installed, it opens in its own window and starts offline. Reading text needs a connection, because the reading is done in the CCN Cloud; QR codes are read even offline.
+2.2. Installed, it opens in its own window and starts offline. Reading text needs a connection, because the reading is done by CCN's website; QR codes are read even offline.
 
-2.3. **Update**, at the foot of the page beside the build, reinstalls the newest version inside the app at any time, keeping the CCN Key and the installed icon; offline it changes nothing. When a newer version is online, the app also says so at the top and offers **Update now**. This is the rule for every CCN app (GitHub ccn-hoshino-and-colleagues, `common/app-delivery.md`, 7).
+2.3. **Update**, at the top of the page, fetches the newest version at any time and keeps the installed icon; offline it changes nothing. When a newer version is online, the app also says so at the top and offers **Update now**. This is the rule for every CCN app (GitHub ccn-hoshino-and-colleagues, `common/app-delivery.md`, 7).
 
 ## 3. On a phone
 
-![On an iPhone](screenshots/iphone-light.png)
+<img src="pictures/1-before.png" alt="CCN Composite Eye on a screen as wide as a telephone's, before a photograph" width="390">
 
-3.1. **The camera** opens at once on the rear camera; allow it when asked. The buttons at the top right of the viewfinder switch to the front camera and turn the torch on or off, where the phone has them. Tap the picture to focus, where the phone allows it.
+3.1. The page is the same on every device; on a tablet or a computer it is wider. Using it is described in **`docs/user-guide.md`**, with pictures of the app reading a real eraser.
 
-3.2. **Zoom** with the bar at the foot of the viewfinder or by pinching. A photo holds exactly what the viewfinder shows, so zooming in on a label sends only the label.
-
-| | |
-|---|---|
-| ![Zoomed in, Android, dark](screenshots/android-zoom-dark.png) | ![The results on an iPhone](screenshots/iphone-results-light.png) |
-| ![Faces and hands marked, on an iPhone](screenshots/iphone-marks-light.png) | |
-
-3.3. **Take photo** or **Choose photo**, then wait for *Done*. The results show the time of the photo, the codes, the text and the description. **Share** sends them to another app; **Copy** puts them on the clipboard.
-
-3.4. **Android**, in the dark theme:
-
-![On Android, dark](screenshots/android-dark.png)
-
-3.5. **iPad** and computers show the same layout, wider:
-
-| | |
-|---|---|
-| ![On an iPad](screenshots/ipad-light.png) | ![On a computer](screenshots/desktop-light.png) |
-
-3.6. The screenshots were taken with a simulated camera pointed at the example photo (a dispatch desk with two AI-generated people, `screenshots/example-scene.png`; the user manual, section 4), with stand-ins for the CCN Cloud and for an Android phone's own barcode reader. On a device, the reading comes from the CCN Cloud itself, and the codes from the device.
+3.2. The pictures in these guides were taken from the app at its own address, on 27 December 2026, on a computer whose browser was set to a telephone's width. They are not photographs of a telephone.
 
 ---
 

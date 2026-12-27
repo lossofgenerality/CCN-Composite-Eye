@@ -9,7 +9,7 @@ By Dara O Shayda and Hikari Noor Hoshino (星野ヌール)
 AI System Programming Laboratory  
 Computational Classnotes
 
-![CCN Composite Eye on an iPhone](docs/screenshots/iphone-light.png)
+<img src="docs/pictures/2-photograph.jpg" alt="CCN Composite Eye with a photograph of a real eraser, read on 27 December 2026" width="390">
 
 ## 1. How it reaches phones, tablets and computers
 
@@ -41,13 +41,15 @@ Computational Classnotes
 
 ## 3. Using it
 
-3.1. Open the app and allow the camera.
+3.1. Open the app and allow the camera. Reading a photo asks for no key and no sign-in.
 
-3.2. Type your **CCN Key** into the field at the top. The label beside it changes to *Connected · CCN Cloud* once the CCN Cloud answers. The key is remembered on that device only; clearing the field forgets it.
+3.2. Take or choose a photo, and wait for *Done*. Each new photo takes the place of the last.
 
-3.3. Take or choose a photo. Results are added to the end of the box, newest last.
+3.3. Look under **Figures** for what must be compared with the photo itself. **Send to CCN Camera** needs a sign-in; the other buttons do not.
 
-3.4. Every page shows its build and when it was last updated, at the foot, with an **Update** button that reinstalls the newest version inside the app on a click; the CCN Key is kept, and offline nothing changes. When a newer version is online, the app also says so and offers **Update now**. (The rule for every CCN app: GitHub ccn-hoshino-and-colleagues, `common/app-delivery.md`, 7.)
+3.4. **Update**, at the top, fetches the newest version; without a connection nothing changes. (The rule for every CCN app: GitHub ccn-hoshino-and-colleagues, `common/app-delivery.md`, 7.)
+
+3.5. Sections 2, 4 and 6 of this file, and `docs/reference.md`, still describe the former page, kept in `former/`.
 
 ## 4. Settings
 
@@ -73,7 +75,7 @@ window.LAPLACIAN_LAB_CONFIG = window.LAPLACIAN_LAB_CONFIG || {
 | `fonts/` | IBM Plex Sans and Bricolage Grotesque (SIL Open Font Licence, `OFL-*.txt`) |
 | `vendor/jsQR-1.4.0.min.js` | the QR reader used offline (Apache-2.0, `jsQR-1.4.0-LICENSE.txt`) |
 | `tools/stamp_build.py` | stamps the build number and date into `index.html` and `sw.js` before each commit |
-| `docs/mobile.md` | delivery and installing, with screenshots; read first |
+| `docs/mobile.md` | delivery and installing, read first |
 | `docs/user-guide.md`, `.pdf` | the user manual |
 | `docs/reference.md`, `.pdf` | every constant, function and event handler, described |
 | `kernel/CameraKernel.wl` | the kernel as deployed; to be replaced by the release notebook `ff_camerakernel.nb` |
