@@ -25,7 +25,7 @@ window.CCN_EYE_CONFIG = window.CCN_EYE_CONFIG || {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Composite Eye">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.27-1555">
+<link rel="stylesheet" href="camera/ccn-camera.css?b=2026.12.27-1640">
 <script>try{ const t=localStorage.getItem("ccn-composite-eye-theme"); if(t==="dark" || t==="light") document.documentElement.dataset.theme=t; }catch(e){}</script>
 <style>
 /* Layout: one centred column — viewfinder on top, shutter bar, transcript box below */
@@ -103,20 +103,11 @@ input[type=file]{display:none}
 .notice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:.9rem}
 .notice p{margin:0;flex:1 1 220px;min-width:0}
 .credit p{margin:0}
-.gate{max-width:420px;margin:8vh auto 0;background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:14px;padding:28px 24px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
-.gate p{margin:0}.gate .shutter{align-self:stretch;justify-content:center}
 .account{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.9rem}
 </style>
 
 </head>
 <body>
-<main class="gate" id="stt-gate" hidden>
-  <img class="mark" src="icons/icon.svg" width="56" height="56" alt="">
-  <h1>CCN Composite Eye</h1>
-  <p id="stt-gatesay" role="status">One moment…</p>
-  <button class="shutter" id="stt-signin" type="button" hidden>Sign in</button>
-  <button class="ghost" id="stt-other" type="button" hidden>Sign in under another name</button>
-</main>
 <div class="wrap" id="stt-app" hidden>
   <header class="top">
     <div class="brand">
@@ -174,17 +165,18 @@ input[type=file]{display:none}
 </div>
 
 <script src="vendor/jsQR-1.4.0.min.js"></script>
-<script src="camera/ccn-codes.js?b=2026.12.27-1555"></script>
-<script src="camera/ccn-reader.js?b=2026.12.27-1555"></script>
-<script src="camera/ccn-progress.js?b=2026.12.27-1555"></script>
-<script src="camera/ccn-pass-key.js?b=2026.12.27-1555" data-application="ccn-camera"></script>
-<script src="camera/ccn-camera.js?b=2026.12.27-1555"></script>
+<script src="camera/ccn-codes.js?b=2026.12.27-1640"></script>
+<script src="camera/ccn-reader.js?b=2026.12.27-1640"></script>
+<script src="camera/ccn-progress.js?b=2026.12.27-1640"></script>
+<script src="camera/ccn-pass-key.js?b=2026.12.27-1640" data-application="ccn-camera"></script>
+<script src="camera/ccn-sign-in.js?b=2026.12.27-1640" data-name="CCN Composite Eye" data-icon="icons/icon.svg"></script>
+<script src="camera/ccn-camera.js?b=2026.12.27-1640"></script>
 <script>
 /* CCN Composite Eye · © Computational Classnotes · CC BY-NC-SA 4.0
    Photos are read by camera/ccn-reader.js through CCN's own website, which holds the AI key; no key is kept or typed here.
    APP_BUILD is the UTC time of the commit (YYYY.MM.DD-HHMM); UPDATED says the same in words. */
-const APP_BUILD = "2026.12.27-1555";
-const UPDATED = "27 December 2026, 15:55 UTC";
+const APP_BUILD = "2026.12.27-1640";
+const UPDATED = "27 December 2026, 16:40 UTC";
 const CFG = window.CCN_EYE_CONFIG || {};
 const EYE_URL = String(CFG.EYE_WITNESS_URL || "https://lossofgenerality.github.io/eye-witness-builder/");
 
@@ -297,7 +289,7 @@ let turn=0;           // counts the photos and the clearings, so that a late ans
 function empty(){ turn++; eye.stop(); out.value=""; shots=[]; failed=null; again.hidden=true; showSend(); checkList.replaceChildren(); checksBox.hidden=true; markList.replaceChildren(); marksBox.hidden=true; }
 let failed=null;      // the last photo whose text was not read, kept so that it can be read again without being taken again
 async function processPhoto(file, old){
-  camera.show(file); empty(); const mine=turn;      // the last photo's results go before the new reading begins
+  camera.show(file); empty(); const mine=turn, by=last;      // the last photo's results go before the new reading begins
   busy=true; snap.disabled=true; showSend(); setStatus(""); eye.start("Looking for codes");
   const now = old ? new Date(old.when) : new Date(), when = now.toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
   try{
@@ -325,50 +317,44 @@ async function processPhoto(file, old){
       setStatus("The codes were looked for, but the text was not read: " + why(e) + ".","err");
     }
   }finally{
-    if(mine===turn){ if(eye.running) eye.stop(); busy=false; snap.disabled=false; showSend(); setTimeout(()=>{ if(!busy) camera.live(); },2500); }
+    if(mine===turn){ if(eye.running) eye.stop(); busy=false; snap.disabled=false; showSend(); setTimeout(()=>{ if(!busy) camera.live(); },2500);
+      if(by && by!==last && shots.length) setStatus($("stt-status").textContent+" This photo was taken while "+by+" was signed in. Press Clear to remove it.");      // the account was changed on CCN Camera's page meanwhile
+    }
   }
 }
 again.onclick = () => { if(!busy && failed) processPhoto(failed.blob, failed); };
 
 $("stt-clear").onclick = () => { empty(); busy=false; snap.disabled=false; camera.live(); setStatus(""); };      // a reading still on its way is let go
 // ---------- The one login (camera/ccn-pass-key.js) ----------
-// The Eye opens on its sign-in. The ticket that comes back is CCN Camera's as well: both pages stand at one web address and keep it in one place, so that
-// whoever is signed in here is signed in there, and the other way round. A change of account, on either page, is met at once by the other.
-const pass=window.CCNPassKey, gate=$("stt-gate"), app=$("stt-app"), gateSay=$("stt-gatesay"), signBtn=$("stt-signin"), otherBtn=$("stt-other"), changeBtn=$("stt-change");
+// The Eye opens on its own sign-in page (camera/ccn-sign-in.js). The ticket is CCN Camera's as well: both pages stand at one web address and keep it in one
+// place, so that whoever is signed in here is signed in there, and the other way round. A change of account, on either page, is met at once by the other.
+const pass=window.CCNPassKey, door=window.CCNSignIn, app=$("stt-app"), changeBtn=$("stt-change");
 let inside=false, last="";      // inside: the camera is asked for once, when the page first opens to somebody; last: who was signed in before
 function open(person){
   if(person){ if(last && last!==person && shots.length) setStatus("This photo was taken while "+last+" was signed in. Press Clear to remove it."); last=person; }
-  gate.hidden=true; app.hidden=false; $("stt-who").textContent = person ? "Signed in as "+person+"." : "Signed in."; showSend();
+  door.hide(); app.hidden=false; $("stt-who").textContent = person ? "Signed in as "+person+"." : "Signed in."; showSend();
   if(!inside){ inside=true; camera.start(); }
 }
-function shut(say, other){ if(inside && !shots.length){ camera.stop(); inside=false; } app.hidden=true; gate.hidden=false; pass ? pass.tell(gateSay, say) : gateSay.textContent=say; signBtn.hidden=!pass || other; otherBtn.hidden=!other; }
+function shut(say){ if(inside && !shots.length){ camera.stop(); inside=false; } app.hidden=true; door.show(say); }
 const mine = j => j.ok && (j.opens||[]).includes("ccn-camera");
 function heed(j){      // no connection is no refusal: a ticket holds until the website says that it does not
   if(mine(j)) open(j.person);
-  else if(j.ok) shut("You are signed in as "+j.person+", and CCN Composite Eye is not open to this account.", true);
-  else if(pass.ticket()){ if(app.hidden) open(""); }
-  else shut(["none","ended"].includes(j.code) ? "Please sign in. You sign in once, for this application and for CCN Camera." : j.message, j.code==="refused");
+  else if(!j.ok && pass.ticket()){ if(app.hidden) open(""); }
+  else shut(j.ok ? "Signed in as "+j.person+". CCN Composite Eye is not open to this account." : j.code==="none" ? "" : j.message);
   return mine(j);
 }
 async function arrive(){
-  if(!pass) return shut("The page has not loaded in full. Please open it again.");
-  if(!shots.length) gate.hidden=false;      // the website says who it is; if it does not answer soon, whoever has a ticket goes in
-  const late=setTimeout(()=>{ if(pass.ticket()) open(""); }, 2500), j=await pass.check(); clearTimeout(late);
-  const asked=(history.state||{}).ccnAsked;
-  if(j.ok && asked) history.replaceState(null,"");
-  if(["none","ended"].includes(j.code) && !asked && navigator.onLine && !shots.length) return go("signIn");      // straight to the sign-in, once; whoever comes back without it finds the button
-  heed(j);
+  if(app.hidden) door.wait();      // the website says who it is; if it does not answer soon, whoever has a ticket goes in
+  const late=setTimeout(()=>{ if(pass.ticket() && app.hidden) open(""); }, 2500), j=await pass.check(); clearTimeout(late); heed(j);
 }
-let sure=false;      // a photo on the screen is not kept by a change of account: say so once
-async function go(way){
+door.done=heed;
+let sure=false;      // the photo on the screen is not kept for the next person: say so once
+changeBtn.onclick = () => {
   if(busy) return setStatus("A photo is being read. Wait for Done, then change the account.","err");
-  if(shots.length && !sure){ sure=true; setTimeout(()=>{ sure=false; },20000); const t="The photo on the screen will not be kept. Send it to CCN Camera first, or press again to go on."; app.hidden ? gateSay.textContent=t : setStatus(t,"err"); return; }
-  sure=false; if(!navigator.onLine) return heed({ok:false, code:"offline", message:"There is no connection. Please sign in when you are online."});
-  if(shots.length){ empty(); camera.live(); setStatus(""); }      // now, and not by the leaving alone: many a browser keeps a page as it was left, and would show the photo to the next person
-  const j=await pass[way](); if(j.code!=="leaving") heed(j);
-}
-signBtn.onclick = () => go("signIn"); otherBtn.onclick = changeBtn.onclick = () => go("changeAccount");
-if(pass) addEventListener("storage", e => { if(e.key===null || e.key===pass.KEEP) pass.check().then(heed); });      // signed in, or out, on CCN Camera's page: the photo here stays
+  if(shots.length && !sure){ sure=true; setTimeout(()=>{ sure=false; },20000); return setStatus("The photo on the screen will not be kept. Send it to CCN Camera first, or press again to go on.","err"); }
+  sure=false; empty(); setStatus(""); camera.live(); const still=$("stt-vf").querySelector(".ccncam-shot"); still.hidden=true; still.removeAttribute("src"); camera.stop(); inside=false; app.hidden=true; door.out();
+};
+addEventListener("storage", e => { if(e.key===null || e.key===pass.KEEP) pass.check().then(heed); });      // signed in, or out, on CCN Camera's page: the photo here stays
 addEventListener("pageshow", e => { if(e.persisted) arrive(); });      // brought back by the browser as it was left
 // ---------- Send to CCN Camera (Eye-witness) ----------
 // The photo waits in this browser's own store, IndexedDB "ccn-handoff": both apps are on lossofgenerality.github.io, so the

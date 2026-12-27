@@ -1,12 +1,9 @@
 /* © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
-   ccn-pass-key.js · one login for CCN's applications. Last updated 27 December 2026, 15:35 UTC.
+   ccn-pass-key.js · one login for CCN's applications. Last updated 27 December 2026, 16:40 UTC.
    A page takes this file by <script src="ccn-pass-key.js" data-application="its id in our website's table"></script>, before
-   any script of its own that reads the address. signIn() goes to our website, where the person signs in once for everything,
-   and comes back to this page as it was: the same address, with whatever stood after it. What comes back is a code that
-   serves once and only together with a secret that never left this browser; it is changed here for a ticket, which opens this
-   application alone. The page then asks check(): {ok, opens, person}. signIn() is to be called when check() answers "none" or
-   "ended"; after "refused" or "again" only when the person presses a button, or a page could go to and fro without end.
-   changeAccount() ends the sign-in on the website too, and leads by the same way back to this page.
+   any script of its own. The person signs in on the application's own page (ccn-sign-in.js) and never leaves it: enter() sends the
+   name and the password to our website once and receives a ticket, which opens this application alone. The page then asks
+   check(): {ok, opens, person}. forget() signs out. The password is never stored, logged or put in an address.
 
    THE HIDDEN WAY BACK: a pass-key pasted by hand. The person loads the pass-key once. Our website signs each pass-key twice: as accepted, when it is made, and as
    cancelled, when it ends. Both are verified here, with the website's public keys, before the pass-key is sent; the
@@ -17,7 +14,7 @@
    and the ticket stays, but nothing new opens. */
 'use strict';
 window.CCNPassKey = (() => {
-  const SERVER = 'https://freeform.compdatanotes.com', APP = document.currentScript.dataset.application || '', KEEP = 'ccn-pass-ticket-' + APP, ASKED = 'ccn-sign-in-', MAKE = SERVER + '/pass-key', LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const SERVER = 'https://freeform.compdatanotes.com', APP = document.currentScript.dataset.application || '', KEEP = 'ccn-pass-ticket-' + APP, MAKE = SERVER + '/pass-key', LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   const SAY = {                                              // each leads to the sign-in, whatever was typed: nobody needs a pass-key
     not_ours: 'You do not need a pass-key, and that is not one. Please press Sign in.',
     altered: 'You do not need a pass-key, and that one is incomplete or altered. Please press Sign in.',
@@ -37,39 +34,11 @@ window.CCNPassKey = (() => {
     return { ok: false, code: 'offline', message: 'CCN did not answer as expected. Please try again in a moment.' };
   }
   // ---------- the one login ----------
-  const PAGE = location.origin + location.pathname.replace(/index\.html$/, '');      // this page's own address, which stands in the website's table
-  const b64 = b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), random = () => b64(crypto.getRandomValues(new Uint8Array(32)));
-  async function signIn(out) {                               // out: whoever is signed in on the website is signed out there first
-    const state = random(), secret = random();
-    try {
-      const asked = { secret, rest: location.search + location.hash, t: Date.now() }; localStorage.setItem(ASKED + state, JSON.stringify(asked));
-      const challenge = b64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret))));
-      history.replaceState({ ccnAsked: true }, ''); history.pushState(null, '');      // the sign-in takes the place after this page's own, so that this page can be gone back to
-      localStorage.setItem(ASKED + state, JSON.stringify({ ...asked, place: history.length }));
-      const enter = '/enter?' + new URLSearchParams({ application: APP, page: PAGE, state, challenge, u: '1' });      // whoever is signed in on the website comes straight back; anyone else is asked there for the name and password
-      location.replace(SERVER + (out ? '/logout?' + new URLSearchParams({ next: enter }) : enter));
-      return { ok: false, code: 'leaving', message: 'Going to the sign-in…' };
-    } catch (e) { return { ok: false, code: 'again', message: 'This browser keeps nothing for this page, so you cannot be signed in here. A private window is often the cause.' }; }
+  async function enter(user, password) {
+    const { ticket: t, ...j } = await ask('/api/pass-key/sign-in', { user, password, application: APP });
+    if (j.ok && t) { if (ticket() && ticket() !== t) ask('/api/pass-key/forget', {}, true); keep(t); }      // the one before it ends
+    return j;
   }
-  function back() {                                          // at the opening of the page: what our website sent back, wiped from the address at once
-    let mine = null;
-    const m = /^#ccn-(?:code=([\w-]+)|(refused))&ccn-state=([\w-]+)$/.exec(location.hash);
-    try {
-      if (m) mine = JSON.parse(localStorage.getItem(ASKED + m[3]) || 'null');
-      for (const k of Object.keys(localStorage)) if (k.startsWith(ASKED) && (m && k === ASKED + m[3] || !(JSON.parse(localStorage.getItem(k)).t > Date.now() - 36e5))) localStorage.removeItem(k);
-    } catch (e) {}
-    if (!m) return null;
-    history.replaceState({ ccnAsked: true }, '', location.pathname + (mine ? mine.rest : location.search));      // whoever comes from the sign-in, however it ended, is not sent there again without a press
-    if (!mine) return null;                                  // this browser asked for no such thing: it is not heeded
-    if (m[2]) return { ok: false, code: 'refused', message: 'This application is not open to your account.' };
-    return ask('/api/pass-key/enter', { code: m[1], secret: mine.secret, application: APP, page: PAGE }).then(({ ticket: t, ...j }) => { if (j.ok && t) keep(t); return j.ok ? home(mine.place, j) : j; });
-  }
-  function home(place, j) {                                  // signed in: back to the page that asked, so that Back never meets the spent sign-in; if the browser does not go, all goes on here
-    const steps = history.length + 1 - place;
-    if (!(steps > 0 && history.length < 50)) return j;
-    history.go(-steps); return new Promise(r => { addEventListener('popstate', () => r(j), { once: true }); setTimeout(r, 4000, j); });      // popstate: the step stayed within this page, as it does when nobody had to press anything
-  }
-  let arrived = back();
   // ---------- the two signatures: ECDSA, P-256, SHA-256 ----------
   const bytes = hex => Uint8Array.from(hex.match(/../g) || [], x => parseInt(x, 16));
   const hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
@@ -101,19 +70,22 @@ window.CCNPassKey = (() => {
   const none = { ok: false, code: 'none', message: 'Please sign in.' };
   const ended = (j, asked) => { if (j.code === 'ended' && ticket() === asked) keep(''); return j; };   // a newer ticket, loaded meanwhile, is left alone
   const held = async (path, body) => { const t = ticket(); return t ? ended(await ask(path, body, true), t) : none; };
+  async function check() {                                   // an answer about a ticket that this browser has let go meanwhile says nothing of who is here now: ask again
+    const t = ticket(), j = await held('/api/pass-key/check', {}), now = ticket(); return now === t || !now && j.code === 'ended' ? j : check();
+  }
   return {
     KEEP, ticket,
     async load(text) {
       const refused = await verify(text); if (refused) return refused;
       const { ticket: t, ...j } = await ask('/api/pass-key/load', { pass_key: String(text) }); if (j.ok && t) keep(t); return SAY[j.code] ? no(j.code) : j;
     },
-    signIn: () => signIn(false),
-    async changeAccount() {
-      if (ticket()) { const told = ask('/api/pass-key/forget', {}, true); keep(''); await Promise.race([told, new Promise(r => setTimeout(r, 1500))]); }
-      return signIn(true);
+    enter,
+    check,
+    show(id) {                                               // one's own published page, in a new tab: the ticket goes with it, in no address, so that nothing is asked again
+      const f = document.createElement('form'); f.method = 'post'; f.action = SERVER + '/published/open'; f.target = '_blank'; f.rel = 'noopener'; f.hidden = true;
+      for (const [name, value] of Object.entries({ id, ticket: ticket() || '' })) f.append(Object.assign(document.createElement('input'), { type: 'hidden', name, value }));
+      document.body.append(f); f.submit(); f.remove();
     },
-    async check() { const j = await arrived; arrived = null; return j || held('/api/pass-key/check', {}); },
-    signOut: SERVER + '/logout',                             // out of the website, and so out of every application
     async forget() {                                         // this device lets go at once, whatever the answer: one that comes late must not wipe the next person's ticket
       if (!ticket()) return none;
       const asked = ask('/api/pass-key/forget', {}, true); keep(''); return asked;
